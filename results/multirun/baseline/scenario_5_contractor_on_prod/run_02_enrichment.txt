@@ -1,0 +1,77 @@
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT Happened**
+A successful SSH login was detected for a contractor account (`contractor_01`) to a production web server (`web-prod-01`) at **23:41 UTC on 2026-07-08**. While the authentication itself appears valid (successful public key authentication), the **timing and source IP are anomalous** compared to baseline behavior.
+
+---
+
+### **WHO Is Affected**
+- **User:** `contractor_01`
+- **Account Type:** Contractor (external)
+- **Role:** Engineering Department
+- **Privilege Level:** Non-privileged; non-admin access
+- **Account Status:** Active (expires 2026-09-30)
+- **Manager:** tbrown
+- **Risk Profile:** External contractor with legitimate access, but deviation from normal patterns warrants scrutiny
+
+---
+
+### **WHERE It Happened**
+- **Target Asset:** `web-prod-01`
+- **Asset Criticality:** **HIGH** (production public-facing web server)
+- **Type:** Web Server (Ubuntu 22.04)
+- **Production Status:** **YES** (live, internet-exposed corporate website)
+- **Sensitive Data:** None stored on this host
+- **Owner Department:** IT
+- **Exposure:** Internet-facing (elevated risk profile)
+
+---
+
+### **HISTORICAL CONTEXT**
+**⚠️ SIGNIFICANT BEHAVIORAL DEVIATION DETECTED:**
+- **Baseline Pattern:** Contractor typically accesses during business hours (10-17 UTC) **exclusively from internal IP 10.44.7.42**
+- **Recent Legitimate Access:**
+  - 2026-07-08 10:12 UTC — from 10.44.7.42 (normal)
+  - 2026-07-07 11:45 UTC — from 10.44.7.42 (normal)
+  - 2026-07-06 10:33 UTC — from 10.44.7.42 (normal)
+- **Current Alert:** Login from **10.44.7.98** at **23:41 UTC** (11:41 PM) — **different source IP + out-of-business-hours timing**
+
+This represents a **clear departure from established behavioral baseline**. Either the contractor's network configuration has changed, or this account may have been compromised/misused.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 — **Valid Accounts**
+- **Tactic:** Defense Evasion, Persistence, Privilege Escalation
+- **Description:** Adversaries leverage legitimate credentials to blend in with normal user activity, evading detection
+- **Typical Next Steps:**
+  - T1021 — Remote Services (lateral movement)
+  - T1098 — Account Manipulation (credential harvesting, persistence)
+- **Severity Indicator:** Medium (per MITRE, but context-dependent)
+
+**Implication:** If account is compromised, attacker now has a foothold into a **high-criticality, internet-exposed production asset**, with runway until contractor's access expires (2026-09-30).
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **Asset Criticality:** Production, internet-exposed web server serving corporate website — **high impact if compromised**
+2. **Behavioral Anomaly:** Clear deviation from 3-day baseline (wrong IP, wrong time) — **suggests either credential compromise or unauthorized use**
+3. **Account Type:** Contractor account with limited privilege, but access to sensitive production infrastructure — **supply-chain risk**
+4. **MITRE Alignment:** T1078 is often precursor to lateral movement/persistence — **early warning signal for larger attack chain**
+5. **Mitigating Factors:** 
+   - Non-admin, non-privileged account (limits direct damage)
+   - No sensitive data on host (reduces data theft risk)
+   - Single login event (no follow-up compromise indicators yet)
+
+**Recommended Actions:**
+- **Immediate:** Contact `contractor_01`'s manager (tbrown) to confirm if late-night access from 10.44.7.98 is authorized or expected
+- **Urgent:** Review SSH session logs and command history from 23:41 UTC onward for suspicious activity (file access, privilege escalation attempts, reconnaissance)
+- **Short-term:** Implement IP geolocation check for 10.44.7.98; verify if it's internal network or external
+- **Follow-up:** If unauthorized, revoke contractor_01 credentials and audit for lateral movement
+
+---

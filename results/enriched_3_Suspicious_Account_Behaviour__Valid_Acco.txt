@@ -1,0 +1,83 @@
+=== RAW ALERT ===
+{
+  "alert_id": "3dda1c0d39284f65b32511710ccc79508f168375cb3359baae2ba04b4d2c3086",
+  "rule_name": "Suspicious Account Behaviour  Valid Account Login Detected",
+  "severity": "medium",
+  "risk_score": 47,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created medium alert Suspicious Account Behaviour  Valid Account Login Detected.",
+  "mitre_technique": "T1078",
+  "mitre_subtechnique": "",
+  "threshold_count": 1,
+  "timestamp": "2026-07-05T13:01:50.420Z"
+}
+
+=== ENRICHED SUMMARY ===
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A valid account login was detected on the system on 2026-07-05 at 13:01:50 UTC for user 'youssef'. The alert was triggered by the "Suspicious Account Behaviour - Valid Account Login Detected" rule with a medium risk score of 47. The recent historical events show SSH session activity and disconnection by the user approximately 29 minutes after the alert timestamp, suggesting legitimate user activity.
+
+---
+
+### **WHO IS AFFECTED**
+- **Username:** youssef
+- **Role:** Standard User
+- **Department:** IT
+- **Privilege Level:** Non-privileged (no admin or privileged access)
+- **Manager:** admin
+
+**Risk Assessment:** Low impact to user credentials - standard user without elevated privileges, limiting potential damage from account compromise.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** youssef-VirtualBox
+- **Asset Type:** Development Workstation
+- **Operating System:** Ubuntu 22.04
+- **Criticality Level:** LOW
+- **Production Environment:** No
+- **Sensitive Data:** Not present
+
+**Risk Assessment:** Low-criticality asset with no production systems or sensitive data at risk.
+
+---
+
+### **HISTORICAL CONTEXT**
+Five related events captured in the past 24 hours, all clustered at 2026-07-05 13:30:11 UTC:
+1. SSH disconnection from user youssef (remote IP: 10.0.2.2, port 65097)
+2. PAM session closure for user youssef
+3. systemd-logind session logout events (Session 4)
+4. Explicit user-initiated disconnect message
+
+**Assessment:** The historical events indicate normal, expected user behavior - a legitimate SSH session from a local network IP (10.0.2.2) that was cleanly closed by the user themselves. No suspicious activity patterns detected.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 - Valid Accounts
+- **Tactic:** Defense Evasion
+- **Description:** Adversaries use legitimate credentials to gain initial access or maintain persistence
+- **Typical Next Steps (if malicious):**
+  - T1021 - Remote Services (using valid credentials for lateral movement)
+  - T1098 - Account Manipulation (modifying account properties)
+
+**Contextual Analysis:** While T1078 is a common adversary technique, the alert appears to be triggered on legitimate activity. Valid account logins are routine - the concern would be logins from abnormal locations, at abnormal times, or in abnormal sequences.
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+🟡 **MEDIUM → LOW** (Recommend Downgrade)
+
+**Justification:**
+1. **Low User Impact:** Standard IT user with no privileged access
+2. **Low Asset Risk:** Development workstation with no sensitive data or production systems
+3. **Legitimate Activity Pattern:** SSH session from local network (10.0.2.2) with clean user-initiated logout
+4. **No Threat Indicators:** Historical context shows normal, expected behavior patterns
+5. **Alert Sensitivity Issue:** The rule appears overly sensitive - flagging all valid account logins as "suspicious" generates noise without indicating actual compromise
+
+**Recommended Actions:**
+- ✅ **Close as Benign** - Legitimate user accessing their own workstation
+- 📋 **Review Detection Rule:** Adjust T1078 detection to include contextual factors (source IP anomalies, geographic impossibilities, failed login attempts before success, etc.)
+- 🔍 **Continue Monitoring:** Monitor for patterns that would indicate actual compromise (rapid account changes, privilege escalation attempts, lateral movement)

@@ -1,0 +1,82 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ⚠️ WHAT HAPPENED
+**Brute Force Login Attempt Detected** on finance-ws-04 at **2026-07-08 03:14:22 UTC** (early morning hours). The alert triggered after **10 failed login attempts** against user account **jsmith** originating from external IP address **203.0.113.42**. This represents a password guessing attack (MITRE ATT&CK T1110.001).
+
+---
+
+### 👤 WHO IS AFFECTED
+**User:** jsmith  
+- **Role:** Financial Analyst  
+- **Department:** Finance  
+- **Privilege Level:** Standard user (non-admin, no privileged access)  
+- **Account Type:** Standard user  
+- **Manager:** kwilliams  
+
+**Risk Assessment:** While this is a standard user account without elevated privileges, the Finance department designation means potential access to financial data and systems if compromised.
+
+---
+
+### 💻 WHERE IT HAPPENED
+**Asset:** finance-ws-04  
+- **Type:** User workstation (Ubuntu 22.04)  
+- **Criticality:** Low  
+- **Department:** Finance  
+- **Production Status:** Non-production  
+- **Sensitive Data:** No  
+- **Internet Exposed:** No  
+
+**Risk Assessment:** Low-criticality workstation, not internet-exposed, non-production. However, the Finance department association requires attention.
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity (24 hours):**
+- **Baseline Pattern:** jsmith shows regular business-hours login activity from consistent internal IP **10.44.1.22**
+- **Normal Logins:** Successful SSH authentications on 2026-07-06, 2026-07-07, and 2026-07-08 (09:14 UTC - ~6 hours after this alert)
+- **Source IP Mismatch:** Legitimate logins come from 10.44.1.22 (internal); attack originated from 203.0.113.42 (external)
+- **Timing Anomaly:** Attack occurred at 03:14 UTC (early morning), outside normal business hours
+- **No Prior Failed Attempts:** This is the first instance of failed authentication attempts in recent history
+
+**Key Findings:** This represents a **significant deviation** from established baseline behavior. The external source IP and unusual timing strongly suggest unauthorized access attempts, not a legitimate user forgetting their password.
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1110.001 - Password Guessing  
+**Tactic:** Credential Access  
+**Description:** Adversaries attempt common passwords against user accounts to gain unauthorized access.  
+
+**Typical Attack Chain & Next Steps:**
+- **If successful:** T1078 (Valid Accounts) - Attacker uses compromised credentials for initial access
+- **Lateral movement** to higher-value Finance systems
+- **Privilege escalation** attempts
+- **Data exfiltration** from Finance department resources
+
+**Threat Context:** Password guessing attacks often precede account compromise and are frequently automated. The attacker may be targeting multiple accounts or may have specific intelligence about this user.
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **External threat actor** (source IP 203.0.113.42 is external, not internal corporate network)
+2. **Targeted attack** against Finance department user during off-hours (03:14 UTC)
+3. **Clear deviation** from established baseline (no prior failed attempts, normal logins from different IP)
+4. **Active threat** - 10 failed attempts indicate persistent attack, not user error
+5. **Department sensitivity** - Finance department access, even for standard users, poses financial and data risk
+6. **Successful login post-attack** - jsmith logged in successfully 6 hours later; need to verify this was legitimate and not attacker success on attempt #11+
+
+**Immediate Actions Required:**
+1. **Contact jsmith and manager kwilliams** - Verify the 09:14 UTC login was legitimate
+2. **Force password reset** for jsmith account immediately
+3. **Block source IP 203.0.113.42** at perimeter firewall
+4. **Review authentication logs** for attempts against other Finance users from this IP
+5. **Enable MFA** for jsmith if not already configured
+6. **Monitor** finance-ws-04 for any suspicious post-authentication activity
+7. **Check** if the attacker succeeded on subsequent attempts (log review beyond threshold)
+8. **Threat intelligence lookup** on 203.0.113.42 for known malicious activity
+
+**Timeline Urgency:** The successful login 6 hours after the brute force attempt requires immediate investigation to confirm it was the legitimate user, not a compromised account.

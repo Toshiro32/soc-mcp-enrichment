@@ -1,0 +1,113 @@
+=== MODE: SCENARIOS ===
+=== EXPECTED PRIORITY: CRITICAL ===
+
+=== RAW ALERT ===
+{
+  "alert_id": "synthetic_002",
+  "rule_name": "Brute Force Login Attempt Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "db-prod-01",
+  "reason": "15 failed login attempts detected on db-prod-01",
+  "mitre_technique": "T1110",
+  "mitre_subtechnique": "T1110.001",
+  "threshold_count": 15,
+  "target_user": "sadmin",
+  "source_ip": "185.220.101.42",
+  "timestamp": "2026-07-08T02:47:11.000Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT HAPPENED**
+An external host (185.220.101.42) conducted a **password guessing attack** against the `sadmin` account on the production database server, executing 15 failed login attempts in rapid succession (2026-07-08T02:32:00Z - 2026-07-08T02:35:00Z via SSH). The attack aligns with MITRE ATT&CK **T1110.001 (Password Guessing)** under the Credential Access tactic.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin` (System Administrator)
+- **Role:** System Administrator, IT Department
+- **Privilege Level:** **ADMIN** (highest privilege)
+- **Access Rights:** Full privileged access to critical systems
+- **Account Type:** Administrative user with unrestricted access
+
+**Risk Elevation:** Compromise of this account would grant attackers complete control over the production database environment.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01` — Production database server
+- **Criticality Level:** **CRITICAL**
+- **Data at Risk:** Primary customer database containing **PII and financial records**
+- **Production Status:** **ACTIVE PRODUCTION SYSTEM**
+- **Network Exposure:** Not internet-exposed (but attack originated from external IP 185.220.101.42)
+- **Environment:** Ubuntu 22.04 LTS
+
+**Impact Scope:** Compromise would affect all customers relying on this database and expose sensitive financial/personal data.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent events reveal a **stark anomaly**:
+
+| Timeline | Event | Source IP | Status |
+|----------|-------|-----------|--------|
+| 2026-07-08 02:32-02:35 | **15 failed password attempts** | 185.220.101.42 (External) | **ANOMALOUS** |
+| 2026-07-07 14:22 | Legitimate SSH key access | 10.14.22.5 (Internal jump host) | ✓ Legitimate |
+| 2026-07-06 14:15 | Legitimate SSH key access | 10.14.22.5 (Internal jump host) | ✓ Legitimate |
+
+**Key Findings:**
+- **No password-based authentication detected in normal operations** — sadmin uses SSH keys from the internal jump host (10.14.22.5) during business hours
+- **All legitimate access patterns use public key authentication**, not passwords
+- **External IP (185.220.101.42) has never successfully accessed the system**
+- Attack occurred **outside business hours** (02:47 UTC)
+
+**Conclusion:** This is **NOT a user authentication issue** but a **focused external attack** against a known high-value account.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+
+| Attribute | Details |
+|-----------|---------|
+| **Technique** | T1110 — Brute Force |
+| **Sub-Technique** | T1110.001 — Password Guessing |
+| **Tactic** | Credential Access |
+| **Attack Pattern** | Adversary attempting common/weak passwords against a known admin account |
+| **Typical Next Steps** | **T1078 (Valid Accounts)** — If successful, gain access using compromised credentials to move laterally and maintain persistence |
+| **Severity Indicator** | HIGH |
+
+**Attacker Intent Chain:**
+1. Gain initial access via sadmin account compromise (current stage)
+2. Escalate from SSH to database administration privileges
+3. Exfiltrate PII/financial data or establish persistence backdoor
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+#### **Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Account Criticality** | System administrator with unrestricted privileged access | 🔴 **Highest** |
+| **Asset Criticality** | Production database containing customer PII & financial records | 🔴 **Critical** |
+| **Attack Pattern** | Focused external attack on known high-value target | 🔴 **Targeted** |
+| **Historical Baseline** | 100% deviation from normal SSH key-based access patterns | 🔴 **Anomalous** |
+| **Success Impact** | Full database compromise, data breach, regulatory violations (PII/financial data) | 🔴 **Severe** |
+| **External Origin** | Attack sourced from external IP with no legitimate access history | 🔴 **Unauth Source** |
+
+#### **Immediate Actions Required:**
+1. ✅ **Block source IP 185.220.101.42** at firewall/WAF immediately
+2. ✅ **Force sadmin password reset** and enforce MFA if not already enabled
+3. ✅ **Audit sadmin account activity** for past 7 days for unauthorized access
+4. ✅ **Review jump host (10.14.22.5) logs** for lateral movement indicators
+5. ✅ **Verify database audit logs** for unauthorized queries post-2026-07-08T02:30Z
+6. ✅ **Escalate to CISO/IR team** — potential incident response required
+
+---
+
+**Alert Status:** Requires **immediate human investigation and containment action**.

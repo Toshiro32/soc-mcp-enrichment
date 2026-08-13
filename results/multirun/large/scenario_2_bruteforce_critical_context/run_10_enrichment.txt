@@ -1,0 +1,92 @@
+---
+
+# 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+## WHAT HAPPENED
+**Brute Force Login Attempt Detected** on production database server `db-prod-01` at `2026-07-08T02:47:11Z`. The alert triggered due to **15 failed SSH login attempts** targeting the privileged account `sadmin` from external source IP **185.220.101.42** over approximately 15 minutes (starting ~02:32 UTC).
+
+---
+
+## WHO IS AFFECTED
+**Target Account: `sadmin`**
+- **Role:** System Administrator
+- **Department:** IT
+- **Privilege Level:** ⚠️ **ADMIN with PRIVILEGED ACCESS**
+- **Account Type:** Administrative user account
+- **Reports to:** IT Director
+
+**Risk Context:** This is a high-value target account with elevated privileges across critical infrastructure. Compromise would grant broad system access.
+
+---
+
+## WHERE IT HAPPENED
+**Asset: `db-prod-01`**
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** ✅ **PRODUCTION SYSTEM**
+- **Sensitive Data:** ✅ **Contains PII and financial records** (primary customer database)
+- **Internet Exposed:** No (internal network)
+- **Owner:** IT Department
+
+**Risk Context:** This is a crown-jewel asset containing customer PII and financial data. Any unauthorized access would constitute a major data breach incident.
+
+---
+
+## HISTORICAL CONTEXT
+**Recent Activity on db-prod-01 (Last 24 hours):**
+
+🔴 **ANOMALOUS ACTIVITY DETECTED:**
+- **02:32-02:35 UTC (2026-07-08):** Multiple failed password attempts for `sadmin` from **185.220.101.42** (external IP)
+- All recent failed attempts use **PASSWORD authentication** from an **EXTERNAL source**
+
+✅ **LEGITIMATE BASELINE BEHAVIOR:**
+- **2026-07-07 14:22 UTC:** Successful SSH login using **publickey** authentication from internal jump host `10.14.22.5`
+- **2026-07-06 14:15 UTC:** Successful SSH login using **publickey** authentication from internal jump host `10.14.22.5`
+
+**Key Observation:** Legitimate `sadmin` access historically occurs:
+- During **business hours**
+- From **internal jump host** (10.14.22.5)
+- Using **SSH key authentication** (not passwords)
+
+The current activity deviates significantly from established patterns on all three dimensions.
+
+---
+
+## MITRE ATT&CK CONTEXT
+**Technique:** T1110.001 - **Password Guessing**  
+**Tactic:** Credential Access  
+**Description:** Adversaries are attempting to gain unauthorized access by systematically trying common passwords against the `sadmin` account.
+
+**Typical Attack Chain Progression:**
+- **Current Stage:** T1110.001 (Password Guessing) ← *We are here*
+- **Next Expected Step:** T1078 (Valid Accounts) - If successful, the attacker will use compromised credentials for persistent access
+- **Potential Follow-on:** Lateral movement, data exfiltration, privilege escalation
+
+**Threat Intelligence Note:** IP 185.220.101.42 should be checked against threat intelligence feeds - the pattern suggests automated attack tooling.
+
+---
+
+## PRIORITY RECOMMENDATION: 🔴 **CRITICAL**
+
+**Justification:**
+1. **Target is a CRITICAL production database server** containing customer PII and financial records
+2. **Privileged admin account targeted** - compromise would grant broad system access
+3. **Attack is active and ongoing** (15+ attempts within minutes)
+4. **Highly anomalous behavior** - deviates from all legitimate access patterns:
+   - External source IP vs. internal jump host
+   - Password authentication vs. SSH key authentication
+   - Off-hours (02:47 UTC) vs. business hours
+5. **High risk score (73)** combined with MITRE severity indicator: HIGH
+6. **Data breach potential** - successful compromise could expose sensitive customer data
+
+### IMMEDIATE ACTIONS REQUIRED:
+1. ✅ **Block source IP 185.220.101.42** at firewall immediately
+2. 🔒 **Lock/disable `sadmin` account temporarily** and force password reset
+3. 📞 **Contact account owner** (IT Director) to verify if this is legitimate activity (highly unlikely given patterns)
+4. 🔍 **Review all db-prod-01 logs** for any successful authentication from this IP or timeframe
+5. 🛡️ **Verify SSH configuration** on db-prod-01 enforces key-based authentication only (disable password auth for admin accounts)
+6. 🌐 **Check 185.220.101.42 against threat intelligence feeds** (Tor exit node, known malicious infrastructure, etc.)
+7. 📊 **Audit all admin account activity** across the environment for similar patterns
+8. 🔐 **Consider implementing conditional access policies** requiring MFA and geographic restrictions for privileged accounts
+
+**Time Sensitivity:** Act within the next **15 minutes** to prevent potential account compromise.

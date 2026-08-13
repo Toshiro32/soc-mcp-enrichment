@@ -1,0 +1,84 @@
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT HAPPENED**
+A brute force password guessing attack targeting user `jsmith` was detected on finance-ws-04. **10 failed login attempts** were recorded within a short timeframe (2026-07-08T03:14:22Z), using MITRE technique T1110.001 (Brute Force: Password Guessing). The attack originated from external IP **203.0.113.42**.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Privilege Level:** Standard user (non-privileged, non-admin)
+- **Account Type:** Standard user account
+- **Manager:** kwilliams
+
+**Risk to User:** Low-to-moderate. The account has no privileged access, but compromising it could expose financial analysis work.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** finance-ws-04 (user workstation)
+- **Owner Department:** Finance
+- **Criticality:** **LOW**
+- **Production Status:** Non-production
+- **Internet Exposure:** Not internet-exposed
+- **Sensitive Data:** Asset does not contain sensitive data (according to inventory)
+- **OS:** Ubuntu 22.04
+
+**Asset Risk:** Low. Non-critical, non-production workstation with no sensitive data stored locally.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent authentication history shows **legitimate, consistent login patterns**:
+- **2026-07-08T09:14:00Z** – Successful login from 10.44.1.22 (internal IP)
+- **2026-07-07T17:31:00Z** – Session closed
+- **2026-07-07T09:02:00Z** – Successful login from 10.44.1.22
+- **2026-07-06T09:11:00Z** – Successful login from 10.44.1.22
+
+**Key Finding:** All successful logins originate from **internal IP 10.44.1.22** during business hours. **No prior failed authentication attempts recorded.** The brute force attempt from external IP 203.0.113.42 is **entirely anomalous** and does not match the user's normal access pattern.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 – Password Guessing (Brute Force)
+- **Tactic:** Credential Access
+- **Attack Description:** Adversaries attempt common passwords against user accounts to gain unauthorized access.
+- **Typical Next Steps:** T1078 (Valid Accounts) – If successful, attacker would use compromised account for further activity
+- **Severity Indicator:** High
+
+**Escalation Risk:** While the brute force failed here, successful compromise would likely lead to account takeover and lateral movement within the Finance department.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **Attack Confidence:** Attack is clearly malicious—external source (203.0.113.42) attempting brute force against a standard user account with no pattern of such activity.
+
+2. **Mitigating Factors (Lower Impact):**
+   - User has no privileged access
+   - Asset is non-critical, non-production
+   - No sensitive data on the workstation
+   - Attack **failed** (10 failed attempts, no successful breach detected)
+   - No immediate breach evidence
+
+3. **Escalation Potential (Higher Concern):**
+   - Finance department context increases risk if account were compromised
+   - Attack pattern indicates active threat actor reconnaissance
+   - Could be precursor to targeted credential harvesting against Finance team
+   - No failed attempts in history suggests this may be the first attack phase
+
+4. **Recommended Actions:**
+   - **Immediate:** Force password reset for jsmith; check for any successful intrusions
+   - **Urgent:** Block source IP 203.0.113.42 at perimeter; review firewall rules
+   - **Follow-up:** Alert jsmith to suspicious activity; monitor for similar attacks on other Finance users
+   - **Investigation:** Determine if other Finance staff received similar attacks (pattern analysis)
+
+---
+
+**Alert Status:** Requires immediate investigation and response. While the attack failed, the threat actor has already identified and targeted this account, indicating active reconnaissance.

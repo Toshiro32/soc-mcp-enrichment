@@ -1,0 +1,82 @@
+---
+
+## **ENRICHED ALERT ANALYSIS: SSH Lateral Movement Detected**
+
+### **WHAT HAPPENED**
+A successful SSH login by the service account `admin_svc` from source IP `10.14.22.19` to the production database server `db-prod-01` was flagged as lateral movement activity at 2026-07-08T03:52:18Z. The alert indicates this represents a potential attack technique (T1021.004 - SSH Remote Services) commonly used for lateral movement in enterprise networks.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Details |
+|-----------|---------|
+| **Account** | `admin_svc` (service account) |
+| **Privilege Level** | **ADMIN** with privileged access enabled |
+| **Account Type** | Service account (non-interactive) |
+| **Department** | IT |
+| **Interactive Login Expected** | **NO** — This is critical; service accounts should NOT be logging in interactively. |
+
+**⚠️ HIGH-RISK INDICATOR:** An interactive SSH login by a service account is highly anomalous and suggests either account compromise or unauthorized access.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Details |
+|-----------|---------|
+| **Asset Name** | `db-prod-01` |
+| **Criticality** | **CRITICAL** |
+| **Type** | Database Server (Ubuntu 22.04) |
+| **Production Status** | **PRODUCTION** |
+| **Sensitive Data** | **YES** — Contains PII and financial records (customer database) |
+| **Internet Exposure** | Not directly exposed; internal network only |
+| **Owner** | IT Department |
+
+**🔴 CRITICAL RISK:** This is the primary customer database containing sensitive financial and PII data. Any unauthorized access or data exfiltration would have severe compliance and business impact.
+
+---
+
+### **HISTORICAL CONTEXT**
+| Finding | Details |
+|---------|---------|
+| **Recent Failed Attempts** | 3 failed password attempts against user `sadmin` from external IP `185.220.101.42` (2026-07-08 02:32-02:35Z) — **SUSPICIOUS EXTERNAL ACTIVITY** |
+| **Legitimate Access Pattern** | `sadmin` user historically accesses via SSH public key from internal jump host `10.14.22.5` during business hours (last seen 2026-07-07) |
+| **Access Timeline** | Current alert (03:52Z) occurs ~1.5 hours after failed brute-force attempts against related account |
+| **Pattern Analysis** | External brute force → potential credential compromise → lateral movement via service account |
+
+**⚠️ ESCALATION PATTERN DETECTED:** The sequence shows external reconnaissance (failed passwords) followed by successful internal lateral movement, consistent with multi-stage attack.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Details |
+|-----------|---------|
+| **Technique** | T1021 - Remote Services |
+| **Sub-technique** | T1021.004 - SSH (Secure Shell) |
+| **Tactic** | Lateral Movement |
+| **Description** | Adversaries use SSH to move laterally within a network after initial compromise |
+| **Typical Next Steps** | Data exfiltration, persistence mechanisms, privilege escalation, further lateral movement to other databases |
+
+**Attack Flow Indicator:** This technique typically follows initial access/compromise and precedes data theft or infrastructure sabotage.
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+#### **Justification:**
+
+1. **Account Anomaly (🔴 CRITICAL):** Service account with administrative privileges performing interactive SSH login—violates security baseline for non-interactive accounts.
+
+2. **Asset Sensitivity (🔴 CRITICAL):** Target is production database containing customer PII and financial records. Unauthorized access poses direct regulatory (GDPR, PCI-DSS, SOC2) and business risk.
+
+3. **Attack Pattern (🔴 CRITICAL):** Historical evidence of external brute-force followed by successful lateral movement suggests account compromise and active exploitation, not legitimate administrative access.
+
+4. **Timing (⚠️ HIGH):** Access at 03:52 UTC (outside typical business hours), consistent with adversary activity patterns.
+
+5. **Privilege Context (🔴 CRITICAL):** Attacker now has administrative access to the most sensitive infrastructure asset.
+
+#### **Immediate Actions Required:**
+- **ISOLATE:** Immediately review and restrict SSH access to `db-prod-01` and kill active sessions for `admin_svc`
+- **INVESTIGATE:** Check for data exfiltration or lateral movement from `db-prod-01` (database queries, connection attempts to other systems)
+- **CREDENTIAL RESET:** Force password reset on `admin_svc` and related administrative accounts; review SSH key distribution
+- **THREAT HUNT:** Search for other successful logins from source IP `10.14.22.19` across infrastructure
+- **FORENSICS:** Preserve logs and enable enhanced monitoring on this critical asset

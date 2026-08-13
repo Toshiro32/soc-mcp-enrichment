@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_4_lateral_service_account",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The justification for critical priority is precise and highlights multiple critical factors including account anomaly, asset sensitivity, and attack pattern."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four context types are integrated into the reasoning, including user account details, asset sensitivity, historical context, and MITRE ATT&CK context."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and relevant, detailing the implications of the alert and potential next steps that would surprise an analyst."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations are strong and actionable, though a couple of minor verifications may still be needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The analysis correctly identifies the risk of false positives, emphasizing the anomalous nature of the service account's behavior."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and context provided, with no invented details."
+  },
+  "overall_score": 5,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The analysis is exceptional, providing a thorough and insightful evaluation of the alert, justifying its critical priority with well-integrated context and actionable recommendations."
+}

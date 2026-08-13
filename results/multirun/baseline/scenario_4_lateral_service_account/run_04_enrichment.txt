@@ -1,0 +1,57 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login to the critical production database server `db-prod-01` by the service account `admin_svc` from internal IP `10.14.22.19` at 2026-07-08 03:52:18 UTC. The alert was triggered as "SSH Lateral Movement" indicating potential unauthorized lateral movement across the network.
+
+### **WHO IS AFFECTED**
+- **Account:** `admin_svc` 
+- **Type:** Service account (non-interactive)
+- **Privileges:** Highly privileged (admin: true, privileged_access: true)
+- **Department:** IT
+- **Risk Factor:** This is a **service account not expected to perform interactive SSH logins**, making this login anomalous even though the account is legitimate and privileged.
+
+### **WHERE IT HAPPENED**
+- **Target Host:** `db-prod-01`
+- **Criticality:** **CRITICAL** (production database server)
+- **Type:** Database server (Ubuntu 22.04)
+- **Sensitive Data:** YES – contains PII and financial records
+- **Production Status:** Active production environment
+- **Network Exposure:** Not internet-exposed (internal network)
+
+### **HISTORICAL CONTEXT**
+**Notable findings:**
+1. **Failed brute-force attempts detected:** Between 2026-07-08 02:32-02:35 UTC (1-3 hours *before* this alert), there were 3 failed password attempts against user `sadmin` from external IP `185.220.101.42` (port 51234-51267). This suggests active reconnaissance/brute-force activity targeting the system.
+2. **Legitimate baseline access pattern:** Historical events show `sadmin` user (a different admin account) accessing via SSH key from trusted jump host `10.14.22.5` during business hours on 2026-07-07.
+3. **Anomaly:** The current login uses `admin_svc` (different account) from `10.14.22.19` (different source), and occurs outside normal business hours (03:52 UTC).
+4. **Timeline concern:** The successful `admin_svc` login occurs shortly after brute-force attacks, potentially indicating credential compromise or account takeover.
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021 – Remote Service Session Initiation
+- **Sub-technique:** T1021.004 – SSH (Secure Shell)
+- **Tactic:** Lateral Movement
+- **Typical attack progression:** 
+  - Initial access/compromise → credential theft/compromise
+  - Lateral movement via SSH using stolen service account credentials
+  - Access to sensitive data (database exfiltration, manipulation)
+  - Potential persistence via SSH key installation
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+1. **Compromised critical asset:** The target is a CRITICAL production database containing PII and financial records.
+2. **Highly privileged account:** Login uses an admin service account with unrestricted access.
+3. **Non-expected behavior:** Service accounts should not perform interactive SSH logins; this violates expected baseline behavior.
+4. **Suspicious timing & patterns:** 
+   - Login occurs 1-3 hours after external brute-force attempts against the same host
+   - Different source IP (10.14.22.19) from historical trusted jump host (10.14.22.5)
+   - Off-hours login (03:52 UTC) inconsistent with IT operations patterns
+5. **Potential credential compromise:** The correlation between brute-force attacks and successful privileged login suggests possible credential theft or account compromise.
+
+**Immediate Actions Required:**
+- Isolate the `admin_svc` account immediately; reset credentials and audit all active sessions
+- Review what data/commands were accessed during this session
+- Investigate source IP 10.14.22.19 and 185.220.101.42 for compromise indicators
+- Check for SSH key installations or persistence mechanisms on db-prod-01
+- Escalate to incident response team for forensic investigation

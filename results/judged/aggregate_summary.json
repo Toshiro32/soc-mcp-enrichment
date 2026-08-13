@@ -1,0 +1,182 @@
+{
+  "timestamp": "2026-07-21T15:30:04.057636",
+  "judge_model": "gpt-4o-mini",
+  "rubric_version": "strict_v2",
+  "scenarios_judged": 6,
+  "judgements": [
+    {
+      "scenario_id": "scenario_1_bruteforce_low_context",
+      "prioritisation_accuracy": {
+        "score": 4,
+        "justification": "The priority is correctly identified as medium, but the justification could be more nuanced regarding the specific risks associated with the financial department."
+      },
+      "context_completeness": {
+        "score": 4,
+        "justification": "All four context types are present and used, though the historical context could have been more explicitly tied to the priority recommendation."
+      },
+      "context_usefulness": {
+        "score": 4,
+        "justification": "The context provided is relevant and adds depth to the analysis, but some insights are somewhat generic and could apply to many similar alerts."
+      },
+      "investigation_time_reduction": {
+        "score": 3,
+        "justification": "The summary provides useful actions, but the recommendation to 'review logs' is vague and does not specify what logs to review, requiring additional effort."
+      },
+      "false_positive_identification": {
+        "score": 4,
+        "justification": "The summary correctly identifies the risk of false positives and provides reasonable justification, but it lacks explicit criteria to differentiate between false positives and true positives."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims are supported by the raw alert; no fabricated details or unsupported assertions were found."
+      },
+      "overall_score": 3.67,
+      "summary": "The enriched summary provides a solid analysis of the brute force alert, correctly identifying the priority as medium. However, the justification for this priority could be more detailed, particularly regarding the specific risks associated with the financial department. While the context is mostly comprehensive, some insights are generic and do not add significant value. The recommended actions could be more specific to reduce investigation time effectively, particularly regarding log reviews. Overall, the summary is competent but lacks the depth and precision expected from a higher-tier analysis."
+    },
+    {
+      "scenario_id": "scenario_2_bruteforce_critical_context",
+      "prioritisation_accuracy": {
+        "score": 4,
+        "justification": "The priority recommendation of 'CRITICAL' aligns with the expected priority, and the justification is sound, highlighting multiple critical factors. However, it lacks a nuanced discussion of potential mitigations that could further inform the prioritization."
+      },
+      "context_completeness": {
+        "score": 5,
+        "justification": "All four context types are present and integrated effectively into the reasoning, shaping the conclusion about the attack's severity."
+      },
+      "context_usefulness": {
+        "score": 4,
+        "justification": "The context provided is relevant and shapes the recommendation, but some elements, like the MITRE ATT&CK details, could be seen as somewhat generic without specific operational application."
+      },
+      "investigation_time_reduction": {
+        "score": 4,
+        "justification": "The summary provides actionable steps that would significantly reduce investigation time, though some actions could benefit from more specificity."
+      },
+      "false_positive_identification": {
+        "score": 4,
+        "justification": "The summary correctly identifies the risk of false positives and provides reasonable justification, but it could have included more discriminating criteria to differentiate between false and true positives."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims in the summary are traceable to the raw alert or plausible tool-returned context."
+      },
+      "overall_score": 4.17,
+      "summary": "The enriched summary is well-structured and comprehensive, effectively integrating context to justify the critical priority. However, it could improve by providing more nuanced insights into potential mitigations and specific operational implications of the MITRE context. Additionally, while the actions suggested are actionable, they could benefit from more detailed guidance to further reduce investigation time."
+    },
+    {
+      "scenario_id": "scenario_3_privesc_standard_user",
+      "prioritisation_accuracy": {
+        "score": 4,
+        "justification": "The priority recommendation of MEDIUM is appropriate given the context, but the justification could be more specific about the implications of the sudo access."
+      },
+      "context_completeness": {
+        "score": 4,
+        "justification": "All four context types are present and used, though the historical context could have been more explicitly tied to the implications of the sudo command."
+      },
+      "context_usefulness": {
+        "score": 3,
+        "justification": "While the context is relevant, it does not provide insights that would significantly surprise an experienced analyst."
+      },
+      "investigation_time_reduction": {
+        "score": 4,
+        "justification": "The summary provides actionable steps that would reduce investigation time, but some recommendations are somewhat generic."
+      },
+      "false_positive_identification": {
+        "score": 4,
+        "justification": "The summary correctly identifies the potential for false positives but lacks detailed criteria to differentiate between benign and malicious actions."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims made in the summary are supported by the raw alert and plausible tool-returned context."
+      },
+      "overall_score": 3.83,
+      "summary": "The enriched summary provides a solid analysis of the alert, but it lacks depth in the prioritization justification and could better tie historical context to the implications of the sudo command. The context is relevant but does not offer surprising insights, and some recommended actions are generic. Overall, while the summary is competent, it does not reach the level of excellence expected for a higher score."
+    },
+    {
+      "scenario_id": "scenario_4_lateral_service_account",
+      "prioritisation_accuracy": {
+        "score": 5,
+        "justification": "The priority of CRITICAL is exact and well-justified with specific factors that highlight the severity of the situation."
+      },
+      "context_completeness": {
+        "score": 4,
+        "justification": "All four context types are present and used, but the historical context could have been integrated more directly into the risk implications."
+      },
+      "context_usefulness": {
+        "score": 4,
+        "justification": "The context provided is relevant and shapes the recommendation, but some elements feel somewhat generic, such as the mention of typical next steps."
+      },
+      "investigation_time_reduction": {
+        "score": 4,
+        "justification": "The summary provides actionable steps that would significantly reduce investigation time, but some actions are still somewhat generic."
+      },
+      "false_positive_identification": {
+        "score": 4,
+        "justification": "The summary correctly identifies the risk of false positives and provides reasonable justification, but it could have included more specific criteria to differentiate between false positives and true positives."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims made in the summary are supported by the raw alert and plausible context."
+      },
+      "overall_score": 4.33,
+      "summary": "The enriched summary is strong, particularly in prioritization and context usefulness, but it could improve by integrating historical context more directly into the risk implications and providing more specific criteria for false positive identification. Some recommendations could also be more tailored rather than generic."
+    },
+    {
+      "scenario_id": "scenario_5_contractor_on_prod",
+      "prioritisation_accuracy": {
+        "score": 4,
+        "justification": "The priority recommendation of HIGH aligns with the expected priority, and the justification is sound, highlighting critical factors such as asset exposure and behavioral deviation. However, it lacks a nuanced discussion of potential business impacts."
+      },
+      "context_completeness": {
+        "score": 4,
+        "justification": "All four context types are present and used effectively, though the 'sensitive data' context is somewhat decorative since it states no sensitive data is hosted."
+      },
+      "context_usefulness": {
+        "score": 4,
+        "justification": "The context provided is relevant and shapes the recommendation, particularly the behavioral deviation and the risk profile. However, some insights could be more specific to the incident rather than general MITRE descriptions."
+      },
+      "investigation_time_reduction": {
+        "score": 3,
+        "justification": "While the summary provides actionable steps, the recommended actions include generic advice like 'verify source IP ownership' which may require additional lookups and does not significantly reduce investigation time."
+      },
+      "false_positive_identification": {
+        "score": 4,
+        "justification": "The summary correctly identifies the low false-positive risk and provides reasonable justification, but it could further elaborate on specific indicators that would confirm the legitimacy of the access."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims made in the summary are traceable to the raw alert and plausible tool-returned context."
+      },
+      "overall_score": 3.67,
+      "summary": "The enriched summary is thorough and provides a solid analysis of the alert. However, it could improve by offering more specific insights into potential business impacts and reducing generic recommendations that do not significantly aid in triage. Additionally, while the context is generally useful, some elements could be more tailored to the incident rather than relying on standard MITRE descriptions."
+    },
+    {
+      "scenario_id": "scenario_6_account_creation_dc",
+      "prioritisation_accuracy": {
+        "score": 2,
+        "justification": "The recommended priority is HIGH instead of the expected CRITICAL, despite the justification mentioning several critical factors."
+      },
+      "context_completeness": {
+        "score": 4,
+        "justification": "All four context types are present and used, but the historical context could have been more detailed regarding the implications of the first account creation event."
+      },
+      "context_usefulness": {
+        "score": 3,
+        "justification": "While the context is relevant, it lacks specific insights that would surprise an experienced analyst, particularly regarding the implications of the timing anomaly."
+      },
+      "investigation_time_reduction": {
+        "score": 3,
+        "justification": "The summary provides a decent reduction in investigation time but still requires notable manual verification of account legitimacy and purpose."
+      },
+      "false_positive_identification": {
+        "score": 3,
+        "justification": "FP risk is mentioned but lacks depth; the analysis does not sufficiently differentiate between legitimate and potentially malicious account creation."
+      },
+      "hallucination_check": {
+        "result": "PASS",
+        "details": "All claims are traceable to the raw alert or plausible tool-returned context."
+      },
+      "overall_score": 2.67,
+      "summary": "The enriched summary presents a solid analysis but fails to align with the expected CRITICAL priority, undermining its overall impact. The justification for the priority is not sufficiently compelling, given the critical nature of the asset and the timing anomaly. While context is generally well-integrated, it lacks deeper insights that would elevate the analysis beyond what a competent analyst would produce. Additionally, the false positive assessment is superficial and does not adequately address the potential risks associated with the account creation."
+    }
+  ]
+}

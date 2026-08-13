@@ -1,0 +1,77 @@
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT HAPPENED**
+A new local user account named **backup_svc** was created on **domain-controller-01** by the user **sadmin** at 2026-07-08 04:17:52 UTC. The account creation was detected via the "Local Account Creation Detected" rule (T1136.001 - Create Local Account). This is a core credential access / persistence technique commonly used in lateral movement and privilege escalation chains.
+
+---
+
+### **WHO IS AFFECTED**
+- **Actor:** sadmin
+  - **Role:** System Administrator (IT Department)
+  - **Privilege Level:** Highly Privileged (admin_user with full privileged_access)
+  - **Account Type:** Administrative account reporting to IT Director
+  
+- **New Account Created:** backup_svc (purpose/legitimacy unclear from alert data)
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** domain-controller-01
+  - **Criticality Level:** **CRITICAL** (Primary Active Directory domain controller)
+  - **Asset Type:** Windows Server 2022 Domain Controller
+  - **Production Status:** Yes (production environment)
+  - **Sensitive Data:** Yes (hosts AD directory, authentication tokens, password hashes, group policies)
+  - **Network Exposure:** Not internet-exposed (proper segmentation)
+  - **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+Over the past 24 hours, **domain-controller-01** shows typical operational activity:
+- **4 recent events** (all benign/expected):
+  - 2 scheduled AD replication completions (normal maintenance)
+  - 2 SSH key-based authentication sessions by sadmin from 10.14.22.5 (consistent pattern on business hours)
+  
+- **Key Finding:** **No prior account creation events** detected. This is the first account creation event on this asset within the observation window, indicating either:
+  - Routine administrative action (account provisioning)
+  - OR first appearance of a persistent backdoor credential
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1136 - Create Account (Enterprise tactics: Persistence, Privilege Escalation)
+- **Subtechnique:** T1136.001 - Create Local Account
+- **Tactic:** Persistence / Privilege Escalation
+- **Known Threat Pattern:** 
+  - Adversaries often create persistent backdoor accounts with innocuous names (like "backup_svc") on domain controllers to maintain access
+  - Account name selection ("backup_svc") suggests obfuscation to appear legitimate
+  - Domain controller compromise enables:
+    - Credential dumping (NTDS.dit extraction)
+    - Golden ticket generation
+    - Lateral movement across entire forest
+    - Persistent domain-wide compromise
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+1. **Asset Criticality:** Domain controller = single point of authentication failure for the entire organization
+2. **Privilege Level:** sadmin has admin rights; if account is unauthorized, entire AD forest is compromised
+3. **Persistence Indicator:** Account name "backup_svc" is a classic obfuscation pattern used by adversaries to hide backdoor accounts
+4. **No Audit Trail:** First account creation event suggests either (a) unauthorized persistence mechanism, or (b) undocumented administrative action
+5. **Scope of Impact:** Compromise of DC enables:
+   - Credential dumping affecting all domain users
+   - Lateral movement across all networked assets
+   - Potential ransomware distribution
+   - Long-term persistence without detection
+
+**Immediate Actions Required:**
+- [ ] Verify with sadmin's manager whether "backup_svc" account creation was authorized and documented
+- [ ] Query DC audit logs for full account creation details, permissions assigned, and subsequent login attempts
+- [ ] Check NTDS.dit for unauthorized credential exposure
+- [ ] Monitor for golden ticket generation or unusual Kerberos activity
+- [ ] If unauthorized, immediately disable backup_svc and force password reset for all domain admin accounts
+- [ ] Review 7-day lookback for other suspicious account creation or privilege escalation attempts

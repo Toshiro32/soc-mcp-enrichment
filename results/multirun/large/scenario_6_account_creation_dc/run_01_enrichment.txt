@@ -1,0 +1,96 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### 🚨 **WHAT HAPPENED**
+A new local user account named **"backup_svc"** was created on **domain-controller-01** (the primary Active Directory domain controller) by user **sadmin** at **04:17:52 UTC on July 8, 2026**. This activity occurred during non-business hours (early morning) and triggered a high-severity alert for local account creation (MITRE T1136.001).
+
+---
+
+### 👤 **WHO IS AFFECTED**
+
+**Actor: sadmin**
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** High - Privileged admin account with administrative access
+- **Account Type:** Admin user account
+- **Manager:** IT Director
+- **Assessment:** Legitimate administrative account with authority to create accounts, but the timing and context require scrutiny
+
+**Newly Created Account: backup_svc**
+- Service-style naming convention suggests a service account purpose
+- Created on the domain controller itself, which could grant domain-level privileges
+
+---
+
+### 🖥️ **WHERE IT HAPPENED**
+
+**Asset: domain-controller-01**
+- **Criticality:** **CRITICAL** - Primary AD domain controller
+- **Type:** Domain Controller (Windows Server 2022)
+- **Production Status:** Active production system
+- **Sensitive Data:** Yes - contains sensitive authentication data and AD database
+- **Internet Exposure:** No (internal only)
+- **Owner:** IT Department
+- **Notes:** This is the organization's primary Active Directory domain controller - the crown jewel of identity infrastructure
+
+---
+
+### 📊 **HISTORICAL CONTEXT**
+
+**Recent Activity on domain-controller-01 (past 24 hours):**
+- **4 events found** - all routine and expected activity:
+  - Scheduled AD replication tasks completed successfully (July 6-7)
+  - Two SSH sessions by sadmin from 10.14.22.5 during normal business hours (09:45 and 10:12)
+  
+**Key Observations:**
+- ⚠️ **No prior account creation events** in recent history
+- ⚠️ **Timing anomaly:** Current activity at 04:17 AM is **outside sadmin's typical access pattern** (previous access during business hours 09:45-10:12)
+- ⚠️ **Different access pattern:** No SSH session logged before this account creation event
+- Previous sadmin activity appears routine and from consistent source IP (10.14.22.5)
+
+---
+
+### 🎯 **MITRE ATT&CK CONTEXT**
+
+**Technique:** T1136.001 - Create Account: Local Account
+- **Tactic:** Persistence
+- **Description:** Adversaries create local accounts to maintain access to victim systems. On domain controllers, local accounts can be particularly powerful as they may have domain-wide implications.
+- **Typical Attacker Next Steps:**
+  - Add newly created account to privileged groups (Domain Admins, Backup Operators)
+  - Use the account for lateral movement or privilege escalation
+  - Establish persistence mechanism via scheduled tasks or services
+  - Deploy additional backdoors or malware
+  - Exfiltrate sensitive data using the new account
+
+---
+
+### ⚡ **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality:** The primary AD domain controller is the most critical identity infrastructure component - compromise here affects the entire domain
+
+2. **Timing Anomaly:** Account creation at 04:17 AM is **inconsistent with sadmin's established pattern** of business-hours access (09:45-10:12), suggesting:
+   - Possible credential compromise
+   - Unauthorized after-hours activity
+   - Potential insider threat
+
+3. **Suspicious Account Characteristics:** 
+   - Service account naming ("backup_svc") created directly on DC
+   - No corresponding change management ticket visibility
+   - Could be pretext for adding to privileged groups like Backup Operators (allowing domain database access)
+
+4. **Persistence Risk:** T1136.001 is a known persistence technique - attackers often create "legitimate-looking" service accounts to blend in
+
+5. **No Historical Precedent:** No previous account creation events in recent history on this critical asset
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. **Contact sadmin immediately** - verify if this was authorized activity
+2. **Inspect backup_svc account** - check group memberships, privileges, and any associated logon activity
+3. **Review sadmin's recent authentication logs** - verify session source, check for signs of compromise
+4. **Check for follow-on activity** - scheduled tasks, service installations, group membership changes
+5. **Verify change management** - confirm if this was part of approved change request
+6. **Consider temporarily disabling backup_svc** until verification is complete
+7. **Review other domain controllers** for similar unauthorized account creations
+
+This alert warrants **immediate escalation to the Incident Response team** given the combination of critical asset, off-hours timing, and persistence technique targeting the organization's primary domain controller.

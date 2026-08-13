@@ -1,0 +1,91 @@
+=== RAW ALERT ===
+{
+  "alert_id": "42dba69db2fe1014258f724dcf366f6168dc95a225b1e0e4e37488b49003df80",
+  "rule_name": "Privilege Escalation via Sudo Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Privilege Escalation via Sudo Detected.",
+  "mitre_technique": "T1548",
+  "mitre_subtechnique": "T1548.003",
+  "threshold_count": 1,
+  "timestamp": "2026-07-05T13:11:56.473Z"
+}
+
+=== ENRICHED SUMMARY ===
+## ENRICHED INVESTIGATION SUMMARY
+
+### 📋 WHAT HAPPENED
+A privilege escalation attempt via sudo was detected on youssef-VirtualBox on 2026-07-05 at 13:11:56 UTC. The alert triggered on MITRE technique T1548.003 (Sudo and Sudo Caching), which involves exploiting sudo commands to execute commands with elevated privileges. The system identified 1 threshold-crossing event with a risk score of 73.
+
+---
+
+### 👤 WHO IS AFFECTED
+- **Username:** youssef
+- **Role:** Standard User (IT Department)
+- **Privilege Level:** Non-admin, no privileged access rights
+- **Manager:** admin
+
+**Assessment:** The user is a standard IT department employee with no pre-existing elevated privileges, making any privilege escalation attempt from this account suspicious and noteworthy.
+
+---
+
+### 📍 WHERE IT HAPPENED
+- **Asset:** youssef-VirtualBox (Development Workstation)
+- **OS:** Ubuntu 22.04
+- **Criticality Level:** LOW
+- **Asset Type:** Development Workstation
+- **Production Environment:** No
+- **Contains Sensitive Data:** No
+- **Asset Owner:** youssef
+
+**Assessment:** While the asset criticality is low and it's a non-production development workstation, the privilege escalation technique remains concerning as it could be a proof-of-concept or precursor to lateral movement.
+
+---
+
+### 📊 HISTORICAL CONTEXT
+Recent events on this host (past 24 hours) show 5 logged events, primarily focused on SSH session activity:
+- **13:30:11** - SSH session disconnection for user youssef from 10.0.2.2
+- **13:30:11** - PAM session closure confirmation
+- **13:30:11** - Multiple systemd-logind session cleanup events
+
+**Assessment:** The historical logs show normal SSH session termination activity shortly after the privilege escalation alert. No suspicious patterns detected in the 24-hour window, though the timing suggests this may be cleanup after the escalation attempt. Limited event data available for comprehensive pattern analysis.
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+- **Technique:** T1548.003 - Sudo and Sudo Caching
+- **Tactic:** Privilege Escalation
+- **Attack Description:** Adversaries exploit sudo commands to execute commands with root/elevated privileges, potentially leveraging sudoers file misconfigurations or cached sudo credentials.
+- **Typical Follow-on Actions:**
+  - T1055 - Process Injection
+  - T1070 - Indicator Removal (log manipulation)
+
+**Assessment:** This technique is frequently used as an intermediate step for establishing persistence or lateral movement after initial access. The follow-on techniques suggest an adversary may attempt to inject malicious processes or cover their tracks.
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **MEDIUM**
+
+**Justification:**
+- ✅ **Mitigating Factors:**
+  - Asset is LOW criticality (development workstation)
+  - Non-production environment
+  - Contains no sensitive data
+  - User account has no pre-existing elevated permissions (makes exploitation harder)
+  - Single threshold event (not pattern-based activity)
+
+- ⚠️ **Escalating Factors:**
+  - Privilege escalation attempts represent potential compromise
+  - MITRE T1548.003 is a known privilege escalation vector
+  - Standard user attempting elevation is anomalous behavior
+  - Could indicate proof-of-concept for vulnerability testing
+  - Potential precursor to more sophisticated attacks
+
+**Recommended Actions:**
+1. **Interview youssef** about the sudo execution - determine if legitimate system administration activity
+2. **Review sudoers configuration** on youssef-VirtualBox for misconfigurations
+3. **Analyze sudo logs** (journalctl, /var/log/auth.log) for the specific command executed
+4. **Monitor for follow-on techniques** (T1055, T1070) on this and related assets
+5. **Verify no lateral movement** to other systems from this workstation
+6. **If confirmed malicious:** Isolate workstation and conduct forensic analysis

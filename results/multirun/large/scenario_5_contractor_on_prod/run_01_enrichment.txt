@@ -1,0 +1,59 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### 🔴 WHAT HAPPENED
+Successful SSH login by contractor account `contractor_01` to production web server `web-prod-01` from IP `10.44.7.98` at **23:41:33 UTC** (late night hours). This represents a significant **deviation from established baseline behavior**.
+
+### 👤 WHO IS AFFECTED
+- **User**: contractor_01
+- **Role**: External Contractor (Engineering department)
+- **Privilege Level**: Non-privileged, non-admin account
+- **Account Type**: Contractor (expires 2026-09-30)
+- **Manager**: tbrown
+- **Risk Factor**: External contractor with temporary access
+
+### 🖥️ WHERE IT HAPPENED
+- **Asset**: web-prod-01
+- **Criticality**: **HIGH**
+- **Type**: Production web server (Ubuntu 22.04)
+- **Environment**: **Internet-exposed, public-facing corporate website**
+- **Production Status**: **YES - Active production system**
+- **Sensitive Data**: No
+- **Owner**: IT Department
+
+### 📊 HISTORICAL CONTEXT
+**CRITICAL BEHAVIORAL ANOMALY DETECTED:**
+- **Normal Pattern**: contractor_01 consistently accesses web-prod-01 during business hours (10:00-17:00 UTC) from stable internal IP `10.44.7.42`
+- **Recent History**: 3 successful SSH logins in past 3 days, all during business hours from 10.44.7.42
+  - 2026-07-08 at 10:12 UTC
+  - 2026-07-07 at 11:45 UTC  
+  - 2026-07-06 at 10:33 UTC
+- **Current Alert**: Login at **23:41 UTC (outside business hours)** from **different IP address (10.44.7.98)**
+- **Deviation**: Both time-of-day AND source IP are anomalous
+
+### 🎯 MITRE ATT&CK CONTEXT
+- **Technique**: T1078 - Valid Accounts
+- **Tactic**: Defense Evasion
+- **Description**: Adversaries leverage legitimate credentials to blend in with normal activity and evade detection
+- **Typical Next Steps**: 
+  - T1021 (Remote Services) - Lateral movement using valid credentials
+  - T1098 (Account Manipulation) - Persistence via credential modification
+- **Threat Scenario**: Compromised contractor credentials could be used for initial access, persistence, or lateral movement while appearing legitimate
+
+### ⚠️ PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **Internet-exposed HIGH criticality production asset** - Direct impact potential on public-facing infrastructure
+2. **Clear behavioral deviation** - After-hours access (23:41 UTC vs. normal 10:00-17:00 UTC) + different source IP (10.44.7.98 vs. established 10.44.7.42)
+3. **Contractor account risk** - External accounts present elevated credential compromise risk; temporary access increases urgency
+4. **Defense evasion tactic** - T1078 indicates potential credential misuse or compromise
+5. **Production environment** - Any unauthorized activity could impact business operations
+
+**Recommended Actions:**
+1. **IMMEDIATE**: Contact contractor_01 and manager (tbrown) to verify legitimacy of after-hours access
+2. **IMMEDIATE**: Investigate source IP 10.44.7.98 - determine if it's within expected contractor network range
+3. **URGENT**: Review all actions taken during this SSH session (command history, file access, network connections)
+4. **URGENT**: Check for signs of lateral movement from web-prod-01 to other systems
+5. **FOLLOW-UP**: Consider implementing time-based access controls for contractor accounts
+6. **FOLLOW-UP**: If unauthorized, immediately disable contractor_01 account and conduct full compromise assessment

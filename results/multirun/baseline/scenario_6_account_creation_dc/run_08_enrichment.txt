@@ -1,0 +1,88 @@
+---
+
+## **ENRICHED ALERT ANALYSIS: Local Account Creation on Domain Controller**
+
+### **WHAT HAPPENED**
+A new local user account **`backup_svc`** was created on **domain-controller-01** at 2026-07-08T04:17:52Z by user **`sadmin`**. This represents account creation activity (MITRE T1136.001 - Create Account: Local Account) on a critical infrastructure asset during the early morning hours (04:17 UTC).
+
+### **WHO IS AFFECTED**
+
+**Acting User: `sadmin`**
+- **Role:** System Administrator
+- **Department:** IT
+- **Privilege Level:** Highly Privileged (admin_user, privileged_access enabled)
+- **Manager:** it_director
+- **Assessment:** Legitimate administrative user with authority to create accounts
+
+**Created Account: `backup_svc`**
+- **Role:** Unknown (newly created)
+- **Privilege Level:** Unprivileged (no admin rights at creation)
+- **Department:** Unknown
+- **Account Type:** Service account (naming convention suggests backup service)
+- **Assessment:** Account context is new and requires verification
+
+### **WHERE IT HAPPENED**
+
+**Asset: domain-controller-01**
+- **Criticality Level:** 🔴 **CRITICAL**
+- **Type:** Primary Active Directory Domain Controller
+- **OS:** Windows Server 2022
+- **Production Status:** Yes (active production asset)
+- **Contains Sensitive Data:** Yes (AD database with all user credentials and security objects)
+- **Internet Exposure:** No (internal only)
+- **Impact:** Account creation on DC affects entire domain; service accounts created here have organization-wide scope
+
+### **HISTORICAL CONTEXT**
+
+**Recent Activity on domain-controller-01 (past 24 hours):**
+- 2026-07-07 16:00 UTC: Scheduled AD replication completed (normal)
+- 2026-07-07 09:45 UTC: Public key authentication for sadmin from 10.14.22.5:22 (normal)
+- 2026-07-06 16:00 UTC: Scheduled AD replication completed (normal)
+- 2026-07-06 10:12 UTC: Public key authentication for sadmin from 10.14.22.5:22 (normal)
+
+**Key Finding:** No prior account creation events detected. Activity pattern shows typical business-hours administrative access. **Alert occurred during off-hours (04:17 UTC)**, which deviates from the observed pattern of 09:45-10:12 business-hours activity.
+
+### **MITRE ATT&CK CONTEXT**
+
+**Technique:** T1136.001 - Create Account: Local Account
+- **Tactic:** Persistence (ability to maintain access)
+- **Parent Technique:** T1136 (Create Account - general)
+- **Typical Next Steps (Threat Actor):**
+  - Configure account for persistence
+  - Grant elevated privileges to the service account
+  - Use account for lateral movement or privilege escalation
+  - Execute malicious code under service account context
+  - Establish scheduled tasks or services for persistence
+
+**Defensive Perspective:** Service accounts created on DCs are high-value targets for adversaries seeking persistence and domain-wide access.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Acting user (sadmin) is a legitimate, privileged system administrator
+- Account naming convention (`backup_svc`) suggests legitimate service purpose
+- No obvious malicious indicators in user profile
+- DC is not internet-exposed, limiting external attack surface
+
+⚠️ **Escalating Factors:**
+- **CRITICAL asset** (Primary Domain Controller with full AD database access)
+- **Off-hours creation** (04:17 UTC; inconsistent with observed business-hours patterns)
+- **Production environment** with organization-wide scope
+- Account created with **unknown purpose** and **unverified legitimacy**
+- Service accounts on DCs represent **high-value persistence targets**
+- No change request or approval documentation visible in alert
+- Account context completely unknown (could be rogue service account)
+
+**Recommended Actions:**
+1. **Immediately verify** with sadmin or IT director whether this account creation was authorized and documented in a change ticket
+2. **Review account properties:** Check what groups the account belongs to, password complexity, and any immediate privilege assignments
+3. **Monitor backup_svc activity** closely for privilege escalation attempts, credential access, or lateral movement
+4. **Audit related events** on DC for any suspicious activities during the 04:00-05:00 UTC window
+5. **Force password reset** for backup_svc and implement monitoring on service account logons
+6. **Verify change management process** - this critical infrastructure change should have pre-approval documentation
+
+The combination of critical asset criticality, off-hours timing, and unverified account purpose warrants immediate investigation despite the legitimate admin actor.

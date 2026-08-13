@@ -1,0 +1,105 @@
+=== MODE: SCENARIOS ===
+=== EXPECTED PRIORITY: CRITICAL ===
+
+=== RAW ALERT ===
+{
+  "alert_id": "synthetic_006",
+  "rule_name": "Local Account Creation Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "domain-controller-01",
+  "reason": "new user account backup_svc created on domain-controller-01 by sadmin",
+  "mitre_technique": "T1136",
+  "mitre_subtechnique": "T1136.001",
+  "threshold_count": 1,
+  "target_user": "sadmin",
+  "new_account_created": "backup_svc",
+  "timestamp": "2026-07-08T04:17:52.000Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A new local user account **`backup_svc`** was created on the primary Active Directory domain controller (**domain-controller-01**) at 2026-07-08 04:17:52 UTC by privileged user **`sadmin`**. The creation occurred via local account provisioning (MITRE T1136.001 - Local Account Creation). This is an off-hours event (04:17 UTC on a Tuesday), outside typical business hour administrative windows observed in historical logs.
+
+---
+
+### **WHO IS AFFECTED**
+- **Acting User:** `sadmin`
+  - **Role:** System Administrator (IT department)
+  - **Privilege Level:** Full admin access (privileged_access=true)
+  - **Account Type:** admin_user
+  - **Manager:** IT Director
+  - **Risk Profile:** Legitimate high-privilege account with documented authorization to manage domain controllers
+
+- **New Account Created:** `backup_svc` (service account)
+  - Account name suggests backup/service functionality, but no pre-authorization record found
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** domain-controller-01 (primary AD domain controller)
+- **Criticality:** **CRITICAL** – This is the primary domain controller for the organization
+- **Type:** Windows Server 2022 (domain controller)
+- **Production Status:** Yes (production environment)
+- **Sensitive Data:** Yes (contains Active Directory identity and authentication data for all domain users)
+- **Internet Exposure:** No (internal only)
+- **Owner:** IT Department
+
+**Risk Elevation:** Account creation on a DC directly impacts identity and access control for the entire organization.
+
+---
+
+### **HISTORICAL CONTEXT**
+- **Event Count (24h):** 4 recent events
+- **Pattern:** Normal, routine activity limited to:
+  - Scheduled AD replication tasks (daily, 16:00 UTC)
+  - Periodic sadmin SSH logins from 10.14.22.5 during business hours (09:45 and 10:12 UTC)
+  
+- **Key Finding:** **No prior account creation events** detected on this DC in recent history. This is the first local account creation event in the observation window.
+- **Timing Anomaly:** 04:17 UTC is **outside** established sadmin work patterns (prior access logged at 09:45 and 10:12 UTC business hours).
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1136 - Create Account (parent)
+- **Subtechnique:** T1136.001 - Local Account Creation
+- **Tactic:** Persistence (adversaries often create backdoor accounts to maintain access)
+- **Typical Next Steps:**
+  - Account privilege escalation (adding to admin/privileged groups)
+  - Lateral movement leveraging new account credentials
+  - Persistent backdoor access
+  - Cover of legitimate service account operations
+
+**Assessment:** Local account creation on a domain controller is a common persistence tactic used in advanced attacks. Even if created by a legitimate admin, the account can be leveraged for unauthorized persistence if compromised.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Action performed by a confirmed privileged administrator (sadmin)
+- No known malicious indicators in the actor's baseline
+- Account name suggests legitimate service functionality
+
+⚠️ **Escalating Factors:**
+- **Critical asset:** Primary domain controller (single point of failure for AD)
+- **Off-hours creation:** 04:17 UTC outside sadmin's typical 09:45–10:12 UTC business window
+- **No historical precedent:** First local account creation on this DC in recent logs
+- **Persistence technique:** T1136.001 is core to maintaining unauthorized access
+- **Sensitive data exposure:** DC controls all domain authentication and authorization
+- **Lack of corroborating evidence:** No pre-alert from change management, no ticket reference
+
+**Recommended Immediate Actions:**
+1. **Verify authorization:** Contact sadmin's manager (IT Director) to confirm whether this account creation was scheduled/approved
+2. **Validate account purpose:** Confirm the `backup_svc` account is for legitimate backup operations and matches organizational naming/provisioning standards
+3. **Review account properties:** Check group memberships, logon hours restrictions, and password expiration policies
+4. **Audit recent DC access:** Review all logins and privilege operations on domain-controller-01 in the 24 hours preceding and following this event
+5. **Monitor account usage:** Track first login, privilege escalation attempts, or network connections from this new account
+
+This alert warrants **immediate human review** due to asset criticality and timing anomaly, but is not yet CRITICAL given the legitimate actor profile.

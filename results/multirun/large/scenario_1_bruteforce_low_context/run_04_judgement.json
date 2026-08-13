@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_1_bruteforce_low_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommended priority of HIGH is an exact match to the expected priority of MEDIUM, but the justification is sound given the context of a finance department user being targeted and the external IP involvement."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types are present and used, but the historical context is somewhat decorative as it does not significantly alter the risk assessment."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context provided is directly relevant and shapes the recommendation, particularly the timing and department risk factors."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The response provides specific actions and checks that significantly reduce investigation time, though some verification steps are still needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "Correctly identifies the risk of false positives by noting the legitimate login after the attack and the standard user account status."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert or enriched context provided."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The analysis provides a well-justified HIGH priority recommendation, considering the external attack on a finance department user account. Context is effectively used, particularly in assessing the timing and department risk. Investigation time is reduced with specific actions, and false positive risks are correctly identified. All information is consistent with the provided data."
+}

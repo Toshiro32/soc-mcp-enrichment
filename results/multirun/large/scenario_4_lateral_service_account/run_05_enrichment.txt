@@ -1,0 +1,120 @@
+---
+
+# 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+## Alert Overview
+**Alert ID:** synthetic_004  
+**Rule:** SSH Lateral Movement Detected  
+**Severity:** High | Risk Score: 73  
+**Timestamp:** 2026-07-08 03:52:18 UTC
+
+---
+
+## 🎯 WHAT HAPPENED
+
+A successful SSH login by service account **admin_svc** was detected from internal IP **10.14.22.19** to production database server **db-prod-01** at 03:52 AM. This represents potential lateral movement using SSH (MITRE T1021.004 - Remote Services: SSH).
+
+**Key Anomalies:**
+- Service account performing **interactive SSH login** (unexpected behavior)
+- Access occurred at **03:52 AM** (outside normal business hours)
+- Source IP **10.14.22.19** is **NOT** the established jump host (10.14.22.5)
+- This follows **3 failed brute-force attempts** from external IP 185.220.101.42 approximately 1.5 hours earlier
+
+---
+
+## 👤 WHO IS AFFECTED
+
+**User:** admin_svc  
+- **Account Type:** Service account (IT department)
+- **Privilege Level:** Administrator with privileged access
+- **Interactive Login Expected:** ❌ **NO** - Service accounts should not perform interactive logins
+- **Risk Factor:** High-value target for lateral movement and privilege escalation
+
+---
+
+## 🖥️ WHERE IT HAPPENED
+
+**Asset:** db-prod-01  
+- **Criticality:** ⚠️ **CRITICAL**
+- **Type:** Production database server (Ubuntu 22.04)
+- **Contains Sensitive Data:** ✅ YES - Primary customer database with PII and financial records
+- **Production Status:** ✅ Active production system
+- **Internet Exposed:** No (internal only)
+- **Owner:** IT Department
+
+**Impact Scope:** Compromise of this asset could result in:
+- Exposure of customer PII and financial records
+- Data exfiltration or ransomware targeting crown-jewel database
+- Regulatory violations (GDPR, PCI-DSS, etc.)
+
+---
+
+## 📊 HISTORICAL CONTEXT
+
+**Recent Activity on db-prod-01 (past 24 hours):**
+
+⚠️ **Suspicious Pattern Detected:**
+
+1. **2026-07-08 02:32-02:35 UTC** (1-1.5 hours BEFORE this alert):
+   - Three consecutive failed password attempts for user "sadmin" 
+   - Source: **185.220.101.42** (external IP)
+   - Possible brute-force or credential stuffing attack
+
+2. **Legitimate Baseline (previous days):**
+   - Successful publickey authentication for "sadmin" from **10.14.22.5** (internal jump host)
+   - Access during business hours (14:15-14:22 UTC)
+
+**Timeline Correlation:**
+```
+02:32-02:35 → Failed brute-force from external IP (185.220.101.42)
+03:52       → Successful SSH login by admin_svc from NEW internal IP (10.14.22.19)
+```
+
+**Analysis:** The successful login 1.5 hours after failed external attacks, using a different account from an unrecognized internal IP, suggests potential:
+- Compromised internal host (10.14.22.19) being used as pivot point
+- Stolen service account credentials being leveraged for lateral movement
+- Multi-stage attack progression (external reconnaissance → internal pivot)
+
+---
+
+## 🎭 MITRE ATT&CK CONTEXT
+
+**Technique:** T1021.004 - Remote Services: SSH  
+**Tactic:** Lateral Movement
+
+**Description:** Adversaries leverage SSH to move laterally between systems in a network after gaining initial access. SSH provides encrypted, authenticated remote access and is commonly trusted in enterprise environments.
+
+**Typical Attacker Next Steps:**
+1. **Privilege Escalation** - Exploit database server misconfigurations or vulnerabilities
+2. **Credential Dumping** - Extract database credentials, SSH keys, or cached credentials
+3. **Data Exfiltration** - Access and steal customer PII/financial data from database
+4. **Persistence** - Install backdoors, create additional accounts, modify SSH authorized_keys
+5. **Further Lateral Movement** - Use db-prod-01 as new pivot point to access other database servers
+
+---
+
+## ⚡ PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+
+1. ✅ **Critical Asset Compromised** - Production database containing PII/financial records
+2. ✅ **Privileged Service Account Misuse** - Interactive login by admin_svc (not expected behavior)
+3. ✅ **Temporal Anomaly** - Access at 03:52 AM (non-business hours)
+4. ✅ **Attack Chain Indicators** - Failed external brute-force followed by successful internal access
+5. ✅ **Unknown Source System** - IP 10.14.22.19 is not the established jump host (10.14.22.5)
+6. ✅ **High Blast Radius** - Potential for massive data breach and regulatory violations
+
+---
+
+## 🔍 IMMEDIATE ACTIONS REQUIRED
+
+1. **ISOLATE** - Consider network isolation of db-prod-01 to prevent further lateral movement
+2. **VERIFY SOURCE** - Identify system at 10.14.22.19; check for compromise indicators
+3. **DISABLE ACCOUNT** - Immediately suspend admin_svc service account and rotate credentials
+4. **AUDIT DATABASE** - Check for unauthorized queries, data access, or exfiltration
+5. **HUNT FOR PERSISTENCE** - Review SSH authorized_keys, cron jobs, and backdoors on db-prod-01
+6. **CORRELATE** - Investigate connection between failed external attacks (185.220.101.42) and this successful internal login
+7. **REVIEW LOGS** - Examine authentication logs from 10.14.22.19 for signs of initial compromise
+8. **ENGAGE IR TEAM** - Escalate to Incident Response for potential data breach investigation
+
+**Time is critical** - This appears to be an active attack chain targeting your most sensitive data assets.

@@ -1,0 +1,78 @@
+---
+
+## ENRICHED ALERT ANALYSIS: Brute Force Login Attempt
+
+### **WHAT HAPPENED**
+An attacker from external IP **185.220.101.42** launched a password guessing attack against the **sadmin** account on **db-prod-01**, generating 15+ failed SSH login attempts within a concentrated timeframe (2026-07-08 02:32–02:35 UTC). The attack targeted SSH password authentication specifically.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin` (system administrator)
+- **Role:** System Administrator in IT Department
+- **Privilege Level:** HIGHLY PRIVILEGED
+  - Admin user with full privileged access
+  - Reports to IT Director
+  - Manages critical infrastructure systems
+
+**Impact:** Compromise of this account would grant an attacker complete control over the primary customer database.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** db-prod-01 (primary customer database server)
+- **Criticality Level:** **CRITICAL**
+- **Production Status:** YES — actively serving customers
+- **Sensitive Data:** YES — Contains Personally Identifiable Information (PII) and financial records
+- **Internet Exposure:** NOT directly internet-exposed (suggests attacker pivoted from another compromised asset or has internal access)
+- **OS:** Ubuntu 22.04
+
+**Impact Scope:** Successful compromise would expose sensitive customer data and financial records at scale.
+
+---
+
+### **HISTORICAL CONTEXT**
+✅ **Baseline established:** sadmin legitimately accesses this host via SSH public key authentication from internal jump host **10.14.22.5** during business hours (last seen 2026-07-07 14:22 UTC).
+
+⚠️ **Anomalous pattern:** 
+- Failed password attempts from **185.220.101.42** are completely inconsistent with normal access patterns (legitimate access uses key-based auth from internal IP)
+- 15 failed attempts in rapid succession (3-minute window) indicates automated password guessing, not a user forgetting credentials
+- Source IP is external and NOT whitelisted for this critical asset
+
+**Conclusion:** This represents a genuine attack against a dormant credential vector (password authentication), not a false positive from legitimate user behavior.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 — Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempting common passwords against known accounts to gain unauthorized access
+- **Typical Next Steps if Successful:**
+  - T1078 — Valid Accounts (use compromised sadmin account)
+  - Lateral movement to customer data
+  - Data exfiltration
+  - Privilege escalation within database
+
+**Risk Escalation:** If attacker succeeds, they would have direct access to the account with highest privilege on the production database containing sensitive customer data.
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality:** Production database with customer PII and financial data (CRITICAL classification)
+2. **Target Account:** Highly privileged system administrator account (full control potential)
+3. **Attack Pattern:** Automated, targeted brute force (not opportunistic)
+4. **Anomalous Behavior:** Completely inconsistent with legitimate access patterns (key-based, internal source)
+5. **Threat Progression:** Direct pathway to T1078 (Valid Accounts) and subsequent data compromise
+6. **Regulatory Impact:** PII/financial data breach would trigger compliance violations (GDPR, PCI-DSS, HIPAA depending on customers)
+
+**Immediate Actions Required:**
+- ✋ **Block source IP 185.220.101.42** at network boundary immediately
+- 🔑 **Force sadmin password reset** (potential compromise of credential in attacker databases)
+- 🔎 **Investigate source IP origin** — determine if it's a compromised external host or C2 infrastructure
+- 📊 **Audit all sadmin access** in last 24–48 hours to confirm no successful logins from suspicious sources
+- 🛡️ **Enable IP whitelisting** on SSH for db-prod-01 (restrict to known jump hosts only)
+- 🔐 **Enforce MFA** on privileged account access if not already implemented
+- 📝 **Incident response engagement** — escalate to Security Incident Response team

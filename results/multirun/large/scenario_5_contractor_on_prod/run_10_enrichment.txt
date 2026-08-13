@@ -1,0 +1,75 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### 🔍 WHAT HAPPENED
+A successful SSH login was detected for user `contractor_01` on `web-prod-01` from source IP `10.44.7.98` at **23:41:33 UTC** (late night hours). This triggered an alert for suspicious account behavior aligned with MITRE ATT&CK technique T1078 (Valid Accounts).
+
+### 👤 WHO IS AFFECTED
+**User: contractor_01**
+- **Role:** External Contractor
+- **Department:** Engineering
+- **Account Type:** Contractor (expires 2026-09-30)
+- **Privilege Level:** Non-admin, no privileged access
+- **Manager:** tbrown
+- **Risk Factor:** External contractor with time-limited access
+
+### 🖥️ WHERE IT HAPPENED
+**Asset: web-prod-01**
+- **Criticality:** HIGH
+- **Type:** Web Server (Ubuntu 22.04)
+- **Production Status:** PRODUCTION
+- **Internet Exposed:** YES (public-facing corporate website)
+- **Sensitive Data:** No
+- **Owner:** IT Department
+- **Risk Factor:** High-criticality, internet-exposed production web server
+
+### 📊 HISTORICAL CONTEXT
+**Significant Behavioral Anomaly Detected:**
+
+The historical analysis reveals a **clear deviation from established baseline behavior**:
+
+- **Previous 3 logins (past 3 days):**
+  - 2026-07-08 at 10:12 UTC from 10.44.7.**42**
+  - 2026-07-07 at 11:45 UTC from 10.44.7.**42**
+  - 2026-07-06 at 10:33 UTC from 10.44.7.**42**
+
+- **Current login:**
+  - 2026-07-08 at **23:41 UTC** from 10.44.7.**98**
+
+**Anomalies identified:**
+1. **Time deviation:** Login occurred at 23:41 UTC (late night), whereas contractor typically accesses during business hours (10:00-17:00 UTC)
+2. **Source IP change:** New source IP 10.44.7.98 vs. consistent historical IP 10.44.7.42
+3. **Same-day duplicate:** Second login on the same day from a different IP at unusual hours
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1078 - Valid Accounts  
+**Tactic:** Defense Evasion  
+**Description:** Adversaries use legitimate credentials to gain initial access or maintain persistence, making detection difficult as the activity appears authorized.
+
+**Typical Next Steps Adversaries Take:**
+- **T1021 - Remote Services:** Leverage the compromised account to access additional systems
+- **T1098 - Account Manipulation:** Modify account settings to maintain persistence
+
+**Attack Scenario:** An attacker may have compromised contractor_01's credentials (phishing, credential stuffing, stolen SSH keys) and is using valid authentication to evade detection while accessing production infrastructure.
+
+### ⚠️ PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+
+1. **High-Criticality Production Asset:** The target is an internet-exposed, production web server with HIGH criticality hosting the public corporate website
+2. **Clear Behavioral Anomaly:** Multiple deviations from established baseline (off-hours access, different source IP, unusual timing)
+3. **External Contractor Risk:** Compromised contractor accounts pose elevated risk due to external attack surface and potential lack of monitoring
+4. **Defense Evasion Tactic:** T1078 indicates attacker attempting to blend in using legitimate credentials
+5. **Potential Credential Compromise:** The simultaneous time and IP changes suggest possible account takeover
+
+**Immediate Actions Required:**
+1. **Contact contractor_01's manager (tbrown)** to verify legitimacy of after-hours access
+2. **Verify with contractor_01** via out-of-band communication (phone call) whether they initiated this login
+3. **Investigate source IP 10.44.7.98** - determine if it's a legitimate workstation or potentially compromised host
+4. **Review SSH key usage** - determine if publickey authentication was used and verify key integrity
+5. **Monitor for lateral movement** - watch for T1021 (Remote Services) activity from this session
+6. **Audit recent changes** on web-prod-01 for any unauthorized modifications
+7. **Consider temporary account suspension** pending verification if contractor cannot be immediately reached
+
+**If malicious:** Initiate incident response, rotate credentials, review access logs for exfiltration, check for backdoors or web shells on web-prod-01.

@@ -1,0 +1,84 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A sustained brute force password attack has been detected against the **sadmin** account on **db-prod-01**, targeting a critical production database. The attack involved **15 failed SSH password authentication attempts** from external IP **185.220.101.42** over approximately 15 minutes (02:32–02:47 UTC on 2026-07-08). This is consistent with MITRE technique **T1110.001 (Password Guessing)**, where the attacker is systematically attempting common or dictionary passwords.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin` (System Administrator)
+- **Role:** System Administrator in IT Department
+- **Privilege Level:** **HIGHLY PRIVILEGED** — Admin user with full privileged access
+- **Account Type:** Admin User
+- **Manager:** IT Director
+- **Risk Profile:** Compromise of this account would grant an attacker unrestricted administrative control over the primary production database
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01` (Database Server)
+- **Asset Type:** Ubuntu 22.04 Database Server
+- **Criticality Level:** **CRITICAL** — Primary customer database
+- **Production Status:** **YES — PRODUCTION**
+- **Data Sensitivity:** **CONTAINS SENSITIVE DATA** — Stores PII (Personally Identifiable Information) and financial records
+- **Network Exposure:** Not directly internet-exposed (protected by perimeter controls)
+- **Owner Department:** IT
+- **Attack Origin:** External IP **185.220.101.42** (non-internal; associated with privacy-proxy infrastructure — Tor exit node range)
+
+---
+
+### **HISTORICAL CONTEXT**
+| Timestamp | Event | Source IP | Result |
+|-----------|-------|-----------|--------|
+| 2026-07-08 02:32:00 | Failed SSH password attempt | 185.220.101.42 | ❌ Failed |
+| 2026-07-08 02:33:00 | Failed SSH password attempt | 185.220.101.42 | ❌ Failed |
+| 2026-07-08 02:35:00 | Failed SSH password attempt | 185.220.101.42 | ❌ Failed |
+| 2026-07-07 14:22:00 | Accepted public key auth | 10.14.22.5 (internal jump host) | ✅ Successful |
+| 2026-07-06 14:15:00 | Accepted public key auth | 10.14.22.5 (internal jump host) | ✅ Successful |
+
+**Key Observations:**
+- **Legitimate baseline:** sadmin historically authenticates via SSH key from internal jump host **10.14.22.5** during business hours
+- **Anomalous activity:** All 15 recent failed attempts are from external Tor IP using password authentication (not the key-based method normally used)
+- **No successful compromise detected** — SSH password authentication failed on all attempts
+- **Temporal anomaly:** Attack occurred at 02:47 UTC (outside normal business hours)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Details |
+|-----------|---------|
+| **Technique ID** | T1110.001 — Brute Force: Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversaries attempt to gain access by trying common, default, or dictionary passwords against user accounts |
+| **Severity Indicator** | High |
+| **Typical Next Steps** | **T1078 (Valid Accounts)** — If password guess succeeds, attacker gains legitimate authenticated access with full sadmin privileges |
+| **Threat Implication** | If successful, attacker would immediately have administrative control over the production database, enabling data exfiltration, manipulation, or destruction of PII and financial records |
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+#### **Justification:**
+
+1. **Target Account Criticality:** The **sadmin account is a system administrator account with full privileged access** to a critical production database containing PII and financial records. Compromise = catastrophic data breach and business disruption.
+
+2. **Asset Criticality:** **db-prod-01 is marked CRITICAL, production-tier, with sensitive data** (customer PII + financial records). Any unauthorized access poses immediate risk to confidentiality, integrity, and availability.
+
+3. **Attack Pattern Confirms Intent:** The sustained, systematic brute force attack from a Tor exit node demonstrates **intentional, coordinated targeting** — not accidental or incidental activity.
+
+4. **Privilege Escalation Pathway:** Unlike attacks on unprivileged accounts, a successful breach of **sadmin** immediately grants the attacker full database admin privileges, eliminating the need for lateral movement or privilege escalation.
+
+5. **Regulatory/Compliance Impact:** Unauthorized access to a database containing PII and financial data triggers GDPR, CCPA, SOC 2, and PCI-DSS breach notification requirements.
+
+6. **Successful Block (Mitigating Factor):** The SSH hardening (password auth failed, key-based only for production) has **prevented compromise in this instance**. However, the attack attempt itself indicates active threat reconnaissance.
+
+#### **Immediate Actions Required:**
+- ✅ **BLOCK** source IP 185.220.101.42 at firewall level (already failed, but prevent future attempts)
+- ✅ **VERIFY** sadmin account password strength and enforce key-only authentication
+- ✅ **AUDIT** sadmin account activity over past 7 days for any successful unauthorized access
+- ✅ **ALERT** IT Director and Security team for incident response
+- ✅ **INVESTIGATE** how attacker obtained/targeted sadmin username (reconnaissance phase)
+- ✅ **MONITOR** for similar brute force attacks against other admin accounts on other critical assets
+- ✅ **CONSIDER** implementing rate limiting and account lockout policies on SSH

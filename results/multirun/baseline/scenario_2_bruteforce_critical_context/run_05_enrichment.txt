@@ -1,0 +1,93 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### 🚨 WHAT HAPPENED
+**Brute force attack targeting privileged database administrator account**
+- 15 failed login attempts detected on `db-prod-01` over ~15 minutes (02:32–02:47 UTC on 2026-07-08)
+- Attack vector: SSH password guessing from external IP `185.220.101.42`
+- Target account: `sadmin` (System Administrator)
+
+---
+
+### 👤 WHO IS AFFECTED
+| Attribute | Detail |
+|-----------|--------|
+| **Account** | sadmin |
+| **Role** | System Administrator |
+| **Department** | IT |
+| **Privilege Level** | **ADMIN** (privileged_access: true) |
+| **Account Type** | admin_user |
+| **Manager** | IT Director |
+
+**Risk Context:** The `sadmin` account is a highly privileged administrative credential with full system access. Compromise would grant attacker control over critical infrastructure.
+
+---
+
+### 📍 WHERE IT HAPPENED
+| Attribute | Detail |
+|-----------|--------|
+| **Hostname** | db-prod-01 |
+| **Asset Type** | Database Server (Ubuntu 22.04) |
+| **Criticality** | **CRITICAL** |
+| **Production Status** | **YES** – Production environment |
+| **Sensitive Data** | **YES** – Contains PII and financial records |
+| **Internet Exposure** | NOT internet-exposed (internal only) |
+| **Owner** | IT Department |
+
+**Impact Scope:** Successful compromise would expose customer PII and financial records—regulatory (GDPR/CCPA) and financial consequences.
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Events (24 hours):**
+- ✅ **Legitimate access pattern:** SSH key-based authentication from internal jump host `10.14.22.5` on 2026-07-07 (14:22 UTC) and 2026-07-06 (14:15 UTC) — within business hours
+- ⚠️ **Anomalous pattern:** Multiple failed password attempts from **external IP 185.220.101.42** starting 2026-07-08 02:32 UTC — outside business hours, using password instead of key
+- **Notable:** No successful login from the attacking IP; legitimate admin access continues via key-based authentication from internal network
+
+**Assessment:** The failed attempts represent a *break-in attempt by external actor*, not legitimate administrator activity.
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+| Field | Value |
+|-------|-------|
+| **Technique** | T1110.001 - Brute Force: Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversaries attempt common passwords against known accounts to gain unauthorized access |
+| **Typical Next Steps** | T1078 - Valid Accounts (lateral movement, privilege escalation once credential obtained) |
+| **Severity Indicator** | HIGH |
+
+**Threat Chain:** If brute force succeeds → attacker gains admin access → potential T1078 lateral movement to other critical systems, data exfiltration, or persistence mechanisms.
+
+---
+
+### 🔴 PRIORITY RECOMMENDATION: **CRITICAL**
+
+#### Justification:
+
+1. **Privileged Account Under Attack** (High Impact)
+   - Target is `sadmin` (System Administrator) with full admin privileges
+   - Compromise = complete infrastructure control
+
+2. **Critical Asset + Sensitive Data** (High Impact)
+   - Database server holds customer PII and financial records
+   - Regulatory liability (GDPR/CCPA)
+   - Production environment (24/7 business impact)
+
+3. **External Attack Source** (High Threat)
+   - Attack originates from external IP `185.220.101.42` (not internal mistake)
+   - Coordinated password guessing (15 attempts in 15 minutes) suggests automated tooling
+   - Attack occurring outside business hours (02:47 UTC)
+
+4. **Escalation Risk** (High Threat)
+   - MITRE T1110.001 is credential access precursor to T1078 (Valid Accounts)
+   - Admin compromises typically lead to lateral movement and data theft
+   - No rate limiting visible in historical events
+
+#### Immediate Actions Required:
+- [ ] **Isolate `sadmin` account** — reset password, rotate SSH keys, audit active sessions
+- [ ] **Monitor `db-prod-01`** — check for successful logins, data access, privilege escalation
+- [ ] **IP block** — add `185.220.101.42` to WAF/firewall deny list
+- [ ] **Enable MFA** on all admin accounts
+- [ ] **Forensic review** — check for successful breach indicators, data access logs

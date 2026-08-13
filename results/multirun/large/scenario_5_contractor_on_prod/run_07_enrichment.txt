@@ -1,0 +1,94 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ALERT OVERVIEW
+**Alert ID:** synthetic_005  
+**Rule:** Suspicious Account Behaviour - Valid Account Login Detected  
+**Timestamp:** 2026-07-08 23:41:33 UTC  
+**Initial Severity:** Medium (Risk Score: 47)
+
+---
+
+### ⚠️ WHAT HAPPENED
+Successful SSH login by contractor account **contractor_01** to production web server **web-prod-01** from internal IP **10.44.7.98** at **23:41 UTC** (late night). This represents an **anomalous access pattern** - the contractor typically logs in during business hours (10:00-17:00 UTC) from a different internal IP address (10.44.7.42).
+
+---
+
+### 👤 WHO IS AFFECTED
+**User:** contractor_01  
+- **Role:** External Contractor (Engineering Department)
+- **Account Type:** Contractor (non-employee)
+- **Privilege Level:** Standard user (non-admin, no privileged access)
+- **Manager:** tbrown
+- **Access Expiration:** 2026-09-30
+- **Risk Factor:** External contractor with temporary access performing off-hours activity from unusual source IP
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+**Asset:** web-prod-01  
+- **Criticality:** HIGH
+- **Type:** Web Server (Ubuntu 22.04)
+- **Status:** Production system
+- **Exposure:** Internet-facing (public-facing corporate website)
+- **Data Sensitivity:** Does not contain sensitive data
+- **Owner:** IT Department
+- **Risk Factor:** High-criticality, production, internet-exposed asset accessed outside normal patterns
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity (24 hours):**
+- **3 previous successful SSH logins** by contractor_01 to web-prod-01:
+  - 2026-07-08 10:12 UTC from 10.44.7.42
+  - 2026-07-07 11:45 UTC from 10.44.7.42
+  - 2026-07-06 10:33 UTC from 10.44.7.42
+
+**Behavioral Analysis:**
+- **Established baseline:** Contractor consistently accesses during business hours (10:00-17:00 UTC)
+- **Consistent source IP:** All prior accesses from 10.44.7.42
+- **ANOMALY DETECTED:**
+  - Current login at **23:41 UTC** (outside business hours by ~6.5 hours)
+  - From **new/different IP address** (10.44.7.98 vs. usual 10.44.7.42)
+  - This represents a significant deviation from established access patterns
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1078 - Valid Accounts  
+**Tactic:** Defense Evasion  
+**Description:** Adversaries leverage legitimate credentials to gain initial access or maintain persistence, making detection difficult as the activity appears authorized.
+
+**Typical Next Steps Adversaries Take:**
+- **T1021 - Remote Services:** Use valid accounts to access remote systems via SSH, RDP, etc.
+- **T1098 - Account Manipulation:** Modify account permissions or create backdoor accounts
+
+**Context for This Alert:**
+This technique is concerning because the attacker is using valid credentials, making the activity appear legitimate. The off-hours timing and IP deviation suggest potential:
+- Credential compromise/sharing
+- Unauthorized VPN/network access
+- Insider threat activity
+- Legitimate contractor working unusual hours (least likely given IP change)
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **HIGH-criticality production asset** that is internet-exposed
+2. **Behavioral anomaly:** Off-hours access (23:41 UTC vs. typical 10:00-17:00 UTC)
+3. **Source IP deviation:** New IP address (10.44.7.98) different from established pattern (10.44.7.42)
+4. **Contractor account risk:** External temporary account with access until Sept 2026
+5. **Defense Evasion tactic:** Valid account usage makes malicious activity hard to distinguish
+
+**Immediate Actions Required:**
+1. **Contact contractor_01 and manager (tbrown)** to verify legitimate activity
+2. **Investigate source IP 10.44.7.98** - determine location, VPN status, and authorized usage
+3. **Review session activity** on web-prod-01 following the 23:41 login (commands executed, files accessed)
+4. **Check for lateral movement** attempts from web-prod-01 to other systems
+5. **Verify no account manipulation** or privilege escalation attempts
+6. **Consider temporary account suspension** pending investigation if user cannot be reached
+7. **Review contractor access policies** and enforce time-based access controls if not already implemented
+
+**Escalation:** SOC Tier 2 or Incident Response team should investigate within 30 minutes given the production asset criticality and behavioral anomalies.

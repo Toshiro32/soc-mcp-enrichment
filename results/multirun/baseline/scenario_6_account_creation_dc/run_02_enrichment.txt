@@ -1,0 +1,80 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on the primary domain controller `domain-controller-01` by the user `sadmin` at 2026-07-08T04:17:52Z. This activity matches MITRE ATT&CK technique **T1136.001 (Create Account: Local Account)**, which is commonly associated with adversary persistence mechanisms or privilege escalation tactics.
+
+### **WHO IS AFFECTED**
+- **Acting User**: `sadmin`
+  - Role: System Administrator
+  - Department: IT
+  - Privilege Level: **ADMIN** (privileged_access = true)
+  - Account Type: admin_user
+  - Manager: it_director
+  - Context: This is a fully authorized privileged account, but the identity should be verified against business justification
+
+- **New Account Created**: `backup_svc` (service account)
+  - Purpose: Appears to be a backup service account
+  - Status: Newly provisioned
+
+### **WHERE IT HAPPENED**
+- **Asset**: `domain-controller-01`
+  - Criticality: **CRITICAL** – Primary Active Directory domain controller
+  - Type: Windows Server 2022 Domain Controller
+  - Environment: Production
+  - Contains Sensitive Data: **YES** – Houses domain credentials, authentication infrastructure, and organization-wide policy controls
+  - Internet Exposure: No (internal only)
+  - Owner: IT Department
+
+### **HISTORICAL CONTEXT**
+Four recent events retrieved from the past 24 hours:
+1. **2026-07-07T16:00:00Z** – Scheduled AD replication completed successfully
+2. **2026-07-07T09:45:00Z** – Accepted publickey for sadmin from 10.14.22.5 port 22
+3. **2026-07-06T16:00:00Z** – Scheduled AD replication completed successfully
+4. **2026-07-06T10:12:00Z** – Accepted publickey for sadmin from 10.14.22.5 port 22
+
+**Key Observations**:
+- Historical activity is **typical and routine** – scheduled replication tasks and periodic SSH administrative sessions during business hours
+- **NO prior account creation events** detected on this domain controller
+- The account creation at 04:17:52Z (early morning, outside typical business hours) is **anomalous in timing**
+- Pattern suggests legitimate administrator access, but the timing and lack of logged business justification warrant investigation
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1136 – Create Account (Parent)
+- **Sub-Technique**: T1136.001 – Create Account: Local Account
+- **Tactic**: Persistence (adversaries often create accounts to maintain long-term access)
+- **Typical Attack Progression**:
+  - Establish persistence via hidden/service accounts
+  - Escalate privileges through new administrative accounts
+  - Create accounts for lateral movement and credential harvesting
+  - Maintain backdoor access after initial compromise
+
+**Note**: The MITRE technique database lookup returned "Unknown" for both T1136 and T1136.001, but these are well-documented persistence techniques in the standard MITRE ATT&CK framework.
+
+---
+
+## **PRIORITY RECOMMENDATION: HIGH**
+
+### **Justification**:
+
+1. **Asset Criticality** (CRITICAL): Domain controllers are crown jewels in any Active Directory environment; any account creation here must be treated with high suspicion.
+
+2. **User Authorization** (Mitigating): `sadmin` is a legitimate system administrator with appropriate privileges to create accounts, which reduces immediate compromise likelihood.
+
+3. **Timing Anomaly** (RED FLAG): Account creation at 04:17 UTC (early morning) falls outside normal business hours and contradicts the documented pattern of business-hours administrative activity.
+
+4. **Lack of Business Context**: No logged justification or ticket associated with the new `backup_svc` account creation. IT should have change management records for a primary domain controller modification.
+
+5. **Persistence Risk**: While account creation itself may be legitimate, the lack of documentation combined with early-morning timing on a critical asset suggests potential:
+   - Unauthorized account provisioning
+   - Credential harvesting preparation
+   - Persistence mechanism installation
+
+### **Immediate Actions Recommended**:
+- ✅ **Contact IT Director** and `sadmin`'s manager to verify business justification for `backup_svc` account creation
+- ✅ **Cross-reference Change Management System** for any approved tickets or maintenance windows
+- ✅ **Inspect `backup_svc` account properties** (group memberships, privileges, SID history)
+- ✅ **Review all events on `domain-controller-01`** in the 30 minutes before/after creation for lateral movement indicators
+- ✅ **Monitor `backup_svc` account usage** over the next 48 hours for suspicious logon patterns or privilege escalation attempts
+- ✅ **Disable account temporarily** pending verification if no business justification is found

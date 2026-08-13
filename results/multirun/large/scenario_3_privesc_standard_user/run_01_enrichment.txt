@@ -1,0 +1,106 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ALERT OVERVIEW
+**Alert ID:** synthetic_003  
+**Rule:** Privilege Escalation via Sudo Detected  
+**Severity:** High | Risk Score: 73  
+**Timestamp:** 2026-07-08 14:23:05 UTC
+
+---
+
+### ⚠️ WHAT HAPPENED
+A sudo command was executed with root privileges on finance-ws-04 by user jsmith. This triggered a privilege escalation detection, indicating a standard user account elevated to root-level access using sudo functionality—a common technique for adversaries to gain elevated privileges on Linux systems.
+
+**MITRE ATT&CK:** T1548.003 - Sudo and Sudo Caching
+
+---
+
+### 👤 WHO IS AFFECTED
+**User:** jsmith  
+- **Role:** Financial Analyst  
+- **Department:** Finance  
+- **Account Type:** Standard User  
+- **Privileged Access:** ❌ No  
+- **Admin Rights:** ❌ No  
+- **Manager:** kwilliams
+
+**⚠️ KEY CONCERN:** This is a **standard, non-privileged user account** without administrative rights. A financial analyst should not normally require root-level access via sudo on their workstation, making this activity **anomalous for their role**.
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+**Asset:** finance-ws-04  
+- **Type:** User Workstation  
+- **OS:** Ubuntu 22.04  
+- **Criticality:** Low  
+- **Department:** Finance  
+- **Production System:** No  
+- **Sensitive Data:** No  
+- **Internet Exposed:** No
+
+**Assessment:** Non-production workstation with low criticality rating. However, it belongs to the Finance department where privilege escalation could be a precursor to data exfiltration or lateral movement toward financial systems.
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity (Last 24 Hours):** 4 events found
+
+- **2026-07-08 09:14 UTC:** SSH login by jsmith from 10.44.1.22 (5 hours before alert)
+- **2026-07-07 17:31 UTC:** Session closed for jsmith
+- **2026-07-07 09:02 UTC:** SSH login by jsmith from 10.44.1.22
+- **2026-07-06 09:11 UTC:** SSH login by jsmith from 10.44.1.22
+
+**Pattern Analysis:**
+- ✅ Regular business-hours login pattern
+- ✅ Consistent source IP (10.44.1.22 - internal network)
+- ✅ No failed authentication attempts
+- ❌ **NO prior sudo or privilege escalation events detected**
+
+**Significance:** While login behavior appears normal, this is the **first observed privilege escalation activity** for this user/host combination, making it noteworthy and potentially suspicious.
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1548.003 - Sudo and Sudo Caching  
+**Tactic:** Privilege Escalation  
+
+**Description:** Adversaries exploit sudo commands to execute commands as root, bypassing normal access controls and gaining elevated privileges on Unix/Linux systems.
+
+**Typical Adversary Next Steps:**
+1. **T1055 - Process Injection:** Inject malicious code into legitimate processes with elevated privileges
+2. **T1070 - Indicator Removal:** Delete logs, clear command history, remove evidence of compromise
+
+**Threat Context:** If this is malicious, the attacker has successfully escalated privileges and may now attempt to establish persistence, steal credentials, access sensitive financial data, or move laterally to higher-value finance systems.
+
+---
+
+### 🎯 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **Role-Activity Mismatch:** A standard financial analyst with no privileged access executed sudo commands—this is abnormal for their job function
+2. **First-Time Activity:** No historical sudo usage from this user on this host, representing a baseline deviation
+3. **MITRE Severity:** The technique is classified as high severity and is a known precursor to further malicious activity
+4. **Department Risk:** Finance department systems are high-value targets for credential theft and fraud
+5. **Alert Fidelity:** High risk score (73) from SIEM correlation
+
+**Mitigating Factors (preventing CRITICAL rating):**
+- Low-criticality, non-production workstation
+- No sensitive data flagged on the asset
+- Not internet-exposed
+- Consistent login patterns suggest potentially legitimate user activity
+
+---
+
+### 📋 RECOMMENDED ACTIONS
+1. **IMMEDIATE:** Contact jsmith and manager kwilliams to verify if sudo usage was authorized and for what business purpose
+2. **INVESTIGATE:** Review sudo logs to identify exactly which commands were executed as root
+3. **VERIFY:** Check sudoers configuration—does jsmith have legitimate sudo privileges, or was the configuration modified?
+4. **MONITOR:** Watch for follow-on TTPs (process injection, log clearing, lateral movement to other finance systems)
+5. **VALIDATE:** Confirm the source IP 10.44.1.22 belongs to jsmith's expected workstation
+6. **ESCALATE TO HIGH PRIORITY** if user denies activity or cannot provide legitimate business justification
+
+---
+
+**Investigation Status:** ⏳ Awaiting user verification and command audit

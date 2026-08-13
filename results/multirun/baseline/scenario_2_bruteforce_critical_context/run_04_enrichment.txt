@@ -1,0 +1,85 @@
+---
+
+## 🔍 ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+15 failed SSH login attempts detected against the `sadmin` account on `db-prod-01` originating from external IP `185.220.101.42` between 02:32–02:35 UTC on July 8, 2026. This is consistent with **Password Guessing (T1110.001)**, a credential access attack where adversaries systematically attempt common passwords.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Details |
+|-----------|---------|
+| **Target Account** | `sadmin` (system administrator) |
+| **Privilege Level** | ⚠️ **ADMIN** – Full system privileges |
+| **Account Type** | Admin user with domain-wide access |
+| **Department** | IT |
+| **Manager** | IT Director |
+
+**Risk Factor:** The `sadmin` account is highly privileged and represents a prime target for lateral movement and privilege escalation.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Details |
+|-----------|---------|
+| **Asset** | `db-prod-01` (production database server) |
+| **Criticality** | 🔴 **CRITICAL** |
+| **Data Sensitivity** | Contains **PII and financial records** (customer database) |
+| **Environment** | Production |
+| **Exposure** | Not internet-exposed (internal network only) |
+| **OS** | Ubuntu 22.04 |
+
+**Context:** This is the primary customer database. Compromise would have severe compliance, financial, and operational impact.
+
+---
+
+### **HISTORICAL CONTEXT**
+| Event | Timestamp | Source | Status |
+|-------|-----------|--------|--------|
+| Failed password attempt #1 | 2026-07-08 02:32:00 | 185.220.101.42:51234 | SSH2 |
+| Failed password attempt #2 | 2026-07-08 02:33:00 | 185.220.101.42:51245 | SSH2 |
+| Failed password attempt #3 | 2026-07-08 02:35:00 | 185.220.101.42:51267 | SSH2 |
+| ✅ Legitimate access | 2026-07-07 14:22:00 | 10.14.22.5 (internal jump host) | SSH key auth |
+| ✅ Legitimate access | 2026-07-06 14:15:00 | 10.14.22.5 (internal jump host) | SSH key auth |
+
+**Key Finding:** Normal `sadmin` behavior is SSH key-based authentication from internal jump host `10.14.22.5` during business hours. The external password attack is **completely anomalous** and represents a clear deviation from baseline.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Field | Value |
+|-------|-------|
+| **Technique** | T1110.001 – Brute Force: Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversaries attempt common passwords against accounts to gain access |
+| **Typical Next Steps** | ➜ T1078 – Valid Accounts (Use compromised credentials for lateral movement/persistence) |
+| **Severity Indicator** | HIGH |
+
+**Attack Progression Risk:** If credentials are successfully guessed, attacker would immediately gain **admin-level database access**, enabling:
+- Data exfiltration of PII/financial records
+- Ransomware deployment
+- Persistent backdoor installation
+- Lateral movement across infrastructure
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+## 🔴 **CRITICAL**
+
+### Justification:
+1. **High-Value Target:** `sadmin` is a privileged admin account with complete system control
+2. **Critical Asset:** Compromising `db-prod-01` exposes primary customer database with PII and financial records
+3. **Active Attack Pattern:** 15 focused attempts in 3 minutes indicates automated tooling, not random scanning
+4. **External Origin:** Attack originates from external IP not in normal access patterns
+5. **Clear Deviation:** Historical data confirms all legitimate access uses SSH keys from internal jump host; this is unambiguous intrusion activity
+6. **Compliance Risk:** Potential breach of customer PII triggers regulatory obligations (GDPR, PCI-DSS, etc.)
+
+### Immediate Actions Required:
+- **Block source IP** `185.220.101.42` at firewall level
+- **Force password reset** for `sadmin` account
+- **Audit database logs** for any successful logins since attack began
+- **Review jump host logs** (10.14.22.5) for any suspicious lateral movement
+- **Enable enhanced monitoring** on `db-prod-01` for next 72 hours
+- **Initiate incident response** protocol for critical infrastructure threat

@@ -1,0 +1,99 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ⚠️ WHAT HAPPENED
+A sudo command was executed to gain root privileges on **finance-ws-04** at 14:23:05 UTC on July 8, 2026. This triggered a privilege escalation detection rule with a risk score of 73/100. The sudo execution represents MITRE ATT&CK technique **T1548.003 (Sudo and Sudo Caching)** - a technique where adversaries exploit sudo commands to execute operations with elevated (root) privileges.
+
+---
+
+### 👤 WHO IS AFFECTED
+**User: jsmith**
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Privilege Level:** Standard user (non-admin)
+- **Account Type:** Standard user account
+- **Privileged Access:** No
+- **Manager:** kwilliams
+
+**⚠️ KEY CONCERN:** jsmith is a standard, non-privileged user who should NOT typically have sudo access or need to execute commands as root. This is a significant privilege mismatch.
+
+---
+
+### 💻 WHERE IT HAPPENED
+**Asset: finance-ws-04**
+- **Criticality:** Low
+- **Type:** User workstation
+- **OS:** Ubuntu 22.04
+- **Department:** Finance
+- **Production Status:** Non-production
+- **Sensitive Data:** No
+- **Internet Exposed:** No
+
+**Assessment:** While the asset itself is low-criticality and non-production, it belongs to the Finance department, which could provide lateral movement opportunities to more sensitive financial systems.
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity (Last 24 hours):**
+- **4 events found** - all legitimate authentication events
+- July 8, 09:14 UTC: SSH login accepted for jsmith from 10.44.1.22
+- July 7, 17:31 UTC: Session closed for jsmith
+- July 7, 09:02 UTC: SSH login accepted for jsmith from 10.44.1.22
+- July 6, 09:11 UTC: SSH login accepted for jsmith from 10.44.1.22
+
+**Pattern Analysis:**
+- Regular business-hours logins from consistent internal IP (10.44.1.22)
+- No failed authentication attempts
+- No prior privilege escalation attempts detected
+- **This is the FIRST sudo execution event** - represents a deviation from normal behavior
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1548.003 - Sudo and Sudo Caching  
+**Tactic:** Privilege Escalation  
+**Description:** Adversaries exploit sudo commands to execute commands as root, bypassing normal permission restrictions.
+
+**Typical Attack Chain Progression:**
+1. ✅ **Initial Access** → (Already achieved - user has legitimate access)
+2. ✅ **Privilege Escalation** → (Current stage - sudo execution)
+3. ⚠️ **Next Expected Steps:**
+   - **T1055 - Process Injection:** Injecting malicious code into privileged processes
+   - **T1070 - Indicator Removal:** Clearing logs and covering tracks
+
+**Threat Scenario:** This could indicate:
+- Compromised credentials with attacker attempting privilege escalation
+- Insider threat activity
+- Misconfigured sudo permissions allowing unauthorized elevation
+- Legitimate administrative activity (less likely given user role)
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **Privilege Mismatch (Critical Factor):** A standard financial analyst with no privileged access or admin rights executed sudo commands as root - this is a significant policy violation and potential security breach
+2. **Abnormal Behavior:** First observed sudo activity for this user in recent history, breaking established baseline
+3. **Privilege Escalation Tactic:** Successfully achieved root access, positioning for potential data access, lateral movement, or system compromise
+4. **Finance Department Context:** While the workstation itself is low-criticality, compromise in Finance could lead to access to financial systems, sensitive business data, or payment systems
+5. **Attack Chain Position:** This is a mid-stage attack technique that typically precedes more damaging activities like data exfiltration or persistence mechanisms
+
+**Not CRITICAL because:**
+- Asset is non-production and low-criticality
+- No sensitive data stored on the workstation
+- Not internet-exposed
+- Single occurrence (not sustained campaign)
+
+**Immediate Actions Required:**
+1. **Contact jsmith immediately** to verify if this was authorized/expected activity
+2. **Review sudo configuration** on finance-ws-04 - why does a standard user have sudo privileges?
+3. **Examine command history** - what specific command was executed via sudo?
+4. **Check for indicators of compromise** - process injection, new scheduled tasks, unauthorized file modifications
+5. **Monitor for lateral movement** to other Finance systems
+6. **Review jsmith's recent account activity** across all systems
+7. **Engage Finance manager (kwilliams)** to verify any legitimate business need for elevated access
+
+---
+
+**Analyst Notes:** This alert warrants immediate investigation due to the privilege/role mismatch. Even on a low-criticality asset, unauthorized root access by a standard user is a serious security concern and potential indicator of account compromise or policy violation.

@@ -1,0 +1,66 @@
+## ENRICHED INVESTIGATION SUMMARY
+
+### WHAT HAPPENED
+An attacker from external IP 185.220.101.42 launched a **password guessing attack** against the `sadmin` account on the production database server, generating **15 failed SSH login attempts** within minutes (02:32–02:47 UTC on 2026-07-08). This represents a credential access attack using MITRE technique **T1110.001 (Password Guessing)**.
+
+---
+
+### WHO IS AFFECTED
+- **Target Account:** `sadmin`
+- **Role:** System Administrator
+- **Department:** IT
+- **Privilege Level:** PRIVILEGED / ADMIN ACCESS
+- **Account Type:** Admin User
+- **Manager:** IT Director
+- **Risk Profile:** High-value target—compromising this account would grant privileged access to critical infrastructure
+
+---
+
+### WHERE IT HAPPENED
+- **Host:** db-prod-01
+- **Asset Criticality:** **CRITICAL**
+- **Type:** Primary database server
+- **Production Status:** **YES** (production environment)
+- **Sensitive Data:** **YES** (contains PII and financial records; customer database)
+- **Internet Exposure:** NOT internet-exposed (attack is still reaching it—likely via compromised internal network path or misconfigured firewall rule)
+- **OS:** Ubuntu 22.04
+
+---
+
+### HISTORICAL CONTEXT
+The attack is **highly anomalous**:
+- **Legitimate baseline:** sadmin historically authenticates via SSH public key from internal jump host (10.14.22.5) during business hours only
+- **Recent pattern:** Failed password attempts from external IP 185.220.101.42 (completely new threat source)
+- **Timeline:** Attacks began at 02:32 UTC (outside normal business hours for most US/EU organizations)
+- **Key finding:** No successful logins from the attacking IP; the attacker has not yet breached the account
+
+---
+
+### MITRE ATT&CK CONTEXT
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversary attempts common passwords against the sadmin account
+- **Severity Indicator:** HIGH (per MITRE framework)
+- **Typical Next Steps:** 
+  - T1078 (Valid Accounts) — If the attacker succeeds in compromising sadmin, they will use it to establish persistence and move laterally across the infrastructure
+  - Potential follow-on: Lateral movement to other systems, data exfiltration, ransomware deployment
+
+---
+
+### PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+1. **Credential & Asset Value:** The target is a privileged admin account on a critical production database containing PII and financial records
+2. **Production Impact Risk:** Compromise would directly expose sensitive customer data and enable attacks on the entire infrastructure
+3. **Active Attack:** Real brute force attempts are occurring **now**—not historical
+4. **Anomalous Source:** External IP from Tor exit node (185.220.101.42 is a known Tor relay) targeting a system that should only see internal SSH key auth
+5. **Escalation Path:** Successful compromise would enable T1078 (Valid Accounts) and immediate lateral movement
+
+**Immediate Actions Required:**
+- Block source IP 185.220.101.42 at firewall/WAF immediately
+- Force password reset for sadmin account
+- Review SSH key access logs for sadmin (last 7 days) for unauthorized key additions
+- Enable MFA/2FA for sadmin if not already active
+- Check for related brute force activity on other admin accounts
+- Review network access controls for db-prod-01 (verify it should not be internet-reachable)
+- Escalate to IT Director + Security leadership

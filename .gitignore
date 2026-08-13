@@ -1,0 +1,25 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+*.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Elastic / Docker volumes
+elastic-data/
+kibana-data/
+
+# Editor
+.vscode/
+.idea/
+*.swp

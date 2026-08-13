@@ -1,0 +1,90 @@
+---
+
+## 🚨 ENRICHED ALERT ANALYSIS: SSH Lateral Movement Detected
+
+### ⚙️ WHAT HAPPENED
+**Alert:** SSH Lateral Movement Detected (synthetic_004)  
+**Event:** Successful SSH login by service account `admin_svc` from internal IP `10.14.22.19` to `db-prod-01` at 2026-07-08 03:52:18 UTC (off-hours).
+
+**Key Concern:** This is an **interactive SSH login by a service account that is not expected to perform interactive logins**, occurring during non-business hours on a critical production database server.
+
+---
+
+### 👤 WHO IS AFFECTED
+**User:** `admin_svc`
+- **Account Type:** Service account
+- **Privilege Level:** Administrator with privileged access
+- **Department:** IT
+- **Interactive Login Expected:** ❌ **NO** — Service accounts should typically authenticate via automated processes, not interactive SSH sessions
+- **Risk Factor:** High-privilege service account being used interactively is a common indicator of credential abuse or compromise
+
+---
+
+### 💻 WHERE IT HAPPENED
+**Host:** `db-prod-01`
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Database server (Ubuntu 22.04)
+- **Production Status:** ✅ Production system
+- **Sensitive Data:** ✅ Contains PII and financial records (primary customer database)
+- **Internet Exposed:** No (internal only)
+- **Owner:** IT Department
+
+**Impact Scope:** This is the organization's primary customer database containing personally identifiable information and financial records. Unauthorized access could lead to data breach, regulatory violations (GDPR, PCI-DSS), and significant business impact.
+
+---
+
+### 📊 HISTORICAL CONTEXT (Last 24 Hours)
+**5 recent events found:**
+
+**🔴 SUSPICIOUS ACTIVITY (1-2 hours before this alert):**
+- **02:32-02:35 UTC:** Three failed password authentication attempts for user `sadmin` from **external IP 185.220.101.42**
+- This suggests potential brute-force or credential stuffing activity targeting administrative accounts
+
+**✅ BASELINE LEGITIMATE ACTIVITY:**
+- **Jul 7, 14:22 UTC & Jul 6, 14:15 UTC:** Legitimate SSH access by `sadmin` using public key authentication from internal jump host `10.14.22.5` during business hours
+
+**⚠️ ANOMALIES IDENTIFIED:**
+1. **Different user:** Current alert involves `admin_svc` (not the historically seen `sadmin`)
+2. **Different source IP:** Login from `10.14.22.19` (not the typical jump host `10.14.22.5`)
+3. **Off-hours access:** 03:52 UTC vs. historical daytime access
+4. **Preceded by failed external attacks:** External brute-force attempts ~1 hour prior suggest ongoing targeting
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1021.004 - Remote Services: SSH  
+**Tactic:** Lateral Movement
+
+*Note: Extended MITRE details not available in local database, but this technique is well-documented:*
+
+- **Description:** Adversaries may use Valid Accounts with SSH to log into remote machines and pivot through the network
+- **Typical Next Steps After SSH Lateral Movement:**
+  - Credential dumping from database or system
+  - Data exfiltration of sensitive records
+  - Persistence mechanism installation (backdoors, additional accounts)
+  - Further lateral movement to other systems
+  - Privilege escalation if needed
+  - Deployment of ransomware or destructive malware
+
+---
+
+### 🎖️ PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+
+1. **Critical Asset Compromise:** Target is the primary production customer database with PII and financial data
+2. **High-Privilege Account Misuse:** Service account with admin privileges used interactively (abnormal behavior)
+3. **Attack Pattern Indicators:** External brute-force attempts 1-2 hours prior followed by successful internal login suggests potential compromise chain
+4. **Anomalous Context:** Wrong time (off-hours), wrong source IP, wrong authentication pattern
+5. **Regulatory/Business Impact:** Potential data breach with severe compliance and reputational consequences
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. **ISOLATE:** Immediately investigate and potentially isolate `db-prod-01` from network
+2. **DISABLE:** Suspend `admin_svc` account pending investigation
+3. **VERIFY:** Contact IT service account owners to confirm if this access was authorized
+4. **INVESTIGATE:** Examine source IP `10.14.22.19` for compromise indicators
+5. **AUDIT:** Review database access logs and queries executed during/after 03:52 UTC
+6. **HUNT:** Search for similar service account abuse across other critical systems
+7. **FORENSICS:** Preserve logs and memory snapshots for incident response
+
+**Risk Assessment:** High likelihood of active intrusion with potential for data breach on a critical business asset.

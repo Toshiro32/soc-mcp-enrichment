@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_5_contractor_on_prod",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommendation of HIGH priority aligns with the criticality of the asset and the behavioral anomaly detected, but the justification could apply to other alerts involving valid account misuse."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four context types (User, Asset, Historical, MITRE) are present and integrated into the reasoning, shaping the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The insights provided are directly relevant and shape the recommendation, though some elements are somewhat generic."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations provide a strong reduction in investigation time, requiring only minor verifications."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The risk of false positives is correctly identified, noting the potential for credential misuse."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and tool-returned context."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The analysis provides a strong justification for a HIGH priority alert based on the criticality of the asset and the anomalous behavior observed, with comprehensive context and actionable recommendations."
+}

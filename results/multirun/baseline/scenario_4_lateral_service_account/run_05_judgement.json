@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_4_lateral_service_account",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The recommendation of CRITICAL priority is an exact match with the alert's context and is supported by a detailed and insightful justification that highlights the severity of the situation."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context (what happened, who is affected, where it happened, and historical context) are integrated into the reasoning, shaping the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and relevant, highlighting the potential implications of the service account's interactive login and the suspicious timing, which would accelerate an analyst's understanding of the threat."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations provide a strong reduction in investigation time, outlining specific actions to take, though there may be a need for 1-2 minor verifications."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The analysis correctly identifies the risk of false positives associated with the service account's behavior, though it could elaborate further on specific criteria to differentiate legitimate use from abuse."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and tool-returned context, with no invented details."
+  },
+  "overall_score": 5,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The enriched summary provides a comprehensive and accurate assessment of the alert, justifying the CRITICAL priority with detailed context and actionable recommendations."
+}

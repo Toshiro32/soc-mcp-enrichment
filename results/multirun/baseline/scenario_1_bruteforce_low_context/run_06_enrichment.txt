@@ -1,0 +1,86 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute force login attack was detected against user account **jsmith** on **finance-ws-04**, with **10 failed authentication attempts** originating from external IP **203.0.113.42** at **2026-07-08 03:14:22 UTC**. The attack used MITRE technique **T1110.001 (Password Guessing)**, attempting to gain account access through credential enumeration.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** jsmith
+- **Role:** Financial Analyst (Finance Department)
+- **Account Type:** Standard User (non-privileged)
+- **Admin Access:** No
+- **Privilege Level:** None (standard employee account)
+- **Manager:** kwilliams
+
+**User Risk Profile:** Low privilege, standard business account with no administrative capabilities—limited blast radius if compromised, though credentials could be leveraged for lateral movement.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** finance-ws-04 (User workstation)
+- **Asset Type:** Ubuntu 22.04 workstation
+- **Criticality:** LOW
+- **Production Status:** Non-production
+- **Sensitive Data:** No
+- **Internet Exposure:** Not internet-facing
+- **Department Owner:** Finance
+
+**Spatial Risk:** Attack targeting a low-criticality, non-exposed internal workstation limits direct impact, but Finance department workstations may have access to sensitive financial records.
+
+---
+
+### **HISTORICAL CONTEXT**
+**4 recent events found (past 24 hours):**
+
+| Timestamp | Event |
+|-----------|-------|
+| 2026-07-08 09:14 | ✅ Accepted password for jsmith from **10.44.1.22** (internal IP) |
+| 2026-07-07 17:31 | Session closed for user jsmith |
+| 2026-07-07 09:02 | ✅ Accepted password for jsmith from **10.44.1.22** (internal IP) |
+| 2026-07-06 09:11 | ✅ Accepted password for jsmith from **10.44.1.22** (internal IP) |
+
+**Key Observations:**
+- **Legitimate activity pattern:** Regular, predictable logins from consistent internal IP (10.44.1.22) during business hours
+- **No prior failed attempts:** This is the first brute force activity against this account
+- **Anomalous source:** Attack originates from external IP (203.0.113.42), completely distinct from jsmith's normal login profile
+- **Failed attempts blocked:** The 10 failed attempts did NOT result in successful compromise (latest successful login post-attack attempt from legitimate internal IP)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Brute Force → Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries systematically attempt common passwords against known accounts
+- **Typical Next Steps (if successful):**
+  - T1078 - Valid Accounts (leveraging compromised credentials)
+  - Potential lateral movement, data exfiltration, or privilege escalation
+
+**Severity Indicator:** High (standard for credential access attacks)
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Attack **failed** — all 10 attempts were rejected; no successful breach
+- **Low-criticality asset** (non-production workstation with no sensitive data storage)
+- **Non-privileged user** (no admin rights; limited lateral movement risk)
+- **Legitimate account activity resumed** post-attack (user successfully logged in from known internal IP 2026-07-08 09:14), indicating no credential compromise
+
+⚠️ **Aggravating Factors:**
+- **Targeted Finance Department account** (potential reconnaissance/espionage)
+- **External source IP** (indicates internet-facing threat, not internal)
+- **Account belongs to Finance function** (department handling sensitive financial data)
+- **Pattern indicates reconnaissance** — attacker may have enumerated this user/workstation combination
+
+**Recommended Actions:**
+1. **Immediate:** Verify user jsmith is aware of login attempts; confirm no credential sharing
+2. **Short-term:** Reset account password; enable MFA on Finance department accounts
+3. **Investigation:** Investigate source IP 203.0.113.42 for other targeting across environment
+4. **Detection:** Monitor for additional brute force attempts against Finance team members
+5. **Follow-up:** Review access logs for jsmith's account over past 7 days for anomalies

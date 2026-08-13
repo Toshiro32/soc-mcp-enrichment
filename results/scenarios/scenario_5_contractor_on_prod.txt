@@ -1,0 +1,88 @@
+=== MODE: SCENARIOS ===
+=== EXPECTED PRIORITY: HIGH ===
+
+=== RAW ALERT ===
+{
+  "alert_id": "synthetic_005",
+  "rule_name": "Suspicious Account Behaviour - Valid Account Login Detected",
+  "severity": "medium",
+  "risk_score": 47,
+  "host_name": "web-prod-01",
+  "reason": "successful SSH login by contractor_01 from 10.44.7.98",
+  "mitre_technique": "T1078",
+  "mitre_subtechnique": "",
+  "threshold_count": 1,
+  "target_user": "contractor_01",
+  "source_ip": "10.44.7.98",
+  "timestamp": "2026-07-08T23:41:33.000Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## **ENRICHED ALERT ANALYSIS: Suspicious Account Behaviour - Valid Account Login Detected**
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on production web server `web-prod-01` using valid credentials for user `contractor_01` at 2026-07-08T23:41:33Z from source IP `10.44.7.98`. The SIEM has flagged this as suspicious due to anomalous login patterns compared to the user's historical baseline.
+
+### **WHO IS AFFECTED**
+- **User:** contractor_01
+- **Role:** External Contractor, Engineering Department
+- **Privilege Level:** Non-privileged (no admin access, no privileged access rights)
+- **Account Type:** Contractor account (valid through 2026-09-30)
+- **Manager:** tbrown
+
+### **WHERE IT HAPPENED**
+- **Asset:** web-prod-01
+- **Criticality:** **HIGH** (mission-critical web server)
+- **Type:** Ubuntu 22.04 web server
+- **Environment:** **PRODUCTION**
+- **Exposure:** Internet-exposed (public-facing corporate website)
+- **Sensitive Data:** No sensitive data hosted on this server
+- **Owner:** IT Department
+
+### **HISTORICAL CONTEXT**
+**Critical Behavioral Deviation Detected:**
+- **Historical Pattern:** contractor_01 typically accesses this host **during business hours (10-17 UTC)** from consistent internal IP **10.44.7.42**
+- **Recent Access Pattern (Past 48 hours):**
+  - 2026-07-08 10:12 UTC – Login from 10.44.7.42 (expected pattern)
+  - 2026-07-07 11:45 UTC – Login from 10.44.7.42 (expected pattern)
+  - 2026-07-06 10:33 UTC – Login from 10.44.7.42 (expected pattern)
+
+**Current Alert Anomaly:**
+- **2026-07-08 23:41 UTC** – Login from **10.44.7.98** (DIFFERENT IP)
+- **Time of Access:** Late-night access outside normal business hours
+- **Deviation Score:** High – both IP address and time deviate from baseline
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 – "Valid Accounts"
+- **Tactic:** Defense Evasion
+- **Description:** Adversaries use legitimate credentials (which may be compromised or shared) to gain initial access or maintain persistence while blending in with legitimate traffic.
+- **Typical Next Steps:**
+  - T1021 – Remote Services (lateral movement)
+  - T1098 – Account Manipulation (privilege escalation or persistence)
+  
+**Risk Profile:** Credential compromise or unauthorized use of valid contractor credentials is a common initial access vector that can lead to data exfiltration or lateral movement.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **High-Risk Asset:** Production internet-exposed web server serving corporate website
+2. **Behavioral Deviation:** Clear anomalies in both source IP and access time deviate significantly from established baseline
+3. **Credential Validity:** Legitimate credentials were used, reducing false-positive likelihood
+4. **Account Type:** While contractor accounts are non-privileged, they retain access to production infrastructure
+5. **Escalation Potential:** The T1078 technique frequently precedes lateral movement or reconnaissance (T1021, T1098)
+6. **Timing:** Late-night access (23:41 UTC) combined with off-baseline IP suggests either:
+   - Compromised contractor credentials
+   - Unauthorized credential sharing
+   - Contractor accessing outside normal procedures
+
+**Recommended Immediate Actions:**
+- Contact manager (tbrown) to verify if contractor_01 authorized late-night access
+- Verify source IP 10.44.7.98 ownership (internal/external)
+- Review active SSH session for suspicious commands or file transfers
+- Check for any subsequent lateral movement attempts to other systems
+- Consider temporary session termination if contractor cannot be immediately reached
+- Audit contractor_01 account activity across all systems for past 7 days

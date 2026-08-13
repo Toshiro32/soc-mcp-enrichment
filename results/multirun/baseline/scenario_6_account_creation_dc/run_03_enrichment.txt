@@ -1,0 +1,73 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on the primary Active Directory domain controller (`domain-controller-01`) by the user `sadmin` at 2026-07-08 04:17:52 UTC. This corresponds to MITRE ATT&CK technique **T1136.001 (Create Account - Local Account)**, a persistence mechanism used to establish long-term access by creating accounts outside normal provisioning workflows.
+
+### **WHO IS AFFECTED**
+- **Acting User**: `sadmin`
+  - Role: System Administrator (IT Department)
+  - Privilege Level: Full privileged access (admin_user account type)
+  - Authority: Has legitimate administrative authority over domain controllers
+  - Manager: IT Director
+
+- **New Account Created**: `backup_svc` (suspicious service account)
+  - No context available; name suggests backup or service automation purpose
+  - Created with administrative context; permissions unknown
+
+### **WHERE IT HAPPENED**
+- **Host**: `domain-controller-01`
+- **Asset Criticality**: **CRITICAL** — Primary Active Directory domain controller
+- **Production Status**: Production environment
+- **Sensitive Data**: Contains sensitive data (Active Directory database; user credentials, group policies, trust relationships)
+- **Network Exposure**: Not internet-exposed
+- **Owner**: IT Department
+
+### **HISTORICAL CONTEXT**
+Recent activity on domain-controller-01 (past 24 hours):
+- **2026-07-07 16:00 UTC**: Scheduled AD replication completed successfully
+- **2026-07-07 09:45 UTC**: Accepted publickey for sadmin from 10.14.22.5 port 22
+- **2026-07-06 16:00 UTC**: Scheduled AD replication completed successfully
+- **2026-07-06 10:12 UTC**: Accepted publickey for sadmin from 10.14.22.5 port 22
+
+**Key Observation**: The account creation event is **not preceded by any similar account creation events** in recent history. Activity on this DC is typically limited to scheduled replication tasks and legitimate administrative sessions by sadmin during business hours. The creation of `backup_svc` at 04:17 UTC falls outside typical business hours and represents a departure from normal activity patterns.
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1136 - Create Account (Local Account variant)
+- **Tactic**: Persistence
+- **Technique Description**: Adversaries create accounts to maintain access to systems after initial compromise. Even with legitimate credentials, the creation of undocumented service accounts is a known persistence technique.
+- **Typical Next Steps**: 
+  - Adding the new account to privileged groups (Domain Admins, etc.)
+  - Granting broad permissions for data exfiltration or lateral movement
+  - Using the account for credential dumping or Golden Ticket creation
+  - Scheduling tasks or services to run with the new account for command execution
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **Asset Criticality (Multiplier)**: The host is the **primary domain controller** in a production environment. Any unauthorized account creation here affects the entire Active Directory infrastructure and all dependent resources.
+
+2. **Suspicious Context Despite Legitimate Actor**:
+   - While `sadmin` is an authorized administrator, the creation of `backup_svc` is **unexplained and outside normal patterns**.
+   - The account was created at **04:17 UTC** (off-hours), inconsistent with normal administrative sessions.
+   - No documented change request, maintenance window, or business justification is evident in the alert.
+
+3. **Persistence Risk**: Account creation (T1136) is explicitly a persistence technique. Even if `sadmin`'s credentials are legitimate, this could indicate:
+   - Compromised administrator credentials (token theft, keylogger)
+   - Unauthorized delegation of account creation authority
+   - Social engineering of the administrator
+
+4. **Rapid Escalation Path**: A service account on a domain controller can be weaponized for:
+   - Domain-wide credential harvesting
+   - Golden Ticket generation
+   - Lateral movement across the entire organization
+   - Backup exfiltration
+
+**Recommended Immediate Actions**:
+- ✓ Verify with `sadmin` (out-of-band) if they authorized this account creation and for what business purpose
+- ✓ Check if `backup_svc` was added to any privileged groups
+- ✓ Review sadmin's recent actions for signs of credential compromise
+- ✓ Query AD audit logs for any lateral movement or privilege escalation from the new account
+- ✓ If unauthorized, disable `backup_svc` immediately and investigate sadmin's account security

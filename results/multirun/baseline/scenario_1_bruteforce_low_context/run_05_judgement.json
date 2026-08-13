@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_1_bruteforce_low_context",
+  "prioritisation_accuracy": {
+    "score": 3,
+    "justification": "The recommended priority of HIGH is one level off from the expected MEDIUM, but the justification considers multiple factors."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four types of context are present and used, though the MITRE context is somewhat decorative."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The insights provided are relevant and shape the recommendation, particularly the timing anomaly and historical context."
+  },
+  "investigation_time_reduction": {
+    "score": 3,
+    "justification": "The recommendations provide a moderate reduction in investigation time, but some actions require further verification."
+  },
+  "false_positive_identification": {
+    "score": 3,
+    "justification": "Mentions the risk of false positives but lacks depth in criteria for distinguishing legitimate activity."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and context provided."
+  },
+  "overall_score": 3,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The analysis provides a reasonable assessment of the situation, but the prioritization is slightly misaligned with the expected level. Context is mostly complete and useful, though some elements could be more tightly integrated."
+}

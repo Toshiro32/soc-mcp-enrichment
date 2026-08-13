@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The prioritization of CRITICAL is correct given the context of a brute force attack on a critical production database with a high-value admin account. The justification is sound, focusing on the criticality of the asset, the privilege level of the account, and the potential impact. However, the reasoning is not unusually insightful."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types are present: what happened, who is affected, where it happened, and historical context. Each is used to support the conclusion, but the MITRE context is somewhat decorative."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context provided is directly relevant and shapes the recommendation. Specific insights such as the use of password authentication instead of SSH keys and the off-hours timing are particularly useful."
+  },
+  "investigation_time_reduction": {
+    "score": 5,
+    "justification": "The enriched summary provides immediate actions that can be taken without further lookups, such as blocking the IP and verifying account integrity. This allows an analyst to act immediately."
+  },
+  "false_positive_identification": {
+    "score": 5,
+    "justification": "Explicit consideration of false positives is evident through the identification of anomalies such as the use of password authentication and the external IP, which are not typical for legitimate access."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert or tool-returned context. No fabricated details or unsupported threat attributions are present."
+  },
+  "overall_score": 27,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The alert is correctly prioritized as CRITICAL due to the targeting of a high-value admin account on a critical production database. The enriched context is comprehensive and directly useful, providing immediate actions for the analyst. False positive risks are well addressed, and there are no hallucinations in the analysis."
+}

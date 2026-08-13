@@ -1,0 +1,75 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### WHAT HAPPENED
+A new local user account named **"backup_svc"** was created on the primary Active Directory domain controller (domain-controller-01) at **04:17:52 UTC** by the administrative user **"sadmin"**. This occurred outside of normal business hours based on historical patterns showing sadmin typically performs administrative sessions during business hours (09:45-10:12 timeframe).
+
+### WHO IS AFFECTED
+**Acting User: sadmin**
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** HIGH - Full administrative privileges with privileged_access flag
+- **Account Type:** admin_user
+- **Reports to:** it_director
+- **Assessment:** Legitimate administrative account with authority to create accounts, BUT activity timing is anomalous
+
+**New Account Created: backup_svc**
+- Account name suggests service/backup functionality
+- Created on domain controller (domain-level account creation capability)
+
+### WHERE IT HAPPENED
+**Asset: domain-controller-01**
+- **Criticality:** CRITICAL
+- **Type:** Primary AD Domain Controller (Windows Server 2022)
+- **Production Status:** YES - Production system
+- **Sensitive Data:** YES
+- **Internet Exposed:** NO
+- **Owner:** IT Department
+- **Notes:** Primary AD domain controller - controls authentication and authorization for the entire domain
+
+### HISTORICAL CONTEXT
+**Recent Activity Analysis (24 hours):**
+- Scheduled AD replication tasks running normally (07/07 & 07/06 at 16:00)
+- sadmin SSH sessions from 10.14.22.5 during business hours (09:45, 10:12)
+- **⚠️ CRITICAL FINDING:** No prior account creation events detected in recent history
+- Current event occurred at 04:17 UTC - **outside normal sadmin activity window**
+- Behavioral deviation: legitimate admin performing account creation at unusual time
+
+### MITRE ATT&CK CONTEXT
+**Technique:** T1136.001 - Create Account: Local Account
+- **Tactic:** Persistence
+- **Description:** Adversaries create local accounts to maintain access to victim systems. On domain controllers, local account creation can establish domain-level persistence.
+- **Typical Next Steps by Adversaries:**
+  - Add newly created account to privileged groups (Domain Admins, Administrators)
+  - Use account for lateral movement
+  - Establish backdoor access
+  - Deploy additional persistence mechanisms
+  - Credential dumping (especially on DC)
+
+### 🎯 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **CRITICAL ASSET IMPACT:** Activity occurred on the PRIMARY domain controller - the crown jewel of the network
+2. **TEMPORAL ANOMALY:** Account creation at 04:17 UTC is outside sadmin's established pattern of business-hours administration
+3. **PERSISTENCE TACTIC:** T1136.001 is a known persistence technique; on a DC this could enable domain-wide compromise
+4. **SENSITIVE ACCOUNT NAME:** "backup_svc" is a plausible service account name that could be used to mask malicious activity or could be legitimate backup infrastructure
+5. **NO RECENT PRECEDENT:** No prior account creation events in 24-hour history suggests this is unusual activity
+
+**Not CRITICAL because:**
+- The acting user (sadmin) is a legitimate, highly privileged administrator who has authority to perform this action
+- No evidence (yet) of follow-on malicious activity
+- Could be legitimate emergency maintenance or authorized backup service deployment
+
+### 📋 RECOMMENDED IMMEDIATE ACTIONS:
+1. **VERIFY LEGITIMACY:** Contact sadmin and it_director immediately to confirm authorization for backup_svc account creation at 04:17 UTC
+2. **INSPECT NEW ACCOUNT:** Check group memberships of backup_svc (especially Domain Admins, Backup Operators, Enterprise Admins)
+3. **REVIEW DC LOGS:** Examine full security event logs on domain-controller-01 for 04:00-05:00 UTC window for additional suspicious activity
+4. **SESSION VALIDATION:** Verify sadmin's session origin (10.14.22.5 or other IP?) and authentication method
+5. **ACCOUNT AUDIT:** Review all accounts created in the domain in the past 7 days
+6. **MONITOR:** Watch for follow-on activity: privilege escalation, unusual authentication patterns using backup_svc, or lateral movement
+
+### ⚠️ ESCALATION CRITERIA TO CRITICAL:
+- sadmin or it_director cannot verify authorization
+- backup_svc is added to privileged groups
+- Evidence of sadmin account compromise
+- Additional suspicious account creations or modifications detected

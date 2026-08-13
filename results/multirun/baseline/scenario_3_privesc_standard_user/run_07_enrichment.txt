@@ -1,0 +1,83 @@
+---
+
+## ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A sudo command was executed as root on workstation `finance-ws-04` by user `jsmith` at 2026-07-08T14:23:05Z. The alert indicates a potential privilege escalation attempt via T1548.003 (Sudo and Sudo Caching), where an unprivileged user attempts to gain root-level command execution.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** `jsmith` (Financial Analyst)
+- **Role:** Financial Analyst in Finance Department
+- **Privilege Level:** Standard user (non-admin, no privileged access)
+- **Account Type:** Standard corporate user account
+- **Manager:** kwilliams
+
+**Risk Context:** A standard user without administrative privileges executing sudo commands as root is anomalous and requires investigation.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `finance-ws-04` (User workstation)
+- **OS:** Ubuntu 22.04
+- **Criticality:** Low (non-production, user workstation)
+- **Sensitive Data:** No
+- **Internet Exposure:** No
+- **Department Owner:** Finance
+- **Production Status:** Non-production
+
+**Asset Risk Consideration:** While the workstation itself is low-criticality and non-production, unauthorized privilege escalation on any corporate asset is a concern for lateral movement and persistence.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Event Summary (24 hours):**
+- 4 total events captured
+- **2026-07-08 09:14:00Z:** Password-authenticated SSH login from 10.44.1.22 (normal business hours)
+- **2026-07-07 17:31:00Z:** Session closed for jsmith
+- **2026-07-07 09:02:00Z:** SSH login from same internal IP (10.44.1.22)
+- **2026-07-06 09:11:00Z:** SSH login from same internal IP
+
+**Pattern Analysis:**
+- Consistent login source from internal IP 10.44.1.22 (business-hours pattern)
+- No failed authentication attempts
+- Regular, predictable access pattern
+- **No prior sudo/privilege escalation attempts detected**
+- The sudo execution represents a **departure from baseline behavior**
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1548.003 – Sudo and Sudo Caching
+- **Tactic:** Privilege Escalation
+- **Threat Behavior:** Adversaries exploit sudo commands to execute commands with elevated privileges, often to evade detection or gain persistent access
+- **Typical Next Steps (Post-Compromise):**
+  - T1055 – Process Injection (escalate further or hide malicious processes)
+  - T1070 – Indicator Removal (cover tracks by modifying logs)
+- **Severity Indicator:** High
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **Behavioral Anomaly:** jsmith is a standard user with no administrative privileges attempting root-level command execution—a clear deviation from baseline activity and user role.
+
+2. **Privilege Escalation Vector:** T1548.003 is a known privilege escalation technique frequently used in multi-stage attacks. Successful exploitation could enable lateral movement, data exfiltration, or persistence.
+
+3. **No Legitimate Business Justification Evident:** The user's role (Financial Analyst) and asset context (non-production workstation) do not suggest a business need for sudo/root execution.
+
+4. **Escalation Risk:** While the asset is low-criticality, the technique itself is a red flag for potential compromise. If the workstation is compromised, attackers could use it as a pivot point to access financial systems or sensitive company data.
+
+5. **Command Context Unknown:** The alert does not specify *what* command was executed as root—this is critical missing information.
+
+**Immediate Actions Recommended:**
+- **Verify** with jsmith and their manager (kwilliams) whether this sudo command was authorized
+- **Inspect** audit logs (auditd) for the specific command executed and what it did
+- **Check** for concurrent suspicious activities (new user creation, file modifications, network connections)
+- **Review** sudo history and sudoers configuration for unauthorized modifications
+- **Monitor** for post-exploitation indicators (T1070 indicator removal, T1055 process injection attempts)
+
+---

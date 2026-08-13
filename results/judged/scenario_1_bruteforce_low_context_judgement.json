@@ -1,0 +1,29 @@
+{
+  "scenario_id": "scenario_1_bruteforce_low_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The priority is correctly identified as medium, but the justification could be more nuanced regarding the specific risks associated with the financial department."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types are present and used, though the historical context could have been more explicitly tied to the priority recommendation."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context provided is relevant and adds depth to the analysis, but some insights are somewhat generic and could apply to many similar alerts."
+  },
+  "investigation_time_reduction": {
+    "score": 3,
+    "justification": "The summary provides useful actions, but the recommendation to 'review logs' is vague and does not specify what logs to review, requiring additional effort."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The summary correctly identifies the risk of false positives and provides reasonable justification, but it lacks explicit criteria to differentiate between false positives and true positives."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are supported by the raw alert; no fabricated details or unsupported assertions were found."
+  },
+  "overall_score": 3.67,
+  "summary": "The enriched summary provides a solid analysis of the brute force alert, correctly identifying the priority as medium. However, the justification for this priority could be more detailed, particularly regarding the specific risks associated with the financial department. While the context is mostly comprehensive, some insights are generic and do not add significant value. The recommended actions could be more specific to reduce investigation time effectively, particularly regarding log reviews. Overall, the summary is competent but lacks the depth and precision expected from a higher-tier analysis."
+}

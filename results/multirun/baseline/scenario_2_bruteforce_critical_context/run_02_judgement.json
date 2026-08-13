@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The recommendation of 'CRITICAL' aligns perfectly with the high-value target of the 'sadmin' account and the critical nature of the database, supported by detailed reasoning."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context are integrated: who (target user), what (attack details), where (asset details), and historical context (legitimate access patterns). Each type shapes the conclusion."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and relevant, detailing the anomalous behavior and potential implications, which would surprise an analyst and accelerate their response."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations provide a strong reduction in investigation time, requiring only minor verifications, such as checking account lockout logs."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The analysis correctly identifies the risk of false positives by discussing the anomalous nature of the login attempts and the context of the attack."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and context provided, with no invented details."
+  },
+  "overall_score": 5,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The enriched analysis provides a thorough and accurate assessment of the brute-force attack, justifying a critical priority recommendation based on the high-value target and the nature of the attack."
+}

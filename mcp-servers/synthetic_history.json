@@ -1,0 +1,59 @@
+{
+  "finance-ws-04": {
+    "event_count": 4,
+    "recent_events": [
+      {"@timestamp": "2026-07-08T09:14:00Z", "message": "Accepted password for jsmith from 10.44.1.22 port 45822 ssh2"},
+      {"@timestamp": "2026-07-07T17:31:00Z", "message": "session closed for user jsmith"},
+      {"@timestamp": "2026-07-07T09:02:00Z", "message": "Accepted password for jsmith from 10.44.1.22 port 41102 ssh2"},
+      {"@timestamp": "2026-07-06T09:11:00Z", "message": "Accepted password for jsmith from 10.44.1.22 port 39018 ssh2"}
+    ],
+    "notes": "Regular business-hours logins from consistent internal IP. No prior failed authentication attempts."
+  },
+  "db-prod-01": {
+    "event_count": 5,
+    "recent_events": [
+      {"@timestamp": "2026-07-08T02:32:00Z", "message": "Failed password for sadmin from 185.220.101.42 port 51234 ssh2"},
+      {"@timestamp": "2026-07-08T02:33:00Z", "message": "Failed password for sadmin from 185.220.101.42 port 51245 ssh2"},
+      {"@timestamp": "2026-07-08T02:35:00Z", "message": "Failed password for sadmin from 185.220.101.42 port 51267 ssh2"},
+      {"@timestamp": "2026-07-07T14:22:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"},
+      {"@timestamp": "2026-07-06T14:15:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"}
+    ],
+    "notes": "Legitimate sadmin access historically via SSH key from internal jump host 10.14.22.5 during business hours. Recent failed password attempts from external IP are anomalous."
+  },
+  "web-prod-01": {
+    "event_count": 3,
+    "recent_events": [
+      {"@timestamp": "2026-07-08T10:12:00Z", "message": "Accepted publickey for contractor_01 from 10.44.7.42 port 22"},
+      {"@timestamp": "2026-07-07T11:45:00Z", "message": "Accepted publickey for contractor_01 from 10.44.7.42 port 22"},
+      {"@timestamp": "2026-07-06T10:33:00Z", "message": "Accepted publickey for contractor_01 from 10.44.7.42 port 22"}
+    ],
+    "notes": "Contractor typically accesses this host during business hours (10-17 UTC) from consistent internal IP 10.44.7.42. Late-night access from different IP is a behavioural deviation."
+  },
+  "domain-controller-01": {
+    "event_count": 4,
+    "recent_events": [
+      {"@timestamp": "2026-07-07T16:00:00Z", "message": "Scheduled AD replication completed successfully"},
+      {"@timestamp": "2026-07-07T09:45:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"},
+      {"@timestamp": "2026-07-06T16:00:00Z", "message": "Scheduled AD replication completed successfully"},
+      {"@timestamp": "2026-07-06T10:12:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"}
+    ],
+    "notes": "Typical activity limited to scheduled AD tasks and periodic sadmin administrative sessions during business hours. No prior account creation events."
+  },
+  "hr-ws-12": {
+    "event_count": 3,
+    "recent_events": [
+      {"@timestamp": "2026-07-08T09:22:00Z", "message": "Accepted password for mjohnson from 10.44.2.31 port 41822 ssh2"},
+      {"@timestamp": "2026-07-07T09:12:00Z", "message": "Accepted password for mjohnson from 10.44.2.31 port 39104 ssh2"},
+      {"@timestamp": "2026-07-06T09:05:00Z", "message": "Accepted password for mjohnson from 10.44.2.31 port 38412 ssh2"}
+    ],
+    "notes": "Consistent daily logins during business hours from a stable internal IP."
+  },
+  "db-dev-01": {
+    "event_count": 2,
+    "recent_events": [
+      {"@timestamp": "2026-07-07T13:30:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"},
+      {"@timestamp": "2026-07-05T14:00:00Z", "message": "Accepted publickey for sadmin from 10.14.22.5 port 22"}
+    ],
+    "notes": "Infrequent development activity from IT administration."
+  }
+}

@@ -1,0 +1,87 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on **domain-controller-01** by the user `sadmin` at 2026-07-08T04:17:52Z. The alert was triggered by the rule "Local Account Creation Detected" with a risk score of 73/100, classified as high severity.
+
+---
+
+### **WHO IS AFFECTED**
+- **Acting User**: `sadmin`
+  - **Role**: System Administrator
+  - **Department**: IT
+  - **Privilege Level**: Privileged Access enabled (admin_user account type)
+  - **Reports to**: IT Director
+  - **Assessment**: High-privileged account with legitimate authority to manage domain infrastructure
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: `domain-controller-01` (Primary AD Domain Controller)
+  - **Criticality**: **CRITICAL** — This is the primary domain controller
+  - **Type**: Domain Controller, Windows Server 2022
+  - **Status**: Production environment
+  - **Sensitive Data**: Yes — Contains critical Active Directory information
+  - **Internet Exposure**: No
+  - **Owner**: IT Department
+  
+**Impact Scope**: Any compromise of this asset would affect authentication and authorization across the entire domain.
+
+---
+
+### **HISTORICAL CONTEXT**
+Over the last 24 hours, `domain-controller-01` shows **4 recent events**:
+- **2026-07-07 16:00 UTC**: Scheduled AD replication completed successfully
+- **2026-07-07 09:45 UTC**: Accepted publickey authentication for `sadmin` from 10.14.22.5 port 22
+- **2026-07-06 16:00 UTC**: Scheduled AD replication completed successfully
+- **2026-07-06 10:12 UTC**: Accepted publickey authentication for `sadmin` from 10.14.22.5 port 22
+
+**Key Observation**: 
+- Historical activity is **limited to scheduled AD replication tasks and periodic administrative sessions by sadmin during business hours**
+- **NO prior account creation events detected** — this is **anomalous behavior** for this asset
+- Activity originates from consistent IP (10.14.22.5), suggesting routine administrative work
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique ID**: T1136 / T1136.001 (Create Account)
+- **Tactic**: Persistence
+- **Description**: Attackers create local or domain accounts to maintain access, often with service account naming conventions to evade detection
+- **Typical Next Steps**: 
+  - Account privilege escalation
+  - Adding account to sensitive groups (Domain Admins, Administrators)
+  - Using service account for lateral movement or credential theft
+  - Scheduled task execution under new account context
+
+**Context Note**: The account name `backup_svc` (service account naming convention) combined with domain controller creation is a **common persistence technique** mimicking legitimate service account patterns.
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality**: The target is the **primary domain controller** — a Tier 0/critical asset. Compromise enables domain-wide attack propagation.
+
+2. **Suspicious Account Pattern**: The account name `backup_svc` follows service account naming conventions, a common **masquerading technique** (T1036) used to hide persistence mechanisms.
+
+3. **Timing Anomaly**: Account creation occurred at **04:17 UTC** (middle of night), contrasting with sadmin's typical business-hours administrative sessions (09:45, 10:12).
+
+4. **No Documented Creation Pattern**: Historical records show scheduled replication and SSH access but **zero prior account creation events** on this domain controller — this is novel behavior requiring investigation.
+
+5. **Privilege Risk**: Even though `sadmin` is a legitimate admin, the combination of:
+   - Privileged user on critical asset
+   - Off-hours timing
+   - Service account masquerading pattern
+   - Persistence-focused technique (T1136)
+   - Domain-wide impact potential
+   
+   ...elevates risk substantially.
+
+**Immediate Actions Required:**
+- Verify with IT director whether `sadmin` authorized this account creation
+- Check if `backup_svc` was added to privileged groups (Domain Admins, Administrators, Backup Operators)
+- Audit `sadmin`'s account for compromise indicators
+- Review any scheduled tasks or logon scripts associated with `backup_svc`
+- Consider isolating domain-controller-01 pending investigation if unauthorized

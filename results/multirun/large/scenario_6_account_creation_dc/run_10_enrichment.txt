@@ -1,0 +1,88 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A new local user account named **"backup_svc"** was created on the primary Active Directory domain controller (domain-controller-01) at 04:17:52 UTC on July 8, 2026. This action was performed by user **"sadmin"**, triggering a high-severity alert for MITRE ATT&CK technique T1136.001 (Create Account: Local Account). This occurred during non-business hours (early morning).
+
+---
+
+### **WHO IS AFFECTED**
+
+**Acting User: sadmin**
+- **Role**: System Administrator (IT Department)
+- **Privilege Level**: HIGH - Full administrative privileges with privileged access rights
+- **Account Type**: Admin user account
+- **Reports To**: IT Director
+- **Assessment**: Legitimate administrative account with authority to create accounts, but requires verification of intent
+
+---
+
+### **WHERE IT HAPPENED**
+
+**Asset: domain-controller-01**
+- **Criticality**: 🔴 **CRITICAL** - Primary AD Domain Controller
+- **Asset Type**: Domain Controller (Windows Server 2022)
+- **Production Status**: ✅ Production system
+- **Sensitive Data**: ✅ Contains sensitive data (Active Directory credentials, group policies, authentication services)
+- **Internet Exposure**: ❌ Not internet-exposed
+- **Owner**: IT Department
+- **Notes**: Primary AD domain controller - any compromise affects entire domain authentication and access control
+
+---
+
+### **HISTORICAL CONTEXT**
+
+**Recent Activity on domain-controller-01 (last 24 hours):**
+- **Pattern**: Typical scheduled operations with periodic administrative access by sadmin
+- **Scheduled Tasks**: AD replication completing successfully on schedule (July 6 & 7 at 16:00 UTC)
+- **Administrative Access**: sadmin SSH sessions from 10.14.22.5 during business hours (July 6 at 10:12, July 7 at 09:45)
+- **⚠️ ANOMALY DETECTED**: 
+  - Current account creation occurred at **04:17 AM UTC** - outside normal business hours
+  - Previous sadmin access was during business hours only
+  - **NO prior account creation events** in recent history
+  - This represents a **deviation from established baseline behavior**
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+
+**Technique**: T1136.001 - Create Account: Local Account  
+**Tactic**: Persistence  
+**Description**: Adversaries may create local accounts to maintain access to victim systems. Local accounts may be created on domain controllers to establish backdoor access or persistence mechanisms that bypass normal authentication flows.
+
+**Typical Adversary Next Steps:**
+1. **Add newly created account to privileged groups** (Domain Admins, Enterprise Admins)
+2. **Establish persistence** via scheduled tasks, services, or registry modifications
+3. **Credential harvesting** from domain controller (DCSync attacks, NTDS.dit extraction)
+4. **Lateral movement** using newly created credentials
+5. **Deploy additional backdoors** or Remote Access Tools (RATs)
+6. **Privilege escalation** if account creation was unauthorized
+
+**Red Flags:**
+- Account created on **domain controller** (high-value target)
+- **After-hours creation** (04:17 AM UTC)
+- Service account naming convention ("backup_svc") could be **social engineering/camouflage**
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+## 🔴 **CRITICAL PRIORITY**
+
+**Justification:**
+1. **Asset Criticality**: PRIMARY domain controller - single point of authentication failure for entire domain
+2. **Timing Anomaly**: Account created at 04:17 AM UTC, outside sadmin's normal business-hour access pattern
+3. **Persistence Technique**: T1136.001 is a known persistence mechanism; unauthorized accounts on DCs are prime indicators of compromise
+4. **Blast Radius**: If malicious, this account could be used to compromise the entire Active Directory environment
+5. **Privilege Context**: While sadmin is authorized, the after-hours timing and lack of prior account creation activity raises concern
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. ⚡ **Contact sadmin and IT Director IMMEDIATELY** - verify this was an authorized, scheduled change with proper change management approval
+2. ⚡ **Inspect "backup_svc" account properties**: Check group memberships, permissions, password age, logon history
+3. ⚡ **Review sadmin session details** at 04:17 AM: Source IP, authentication method, concurrent activities, session duration
+4. ⚡ **Check for additional IOCs**: New scheduled tasks, services, registry modifications, or file changes on the DC around the same timeframe
+5. ⚡ **Audit recent privileged group modifications** on the domain
+6. ⚡ **If unauthorized**: Immediately disable "backup_svc", reset sadmin credentials, and initiate incident response for potential domain compromise
+
+**Do NOT delay** - unauthorized account creation on a domain controller represents an imminent threat to the entire enterprise environment.

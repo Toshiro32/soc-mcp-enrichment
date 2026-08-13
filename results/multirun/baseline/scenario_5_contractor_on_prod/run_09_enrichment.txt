@@ -1,0 +1,63 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on the production web server using valid contractor credentials (`contractor_01`) from an unfamiliar source IP address (`10.44.7.98`) at 23:41 UTC—outside normal business hours.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** `contractor_01`
+- **Account Type:** External contractor (Engineering department)
+- **Privilege Level:** Non-admin, non-privileged access
+- **Manager:** tbrown
+- **Access Status:** Valid through 2026-09-30
+- **Risk Profile:** Contractor account with legitimate SSH key authentication; however, the access pattern is anomalous.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `web-prod-01` (Ubuntu 22.04 web server)
+- **Criticality:** **HIGH** – production asset hosting the public-facing corporate website
+- **Production Status:** Yes
+- **Internet Exposure:** Yes (externally accessible)
+- **Sensitive Data Hosted:** No
+- **Access Method:** SSH publickey authentication (port 22)
+
+---
+
+### **HISTORICAL CONTEXT**
+**⚠️ SIGNIFICANT BEHAVIORAL DEVIATION DETECTED:**
+- **Normal Pattern:** Contractor typically accesses this host from **10.44.7.42** during business hours (10-17 UTC)
+- **Recent Baseline:** Three successful logins documented on 2026-07-06, 2026-07-07, and 2026-07-08 (all from 10.44.7.42 during daytime)
+- **Current Alert:** Login from **different IP (10.44.7.98)** at **23:41 UTC** (late night, outside working hours)
+- **Assessment:** This represents a clear deviation from established access patterns and warrants investigation for potential credential compromise or unauthorized account usage.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 – "Valid Accounts"
+- **Tactic:** Defense Evasion
+- **Description:** Adversaries leverage legitimate credentials to evade detection and maintain access
+- **Typical Next Steps:**
+  - T1021 – Remote Services (lateral movement, persistence via SSH)
+  - T1098 – Account Manipulation (credential harvesting, privilege escalation attempts)
+- **Severity Indicator:** Medium
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **Asset Criticality:** Production web server (HIGH criticality) with internet exposure
+2. **Behavioral Anomaly:** Login from unknown IP (10.44.7.98) outside contractor's normal business hours and typical source IP (10.44.7.42)—strong indicator of potential compromise or unauthorized use
+3. **Valid Credentials + Unusual Context:** While the credentials are legitimate, the combination of unusual time, different source IP, and contractor account (external, temporary) creates elevated risk for account misuse
+4. **Exploitation Risk:** If credentials are compromised, attacker has direct SSH access to a high-criticality production web server with internet exposure, enabling lateral movement (T1021) or persistence mechanisms (T1098)
+
+**Recommended Actions:**
+- Immediately contact `tbrown` (contractor's manager) to verify if `contractor_01` legitimately accessed the system at 23:41 UTC from 10.44.7.98
+- Review SSH session logs and commands executed since login to detect any suspicious activity
+- Force credential rotation for `contractor_01` if unauthorized access is confirmed
+- Consider IP reputation check on 10.44.7.98 (verify if it's on corporate VPN or external)
+- Implement stricter time-based access controls for contractor accounts

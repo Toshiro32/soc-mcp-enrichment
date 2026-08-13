@@ -1,0 +1,113 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **ALERT OVERVIEW**
+**Alert ID:** synthetic_002  
+**Rule:** Brute Force Login Attempt Detected  
+**Severity:** High | **Risk Score:** 73  
+**Timestamp:** 2026-07-08 02:47:11 UTC
+
+---
+
+## 📋 WHAT HAPPENED
+
+A brute force attack was detected against the **sadmin** account on **db-prod-01**, with **15 failed login attempts** originating from external IP address **185.220.101.42**. The attack occurred at 02:47 UTC (early morning hours), utilizing SSH password authentication attempts rather than the legitimate SSH key-based authentication normally used for this account.
+
+---
+
+## 👤 WHO IS AFFECTED
+
+**Target Account:** sadmin  
+- **Role:** System Administrator (IT Department)
+- **Account Type:** Admin User
+- **Privilege Level:** HIGH - Full administrative and privileged access
+- **Manager:** IT Director
+- **Risk Context:** This is a highly privileged account with administrative access to critical infrastructure. Compromise would grant attackers full control over production database systems.
+
+---
+
+## 🖥️ WHERE IT HAPPENED
+
+**Host:** db-prod-01  
+- **Asset Criticality:** CRITICAL
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** Production system
+- **Sensitive Data:** YES - Contains PII and financial records
+- **Internet Exposure:** Not directly internet-exposed
+- **Owner:** IT Department
+- **Notes:** Primary customer database containing personally identifiable information and financial records
+
+**Risk Context:** This is a mission-critical production database server containing highly sensitive customer data. Any compromise could result in data breach, regulatory violations (GDPR, PCI-DSS), financial loss, and reputational damage.
+
+---
+
+## 📊 HISTORICAL CONTEXT
+
+**Recent Activity Analysis (24 hours):**
+
+**Legitimate Access Pattern:**
+- 2026-07-07 14:22 UTC: Successful SSH key authentication from internal jump host (10.14.22.5)
+- 2026-07-06 14:15 UTC: Successful SSH key authentication from internal jump host (10.14.22.5)
+- Pattern: Legitimate sadmin access occurs during business hours using SSH keys from internal IP 10.14.22.5
+
+**Anomalous Attack Activity:**
+- 2026-07-08 02:32 UTC: Failed password attempt from 185.220.101.42
+- 2026-07-08 02:33 UTC: Failed password attempt from 185.220.101.42
+- 2026-07-08 02:35 UTC: Failed password attempt from 185.220.101.42
+- Pattern continues through 02:47 UTC (15 total failures)
+
+**Key Anomalies Identified:**
+1. ⚠️ **Attack occurred during off-hours** (02:32-02:47 UTC) vs. normal business hours access
+2. ⚠️ **Password authentication attempted** instead of the standard SSH key authentication
+3. ⚠️ **External/suspicious source IP** (185.220.101.42) vs. internal jump host (10.14.22.5)
+4. ⚠️ **Rapid sequential attempts** indicating automated attack tooling
+
+---
+
+## 🎯 MITRE ATT&CK CONTEXT
+
+**Technique:** T1110.001 - Password Guessing  
+**Tactic:** Credential Access  
+**Description:** Adversaries are attempting common or default passwords against the sadmin account to gain unauthorized access to the database server.
+
+**Attack Chain Implications:**
+- **Current Stage:** Credential Access (attempting to gain initial foothold)
+- **Typical Next Steps if Successful:** T1078 (Valid Accounts) - If credentials are compromised, attackers would authenticate using the stolen credentials to gain legitimate access
+- **Subsequent Likely Actions:** Privilege escalation, lateral movement to other systems, data exfiltration, persistence mechanism installation
+
+**Severity Indicator:** High - This technique directly targets credential compromise of privileged accounts on critical infrastructure.
+
+---
+
+## 🎯 PRIORITY RECOMMENDATION: **CRITICAL**
+
+### **Justification:**
+
+This alert warrants **CRITICAL** priority due to the convergence of multiple high-risk factors:
+
+1. **Target Asset Criticality:** Attack against a CRITICAL production database server containing PII and financial records
+2. **Privileged Account Targeted:** System administrator account with full administrative access
+3. **Data Sensitivity:** Server contains regulated data subject to compliance requirements (GDPR, PCI-DSS)
+4. **Attack Indicators:** External source IP, off-hours timing, password spraying against SSH - all indicators of sophisticated threat actor activity
+5. **Baseline Deviation:** Complete deviation from established legitimate access patterns (internal source, SSH keys, business hours)
+6. **Business Impact:** Successful compromise could result in complete database breach, regulatory fines, customer data exposure, and operational disruption
+
+### **IMMEDIATE ACTIONS REQUIRED:**
+
+1. **BLOCK** source IP 185.220.101.42 at perimeter firewall immediately
+2. **VERIFY** sadmin account integrity - force password reset and review for any successful logins
+3. **REVIEW** all SSH authentication logs for db-prod-01 for any successful authentications from suspicious sources
+4. **CONFIRM** that password authentication is disabled for SSH (enforce key-based authentication only)
+5. **CONTACT** sadmin account owner/IT Director to verify legitimate activity and confirm account hasn't been compromised
+6. **THREAT INTEL** lookup on 185.220.101.42 for known malicious infrastructure
+7. **MONITOR** for lateral movement attempts from this IP to other production systems
+8. **AUDIT** other privileged accounts on db-prod-01 for similar attack patterns
+
+### **Escalation Path:**
+- Notify: SOC Lead, IT Director, Incident Response Team
+- Potential incident declaration if any successful authentication is discovered
+
+---
+
+**Investigation Status:** Enrichment Complete - Awaiting Analyst Response

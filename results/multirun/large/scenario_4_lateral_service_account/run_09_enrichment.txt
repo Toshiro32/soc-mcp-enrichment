@@ -1,0 +1,85 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+Successful SSH login detected by service account `admin_svc` from internal IP `10.14.22.19` to production database server `db-prod-01` at **03:52:18 UTC** (early morning/off-hours). This triggered an SSH lateral movement detection rule (MITRE T1021.004 - Remote Services: SSH).
+
+---
+
+### **WHO IS AFFECTED**
+**Target Account:** `admin_svc`
+- **Account Type:** Service account
+- **Privilege Level:** Highly privileged (admin: true, privileged_access: true)
+- **Department:** IT
+- **Interactive Login Expected:** ❌ **NO** - Service accounts typically should NOT perform interactive SSH logins
+- **Risk Factor:** Service account with admin privileges accessing critical systems interactively is anomalous behavior
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset:** `db-prod-01`
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Database server (Ubuntu 22.04)
+- **Production Status:** ✅ Production system
+- **Sensitive Data:** ✅ Contains PII and financial records (primary customer database)
+- **Internet Exposed:** No (internal only)
+- **Owner:** IT Department
+- **Risk Factor:** This is a crown-jewel asset containing customer PII and financial data
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity (Last 24 hours):**
+
+⚠️ **CONCERNING PATTERN DETECTED:**
+1. **~1 hour before this alert (02:32-02:35 UTC):** Three consecutive failed password authentication attempts from **external IP 185.220.101.42** targeting account `sadmin`
+2. **Successful login (03:52 UTC - THIS ALERT):** Service account `admin_svc` successfully authenticates from **internal IP 10.14.22.19**
+
+**Baseline Behavior:**
+- Legitimate SSH access to this server historically comes from account `sadmin` (not `admin_svc`)
+- Normal access uses SSH key authentication from internal jump host **10.14.22.5**
+- Normal access occurs during business hours (14:15-14:22 UTC pattern)
+
+**Anomalies:**
+- ❌ Different service account (`admin_svc` vs. historical `sadmin`)
+- ❌ Different source IP (10.14.22.19 vs. historical 10.14.22.5)
+- ❌ Off-hours access (03:52 UTC vs. historical daytime)
+- ❌ Preceded by failed external brute-force attempts
+- ❌ Service account performing interactive login (not expected behavior)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1021.004 - Remote Services: SSH
+
+⚠️ *Note: Extended MITRE details not available in local database, but this technique is well-documented:*
+- **Tactic:** Lateral Movement
+- **Description:** Adversaries use SSH to authenticate and move laterally between systems in a network
+- **Typical Next Steps After SSH Lateral Movement:**
+  - Credential dumping (T1003)
+  - Data exfiltration from databases (T1005, T1041)
+  - Persistence mechanism installation (T1053, T1136)
+  - Privilege escalation
+  - Discovery commands to map environment
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **Crown-jewel asset compromised:** Critical production database with PII and financial records
+2. **Privileged service account anomaly:** Service account with admin rights performing unexpected interactive SSH login
+3. **Potential compromise chain:** Failed external brute-force attempts followed ~1 hour later by successful internal login with different account suggests potential pivot after initial compromise
+4. **Multiple baseline deviations:** Wrong account, wrong source IP, wrong time, wrong authentication pattern
+5. **High blast radius:** Admin service account on critical database = potential for data breach, ransomware, or complete environment compromise
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. **ISOLATE:** Immediately disable `admin_svc` account and investigate source host at 10.14.22.19
+2. **VERIFY:** Contact IT service account owners - was this authorized maintenance?
+3. **INVESTIGATE:** Check for data exfiltration, credential dumping, or persistence mechanisms on db-prod-01
+4. **CORRELATE:** Investigate relationship between external brute-force (185.220.101.42) and this internal lateral movement
+5. **AUDIT:** Review all database access logs and query history since 03:52 UTC
+6. **CONTAIN:** Consider segmenting db-prod-01 until investigation complete
+
+This alert exhibits strong indicators of post-compromise lateral movement targeting your most sensitive data assets.

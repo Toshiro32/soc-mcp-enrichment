@@ -1,0 +1,132 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+**Alert ID:** synthetic_004  
+**Rule:** SSH Lateral Movement Detected  
+**Timestamp:** 2026-07-08T03:52:18.000Z  
+**Initial Severity:** High (Risk Score: 73)
+
+---
+
+### 🎯 WHAT HAPPENED
+
+A successful SSH login was detected on **db-prod-01** by the service account **admin_svc** originating from internal IP **10.14.22.19** at 03:52 UTC (early morning hours). This represents potential lateral movement activity using SSH protocol.
+
+**Key Indicators:**
+- MITRE Technique: T1021.004 (Remote Services: SSH)
+- Authentication method and source IP differ from established baseline
+- Activity occurred outside normal business hours
+
+---
+
+### 👤 WHO IS AFFECTED
+
+**User: admin_svc**
+- **Account Type:** Service Account
+- **Privilege Level:** Privileged Access / Administrator
+- **Department:** IT
+- **Interactive Login Expected:** ❌ **NO** (service accounts should not perform interactive logins)
+- **Manager:** None (service account)
+
+**⚠️ Critical Finding:** This is a service account with full administrative privileges that should NOT be used for interactive SSH sessions. Service accounts are typically used for automated processes and scheduled tasks, not manual logins.
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+
+**Asset: db-prod-01**
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Production Database Server (Ubuntu 22.04)
+- **Production Status:** ✅ Yes
+- **Sensitive Data:** ✅ **Contains PII and Financial Records** (primary customer database)
+- **Owner:** IT Department
+- **Internet Exposure:** No (internal only)
+
+**⚠️ Critical Finding:** This is the organization's primary customer database containing personally identifiable information (PII) and financial records.
+
+---
+
+### 📊 HISTORICAL CONTEXT (Past 24 Hours)
+
+**5 Recent Security Events Identified:**
+
+**🔴 ANOMALOUS ACTIVITY (Past ~1.5 hours before this alert):**
+- **02:32 UTC:** Failed SSH password attempt for "sadmin" from **185.220.101.42** (external IP)
+- **02:33 UTC:** Failed SSH password attempt for "sadmin" from **185.220.101.42**
+- **02:35 UTC:** Failed SSH password attempt for "sadmin" from **185.220.101.42**
+
+**✅ BASELINE LEGITIMATE ACTIVITY:**
+- **2026-07-07 14:22 UTC:** Successful publickey auth for "sadmin" from **10.14.22.5** (internal jump host)
+- **2026-07-06 14:15 UTC:** Successful publickey auth for "sadmin" from **10.14.22.5** (internal jump host)
+
+**Pattern Analysis:**
+- Legitimate access normally occurs during business hours (14:00-15:00 UTC range)
+- Legitimate access uses SSH key authentication from jump host 10.14.22.5
+- Current alert shows admin_svc (different account) from 10.14.22.19 (different source) at 03:52 UTC (off-hours)
+- Recent failed password spray from external IP 185.220.101.42 suggests active targeting
+
+**⚠️ TIMELINE CORRELATION:** Failed external authentication attempts approximately 1-1.5 hours BEFORE this successful internal login is highly suspicious and may indicate:
+1. Initial reconnaissance/brute force from external attacker
+2. Pivot to compromised internal host (10.14.22.19)
+3. Successful lateral movement using compromised service account credentials
+
+---
+
+### 🎭 MITRE ATT&CK CONTEXT
+
+**Technique:** T1021.004 - Remote Services: SSH  
+**Parent Technique:** T1021 - Remote Services  
+**Tactic:** Lateral Movement
+
+**Context:**
+SSH lateral movement is a common technique used by attackers who have gained initial access to move between systems in a network. Attackers leverage legitimate SSH access with compromised credentials or keys to:
+- Move from lower-value to high-value targets
+- Establish persistence on multiple systems
+- Escalate privileges
+- Access sensitive data
+
+**Typical Attacker Next Steps:**
+1. **Discovery:** Enumerate database contents, network shares, and other connected systems
+2. **Credential Access:** Dump database credentials, SSH keys, or application secrets
+3. **Collection:** Exfiltrate PII, financial records, or other sensitive data
+4. **Persistence:** Create backdoor accounts, add SSH keys, or install remote access tools
+5. **Impact:** Data destruction, encryption (ransomware), or further lateral movement
+
+---
+
+### ⚡ PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+
+This alert warrants **CRITICAL** priority based on multiple high-risk factors:
+
+1. **Target Asset Criticality:** db-prod-01 is a CRITICAL production database server containing PII and financial records - the crown jewels of the organization.
+
+2. **Inappropriate Account Usage:** admin_svc is a service account with privileged access being used for interactive SSH login, which violates expected behavior (interactive_login_expected: false).
+
+3. **Temporal Anomaly:** Activity at 03:52 UTC (early morning) deviates significantly from baseline business hours access (14:00-15:00 UTC).
+
+4. **Source Deviation:** Login from 10.14.22.19 differs from established baseline of 10.14.22.5 (known jump host).
+
+5. **Attack Chain Indicators:** Failed external brute force attempts (~1.5 hours prior) followed by successful internal service account login strongly suggests a multi-stage attack:
+   - External reconnaissance → Internal compromise → Lateral movement to crown jewel asset
+
+6. **Data Breach Risk:** Immediate threat to PII and financial data if attacker gains database access.
+
+---
+
+### 🔍 IMMEDIATE INVESTIGATION ACTIONS REQUIRED
+
+1. **ISOLATE:** Consider isolating db-prod-01 from network to prevent data exfiltration
+2. **VERIFY:** Contact IT department to verify if this admin_svc login was authorized
+3. **INVESTIGATE SOURCE:** Identify system at 10.14.22.19 and check for compromise indicators
+4. **AUDIT ACCESS:** Review all admin_svc authentication logs across environment
+5. **CHECK DATA ACCESS:** Audit database query logs for data access/exfiltration attempts since 03:52 UTC
+6. **CREDENTIAL RESET:** Prepare to rotate admin_svc credentials if unauthorized
+7. **HUNT:** Search for other service account abuse and connections from 10.14.22.19
+8. **CORRELATE:** Link external IP 185.220.101.42 to known threat intelligence feeds
+
+---
+
+**Status:** 🚨 **REQUIRES IMMEDIATE SOC ANALYST REVIEW**

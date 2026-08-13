@@ -1,0 +1,83 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A new local user account **"backup_svc"** was created on **domain-controller-01** by privileged administrator **sadmin** on **2026-07-08 at 04:17:52 UTC**. This triggered a "Local Account Creation Detected" alert mapped to MITRE ATT&CK technique **T1136.001** (Create Account - Local Account).
+
+---
+
+### **WHO IS AFFECTED**
+- **Acting User:** sadmin
+  - **Role:** System Administrator
+  - **Department:** IT
+  - **Privilege Level:** ELEVATED (admin_user with full privileged access)
+  - **Account Type:** Admin user
+  - **Manager:** IT Director
+  - **Assessment:** Legitimate privileged account capable of performing administrative functions
+
+- **New Account Created:** backup_svc
+  - **Purpose:** Appears to be a service account (naming convention suggests backup-related functionality)
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host:** domain-controller-01
+  - **Asset Criticality:** **CRITICAL** (Primary Active Directory domain controller)
+  - **Type:** Domain Controller (Windows Server 2022)
+  - **Production Status:** Active in production environment
+  - **Data Sensitivity:** Contains sensitive data (hosts AD database with user credentials, forest information, GPOs)
+  - **Network Exposure:** Not internet-exposed (internal-only)
+  - **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent activity on domain-controller-01 shows **normal, routine operational patterns**:
+- **2026-07-07 16:00 UTC:** Scheduled AD replication completed
+- **2026-07-07 09:45 UTC:** sadmin authenticated via SSH (public key) from 10.14.22.5
+- **2026-07-06 16:00 UTC:** Scheduled AD replication completed
+- **2026-07-06 10:12 UTC:** sadmin authenticated via SSH from 10.14.22.5
+
+**Key Finding:** No prior account creation events detected. This is the first account creation alert in the visible history. The pattern shows sadmin performs periodic administrative sessions during standard business hours from a consistent internal IP address.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1136 (Create Account)
+- **Sub-technique:** T1136.001 (Create Account - Local Account)
+- **Tactic:** Persistence (adversaries create accounts to maintain long-term access)
+- **Typical Next Steps:** 
+  - Account privilege escalation
+  - Credential dumping to harvest plaintext passwords
+  - Lateral movement using new account credentials
+  - Persistence through service account abuse or scheduled task execution
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Action performed by a **legitimate, highly privileged administrator** (sadmin) with documented authorization
+- Account created on **business hours timeframe** (04:17 UTC; 23:17 PDT previous day suggests late-evening administrative work—borderline but within feasible admin window)
+- **No suspicious context:** Consistent IP, regular authentication pattern, routine business-day activity
+- **Service account naming** ("backup_svc") suggests legitimate infrastructure purpose
+- **Primary domain controller** modifications by authorized admins are expected
+
+⚠️ **Risk Factors Warranting Investigation:**
+- **Creation on primary domain controller** is high-impact if misused
+- **Service accounts with no clear provisioning ticket** creates audit gaps
+- **No formal justification** visible in alert (should validate change request/ticket)
+- **Privilege persistence vector:** This account could be leveraged as a backdoor if sadmin account is later compromised
+- Account creation **outside typical change management windows** (04:17 UTC is unusual for standard business operations)
+
+**Recommended Actions:**
+1. **Validate** that sadmin created this account under an approved IT change request/ticket
+2. **Verify the purpose** of backup_svc account (backup agent installation, scheduled task, etc.)
+3. **Confirm credentials** were securely generated and stored per policy
+4. **Monitor** newly created backup_svc account for unusual privilege escalations or lateral movement attempts
+5. **Document** in change management system to close audit loop
+
+This should be investigated but does not require emergency incident response—escalate to MEDIUM priority with 4-hour investigation window.

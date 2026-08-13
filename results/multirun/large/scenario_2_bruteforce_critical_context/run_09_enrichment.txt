@@ -1,0 +1,85 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force attack targeting the production database server `db-prod-01` has been detected. **15 failed SSH login attempts** were recorded against the privileged `sadmin` account from external IP address **185.220.101.42** at 02:47 UTC on July 8, 2026. The attacker is attempting password guessing to gain unauthorized access.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin`
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** **HIGH** - Full administrative privileges with privileged access
+- **Account Type:** Admin user account
+- **Risk Factor:** This is a high-value target account that, if compromised, would grant full system control over critical infrastructure
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01` 
+- **Criticality:** **CRITICAL**
+- **Asset Type:** Production database server (Ubuntu 22.04)
+- **Production Status:** ✅ Active production system
+- **Sensitive Data:** ✅ Contains **PII and financial records** (primary customer database)
+- **Internet Exposure:** Not directly internet-exposed
+- **Owner:** IT Department
+
+**⚠️ This is a mission-critical asset containing highly sensitive customer data**
+
+---
+
+### **HISTORICAL CONTEXT**
+Analysis of the past 24 hours reveals:
+
+**Anomalous Activity (Current Attack):**
+- 02:32 UTC - Failed password attempt from 185.220.101.42
+- 02:33 UTC - Failed password attempt from 185.220.101.42  
+- 02:35 UTC - Failed password attempt from 185.220.101.42
+- *(Total of 15 failed attempts culminating in this alert)*
+
+**Legitimate Baseline Behavior:**
+- July 7, 14:22 UTC - Successful SSH key authentication from internal jump host (10.14.22.5)
+- July 6, 14:15 UTC - Successful SSH key authentication from internal jump host (10.14.22.5)
+
+**⚠️ KEY FINDINGS:**
+- Legitimate `sadmin` access uses **SSH key authentication** from **internal jump host** during **business hours**
+- Current attack uses **password authentication** from **external IP** during **off-hours (02:47 UTC)**
+- This represents a **clear deviation from established access patterns**
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversary is attempting to guess passwords for the privileged `sadmin` account to gain unauthorized access
+- **Typical Next Steps if Successful:** 
+  - T1078 (Valid Accounts) - Use compromised credentials for persistent access
+  - Lateral movement to other systems
+  - Data exfiltration from the customer database
+  - Privilege escalation and persistence mechanisms
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **Critical Asset Under Attack:** Production database server with PII and financial records
+2. **Privileged Account Targeted:** Full administrative account with system-level access
+3. **Active Ongoing Attack:** 15 failed attempts indicate persistent, automated attack
+4. **Anomalous Access Pattern:** External IP using password auth vs. normal internal SSH key auth
+5. **Off-Hours Timing:** Attack occurring at 02:47 UTC (outside business hours)
+6. **High Blast Radius:** Successful compromise would expose all customer data and enable full system control
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. **Block source IP 185.220.101.42** at firewall immediately
+2. **Verify sadmin account integrity** - check for any successful authentications
+3. **Force password reset** for sadmin account (though SSH keys are used normally)
+4. **Verify SSH key-only authentication** is enforced; disable password authentication if not already
+5. **Contact sadmin account owner** (IT Director) to verify no legitimate access attempts
+6. **Review firewall rules** - investigate how external IP is reaching database server
+7. **Check for lateral movement** indicators if any authentication succeeded
+8. **Enable enhanced monitoring** on db-prod-01 and related database assets
+9. **Review access logs** for other admin accounts on this and related systems
+
+**Escalation:** Immediate escalation to Incident Response team and IT Director recommended.

@@ -1,0 +1,109 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ALERT OVERVIEW
+**Alert ID:** synthetic_001  
+**Rule:** Brute Force Login Attempt Detected  
+**Severity:** High | **Risk Score:** 73  
+**Timestamp:** 2026-07-08 03:14:22 UTC
+
+---
+
+## 📋 WHAT HAPPENED
+
+A brute force attack was detected on **finance-ws-04** with **10 failed login attempts** targeting user account **jsmith**. The attack originated from external IP address **203.0.113.42** at 03:14 AM UTC (off-hours). This represents a **Password Guessing** attack (MITRE ATT&CK T1110.001) attempting to gain unauthorized credential access.
+
+---
+
+## 👤 WHO IS AFFECTED
+
+**Target User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Account Type:** Standard User (non-privileged)
+- **Admin Rights:** No
+- **Privileged Access:** No
+- **Manager:** kwilliams
+
+**Risk Assessment:** While this is a standard user account without elevated privileges, the Finance department context means potential access to financial data and systems if compromised.
+
+---
+
+## 💻 WHERE IT HAPPENED
+
+**Asset:** finance-ws-04
+- **Type:** User Workstation (Ubuntu 22.04)
+- **Criticality:** Low
+- **Department:** Finance
+- **Production Status:** Non-production
+- **Sensitive Data:** No
+- **Internet Exposed:** No
+
+**Risk Assessment:** Lower criticality workstation, but Finance department ownership increases concern due to potential access to financial systems and data.
+
+---
+
+## 📊 HISTORICAL CONTEXT
+
+**Recent Activity (24 hours):**
+- **Normal Pattern Detected:** jsmith has consistent, legitimate login behavior
+  - Regular business-hours logins from internal IP **10.44.1.22**
+  - Successful authentications on 2026-07-06, 07-07, and 07-08
+  - Session management follows normal patterns
+  - **NO prior failed authentication attempts**
+
+**Key Findings:**
+- ⚠️ **ANOMALY:** Attack occurred at **03:14 AM UTC** (off-hours)
+- ⚠️ **ANOMALY:** Source IP **203.0.113.42** does NOT match legitimate internal IP (10.44.1.22)
+- ✅ **Positive:** No previous brute force attempts on this asset
+- ✅ **Positive:** Most recent successful login (09:14 UTC same day) from legitimate internal IP suggests account may still be secure
+
+---
+
+## 🎯 MITRE ATT&CK CONTEXT
+
+**Technique:** T1110.001 - Password Guessing  
+**Tactic:** Credential Access  
+**Description:** Adversaries attempt common passwords against user accounts to gain unauthorized access.
+
+**Typical Attack Chain & Next Steps:**
+1. **Current Stage:** Password Guessing (T1110.001) - attempting credential access
+2. **If Successful:** Valid Accounts (T1078) - using compromised credentials for access
+3. **Potential Follow-on:** Lateral movement to other Finance systems, data exfiltration, or privilege escalation attempts
+
+**Severity Indicator:** High (confirmed by MITRE framework)
+
+---
+
+## 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+### Justification:
+
+**Elevating Factors:**
+1. **External threat actor:** Source IP (203.0.113.42) is external and does NOT match user's legitimate internal IP
+2. **Off-hours timing:** Attack at 03:14 AM indicates malicious intent, not user error
+3. **Finance department target:** Compromised Finance accounts can lead to financial fraud, wire transfer fraud, or access to sensitive financial data
+4. **Clear deviation from baseline:** Zero failed logins historically; 10 consecutive failures is highly anomalous
+5. **Active threat:** This is an ongoing credential access attempt by an adversary
+
+**Mitigating Factors:**
+6. Low-criticality asset (workstation, non-production)
+7. Standard user account without admin privileges
+8. Account appears to still be secure (legitimate login occurred after attack)
+9. Asset not internet-exposed
+
+### 🎯 IMMEDIATE ACTIONS REQUIRED:
+
+1. **URGENT:** Contact jsmith and manager kwilliams to verify account security
+2. **URGENT:** Force password reset for jsmith account
+3. **URGENT:** Block source IP 203.0.113.42 at perimeter firewall
+4. **URGENT:** Enable MFA on jsmith account if not already enabled
+5. **Monitor:** Watch for additional brute force attempts from related IPs
+6. **Review:** Check if other Finance department accounts are being targeted
+7. **Investigate:** Determine if 203.0.113.42 is associated with known threat actors
+8. **Audit:** Review all jsmith account activity for signs of successful compromise
+
+---
+
+**Classification:** External brute force attack against Finance department user - Active threat requiring immediate response.

@@ -1,0 +1,83 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute force password guessing attack was detected against the account `jsmith` on `finance-ws-04` at 2026-07-08T03:14:22Z. The alert detected **10 failed login attempts** originating from external IP `203.0.113.42`. The attack aligns with MITRE ATT&CK technique **T1110.001 (Password Guessing)**, indicating an adversary was systematically attempting common passwords or credential combinations.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** `jsmith`
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Privilege Level:** Standard User (non-admin, no privileged access)
+- **Account Type:** Standard corporate user
+- **Manager:** kwilliams
+
+**Impact Assessment:** The account has limited privilege escalation risk due to lack of administrative rights, but successful compromise could grant access to financial systems and sensitive data the user normally handles.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `finance-ws-04` (user workstation)
+- **OS:** Ubuntu 22.04
+- **Asset Criticality:** **LOW**
+- **Ownership:** Finance Department
+- **Production Status:** Non-production
+- **Contains Sensitive Data:** No (per asset context)
+- **Internet Exposed:** No (internal-only asset)
+
+**Location Risk:** Despite low criticality classification, the workstation belongs to the Finance department. If compromised, it could be used as a pivot point to access financial systems or exfiltrate customer/transaction data.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity (Last 24 hours):**
+- 4 events recorded; all legitimate business activities
+- **Consistent Pattern:** User `jsmith` logs in regularly from internal IP `10.44.1.22` during business hours
+  - 2026-07-08 09:14 — Successful SSH login (internal)
+  - 2026-07-07 17:31 — Session closed
+  - 2026-07-07 09:02 — Successful SSH login (internal)
+  - 2026-07-06 09:11 — Successful SSH login (internal)
+
+**Critical Finding:** 
+- **NO prior failed authentication attempts** on this account
+- All legitimate logins originate from internal IP `10.44.1.22` (trusted network range)
+- **The 10 failed attempts from `203.0.113.42` are anomalous** — external IP attempting access against established user patterns
+- Attack occurred at 03:14 UTC (likely outside business hours for the Finance department)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 — Password Guessing
+- **Tactic:** Credential Access
+- **Severity Indicator:** High
+- **Description:** Adversary attempting to gain account access by trying common or derived passwords
+- **Typical Next Steps:** 
+  - **T1078 (Valid Accounts):** If brute force succeeds, attacker gains authenticated access and can masquerade as legitimate user
+  - Likely follow-on actions: lateral movement, data exfiltration, persistence establishment
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Attack Type** | Active credential compromise attempt | ⬆️ Escalates to HIGH |
+| **Attack Source** | External IP (203.0.113.42) — non-routine | ⬆️ Escalates to HIGH |
+| **User Privilege Level** | Standard (no admin rights) | ⬇️ Mitigates to MEDIUM |
+| **Asset Criticality** | Low / Non-production | ⬇️ Mitigates to MEDIUM |
+| **Historical Baseline** | No prior failed attempts; clean baseline | ⬆️ Indicates targeted attack |
+| **Timing Anomaly** | Off-hours attack (03:14 UTC) | ⬆️ Suggests deliberate targeting |
+| **User Department** | Finance — access to sensitive financial data | ⬆️ Escalates to HIGH |
+
+**Recommended Actions:**
+1. **IMMEDIATE:** Reset `jsmith`'s password and force re-authentication
+2. **IMMEDIATE:** Block source IP `203.0.113.42` at perimeter firewall
+3. **URGENT:** Monitor `jsmith` account for successful logins in the next 24-48 hours; alert on any logins from non-standard IPs
+4. **SHORT-TERM:** Notify kwilliams (manager) of potential account compromise attempt
+5. **FOLLOW-UP:** Review logs on finance-ws-04 for any successful lateral movement or privilege escalation attempts
+6. **SECURITY TEAM:** Determine if this IP has targeted other Finance department accounts; coordinate with threat intelligence

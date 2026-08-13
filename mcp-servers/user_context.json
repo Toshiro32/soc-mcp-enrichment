@@ -1,0 +1,68 @@
+{
+  "jsmith": {
+    "role": "financial_analyst",
+    "department": "Finance",
+    "admin": false,
+    "privileged_access": false,
+    "manager": "kwilliams",
+    "account_type": "standard_user"
+  },
+  "mjohnson": {
+    "role": "hr_specialist",
+    "department": "Human Resources",
+    "admin": false,
+    "privileged_access": false,
+    "manager": "tbrown",
+    "account_type": "standard_user"
+  },
+  "kwilliams": {
+    "role": "finance_manager",
+    "department": "Finance",
+    "admin": false,
+    "privileged_access": true,
+    "manager": "cfo",
+    "account_type": "standard_user"
+  },
+  "admin_svc": {
+    "role": "service_account",
+    "department": "IT",
+    "admin": true,
+    "privileged_access": true,
+    "manager": null,
+    "account_type": "service_account",
+    "interactive_login_expected": false
+  },
+  "sadmin": {
+    "role": "system_administrator",
+    "department": "IT",
+    "admin": true,
+    "privileged_access": true,
+    "manager": "it_director",
+    "account_type": "admin_user"
+  },
+  "contractor_01": {
+    "role": "external_contractor",
+    "department": "Engineering",
+    "admin": false,
+    "privileged_access": false,
+    "manager": "tbrown",
+    "account_type": "contractor",
+    "access_expires": "2026-09-30"
+  },
+  "root": {
+    "role": "system_root",
+    "department": "system",
+    "admin": true,
+    "privileged_access": true,
+    "manager": null,
+    "account_type": "system"
+  },
+  "unknown": {
+    "role": "unknown",
+    "department": "unknown",
+    "admin": false,
+    "privileged_access": false,
+    "manager": null,
+    "account_type": "unknown"
+  }
+}

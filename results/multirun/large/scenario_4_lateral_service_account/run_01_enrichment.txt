@@ -1,0 +1,86 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT Happened**
+A successful SSH login was detected on production database server **db-prod-01** by the service account **admin_svc** originating from internal IP **10.14.22.19** at 03:52:18 UTC. This represents potential lateral movement activity using SSH protocol.
+
+---
+
+### **WHO is Affected**
+**User: admin_svc**
+- **Account Type:** Service account
+- **Privilege Level:** HIGH - Administrative privileges with privileged access enabled
+- **Department:** IT
+- **Risk Factor:** ⚠️ **CRITICAL** - Service accounts with admin rights should **NOT** be used for interactive logins. The account context indicates `interactive_login_expected: false`, yet an interactive SSH session was established.
+
+---
+
+### **WHERE it Happened**
+**Asset: db-prod-01**
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Production database server (Ubuntu 22.04)
+- **Sensitivity:** Contains PII and financial records (primary customer database)
+- **Production Status:** YES - Active production system
+- **Internet Exposure:** No (internal only)
+- **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity on db-prod-01 (last 24 hours):**
+
+🚩 **HIGHLY SUSPICIOUS PATTERN DETECTED:**
+
+1. **02:32 - 02:35 UTC** (≈1 hour 20 minutes BEFORE this alert):
+   - Three consecutive **failed password attempts** for user "sadmin" from **185.220.101.42** (external IP)
+   - This external IP represents a potential brute-force or credential stuffing attack
+
+2. **Normal Baseline:**
+   - Legitimate SSH access typically uses **publickey authentication** (not passwords)
+   - Standard access from internal jump host **10.14.22.5** by "sadmin" user
+   - Normal access pattern: Business hours, key-based authentication
+
+3. **Current Alert Anomalies:**
+   - **Different user:** admin_svc (not the typical "sadmin" user)
+   - **Different source IP:** 10.14.22.19 (not the standard jump host 10.14.22.5)
+   - **Different time:** 03:52 UTC (off-hours/night time)
+   - **Service account used interactively** (should never happen)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1021.004 - SSH (Remote Services: SSH)
+- **Tactic:** Lateral Movement
+- **Description:** Adversaries may use SSH to move laterally between systems after initial compromise. SSH provides authenticated, encrypted command execution and is commonly available on Linux/Unix systems.
+- **Typical Next Steps Attackers Take:**
+  - Data exfiltration from databases
+  - Privilege escalation attempts
+  - Establishing persistence mechanisms (cron jobs, SSH keys)
+  - Pivoting to additional internal systems
+  - Credential harvesting from memory or configuration files
+  - Database enumeration and data theft
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **Service Account Abuse:** admin_svc with privileged access used for interactive login, violating expected usage patterns (interactive_login_expected: false)
+2. **Critical Asset Compromise:** db-prod-01 is a CRITICAL production database containing PII and financial records
+3. **Temporal Correlation:** Successful login occurred ~80 minutes after external brute-force attempts, suggesting possible compromise chain
+4. **Anomalous Source:** Login from non-standard internal IP (10.14.22.19 vs. expected 10.14.22.5)
+5. **Off-Hours Activity:** 03:52 UTC is outside normal business hours
+6. **High Lateral Movement Risk:** SSH-based lateral movement to crown-jewel database asset
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. ⚠️ **ISOLATE** db-prod-01 from network (consider read-only/monitoring mode to preserve evidence)
+2. 🔒 **DISABLE** admin_svc account immediately across all systems
+3. 🔍 **INVESTIGATE** source host at 10.14.22.19 for compromise indicators
+4. 🔍 **AUDIT** all database queries/access from admin_svc since 03:52 UTC
+5. 🔍 **ANALYZE** correlation between external attack (185.220.101.42) and this internal lateral movement
+6. 📞 **ESCALATE** to Incident Response team and database owners immediately
+7. 🔐 **ROTATE** all credentials for systems accessible by admin_svc
+8. 📊 **PRESERVE** forensic evidence (memory dump, logs, active connections)
+
+**Potential Breach Scenario:** External attacker may have compromised an internal system, obtained admin_svc credentials, and is now accessing the crown-jewel customer database for data theft.

@@ -1,0 +1,69 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ⚠️ WHAT HAPPENED
+A new local user account named **"backup_svc"** was created on **domain-controller-01** (the primary Active Directory domain controller) by user **"sadmin"** at **04:17:52 UTC** on July 8, 2026. This is an unusual time (early morning hours) for administrative account creation activity. The account name suggests it's intended for backup service operations.
+
+### 👤 WHO IS AFFECTED
+**User: sadmin**
+- **Role**: System Administrator (IT Department)
+- **Privilege Level**: HIGH - Full administrative privileges with privileged access
+- **Account Type**: Admin user account
+- **Manager**: IT Director
+- **Assessment**: Legitimate administrator with authority to create accounts, but activity timing and target system raise concerns
+
+### 🖥️ WHERE IT HAPPENED
+**Asset: domain-controller-01**
+- **Criticality**: **CRITICAL** - Primary Active Directory domain controller
+- **Production Status**: Production system
+- **Sensitive Data**: YES - Contains highly sensitive Active Directory data
+- **Internet Exposed**: No (internal only)
+- **OS**: Windows Server 2022
+- **Owner**: IT Department
+- **Impact Scope**: Domain-wide - any compromise affects entire AD infrastructure
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity (24 hours):**
+- **Normal Baseline**: Scheduled AD replication tasks (twice daily) and periodic sadmin SSH sessions during business hours (9:45 AM, 10:12 AM from 10.14.22.5)
+- **Anomaly**: Current account creation occurred at **04:17 AM**, significantly outside sadmin's typical business hours access pattern
+- **Notable**: NO prior account creation events detected - this is the first account creation in the monitored timeframe
+- **Session Pattern**: Previous sadmin sessions originated from consistent IP (10.14.22.5) during daytime hours
+
+**Key Observations**: The timing (early morning, 04:17 AM) deviates substantially from sadmin's established pattern of business-hours-only administrative access.
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique**: T1136.001 - Create Account: Local Account
+- **Tactic**: Persistence
+- **Description**: Adversaries create local accounts to maintain persistent access to victim systems. On domain controllers, this is particularly concerning as it could provide domain-wide persistence.
+- **Typical Adversary Next Steps**:
+  - Add newly created account to privileged groups (Domain Admins, Enterprise Admins)
+  - Use account for lateral movement across the domain
+  - Establish additional persistence mechanisms
+  - Conduct credential dumping (e.g., DCSync attacks)
+  - Deploy backdoors or remote access tools
+
+### 🚨 PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+1. **Asset Criticality**: Domain controller compromise affects the entire AD infrastructure and all domain-joined systems
+2. **Timing Anomaly**: Account creation at 04:17 AM is highly unusual compared to sadmin's established business-hours-only pattern (9-10 AM typical access)
+3. **Persistence Risk**: Local account creation on a DC is a classic persistence technique (MITRE T1136.001)
+4. **High Privilege Context**: Admin account creating service accounts on critical infrastructure
+5. **No Historical Precedent**: First account creation event observed, breaking baseline behavior
+
+**Immediate Actions Required:**
+1. **URGENT**: Contact sadmin immediately to verify legitimacy of the account creation
+2. **Verify**: Check if sadmin was actually logged in at 04:17 AM or if this indicates compromised credentials
+3. **Inspect**: Review the "backup_svc" account properties, group memberships, and any activities performed since creation
+4. **Audit**: Examine authentication logs for sadmin around 04:17 AM - source IP, authentication method, session details
+5. **Monitor**: Watch for privilege escalation attempts or additions of backup_svc to privileged groups
+6. **Validate**: Confirm whether there was an approved change request for backup service account creation
+7. **Consider**: If unauthorized, immediately disable both backup_svc and sadmin accounts pending investigation and reset sadmin credentials
+
+**Potential Scenarios:**
+- **Legitimate**: Approved emergency maintenance or backup solution deployment (requires verification)
+- **Compromise**: sadmin credentials stolen and used for persistence establishment
+- **Insider Threat**: Unauthorized privileged access for malicious purposes
+
+This alert warrants immediate escalation to the Incident Response team and IT Director.

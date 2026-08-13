@@ -1,0 +1,37 @@
+{
+  "T1110": {
+    "name": "Brute Force",
+    "tactic": "Credential Access",
+    "description": "Adversaries use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained.",
+    "typical_next_steps": ["T1078 - Valid Accounts", "T1021 - Remote Services"],
+    "severity_indicator": "high"
+  },
+  "T1110.001": {
+    "name": "Password Guessing",
+    "tactic": "Credential Access",
+    "description": "Adversaries try common passwords against accounts to gain access.",
+    "typical_next_steps": ["T1078 - Valid Accounts"],
+    "severity_indicator": "high"
+  },
+  "T1548": {
+    "name": "Abuse Elevation Control Mechanism",
+    "tactic": "Privilege Escalation",
+    "description": "Adversaries abuse permission misconfigurations or elevation mechanisms to gain higher-level permissions.",
+    "typical_next_steps": ["T1055 - Process Injection", "T1136 - Create Account"],
+    "severity_indicator": "high"
+  },
+  "T1548.003": {
+    "name": "Sudo and Sudo Caching",
+    "tactic": "Privilege Escalation",
+    "description": "Adversaries exploit sudo commands to execute commands as root.",
+    "typical_next_steps": ["T1055 - Process Injection", "T1070 - Indicator Removal"],
+    "severity_indicator": "high"
+  },
+  "T1078": {
+    "name": "Valid Accounts",
+    "tactic": "Defense Evasion",
+    "description": "Adversaries use legitimate credentials to gain initial access or maintain persistence.",
+    "typical_next_steps": ["T1021 - Remote Services", "T1098 - Account Manipulation"],
+    "severity_indicator": "medium"
+  }
+}

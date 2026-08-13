@@ -1,0 +1,81 @@
+---
+
+## ENRICHED ALERT ANALYSIS
+
+**Alert ID:** synthetic_004 | **Rule Name:** SSH Lateral Movement Detected
+
+---
+
+### **WHAT Happened**
+A successful SSH login was recorded on **db-prod-01** by user **admin_svc** from source IP **10.14.22.19** at 2026-07-08T03:52:18Z. The alert flags this as potential SSH-based lateral movement, categorized under MITRE ATT&CK **T1021.004 (Remote Services: SSH)**, which is a technique commonly used for lateral movement and persistent access within networks.
+
+---
+
+### **WHO Is Affected**
+- **User:** admin_svc
+- **Account Type:** Service account (NOT a human interactive login)
+- **Role:** IT department service account
+- **Privileges:** **ADMIN with privileged access enabled**
+- **Red Flag:** Service accounts should NOT have interactive SSH logins—this violates the expected behavior profile (`interactive_login_expected: false`)
+
+---
+
+### **WHERE It Happened**
+- **Host:** db-prod-01
+- **Asset Criticality:** **CRITICAL**
+- **Type:** Database server (Ubuntu 22.04)
+- **Data Sensitivity:** Contains **PII and financial records** (highly sensitive)
+- **Environment:** **PRODUCTION**
+- **Network Exposure:** Internal only (not internet-exposed)
+- **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+**5 recent events detected on db-prod-01 in the past 24 hours:**
+
+1. **2026-07-08T02:32-02:35Z** — **Failed password authentication attempts** for user `sadmin` from external IP **185.220.101.42** (port range 51234-51267) — **ANOMALOUS activity**
+   - These external failed attempts suggest reconnaissance/brute-force from an untrusted source
+   
+2. **2026-07-07T14:22Z & 2026-07-06T14:15Z** — **Legitimate SSH key-based logins** for user `sadmin` from internal jump host **10.14.22.5** during business hours
+   - Normal, expected administrative access pattern
+
+**Critical Observation:** The failed password attempts from an external IP (185.220.101.42) within ~1 hour of the current alert suggest an attacker may have been conducting reconnaissance and escalating access. The successful login by `admin_svc` from 10.14.22.19 (internal but different from the historical jump host 10.14.22.5) could represent lateral movement after initial compromise.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021 – Remote Services (parent technique)
+- **Subtechnique:** T1021.004 – SSH (remote code execution and lateral movement)
+- **Tactic:** Lateral Movement / Privilege Escalation
+- **Typical Attack Flow:**
+  - Attacker compromises initial host or gains credentials
+  - Uses SSH with stolen credentials or leveraged service accounts to move laterally
+  - Targets high-value assets (like production databases) for data exfiltration or persistence
+  - May establish persistence via SSH keys or cron jobs for continued access
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+1. **High-Value Target:** db-prod-01 is a **CRITICAL production database** containing **PII and financial records** — the exact data an attacker would prioritize for theft or ransom.
+
+2. **Privilege Escalation:** The compromised account (`admin_svc`) carries **ADMIN privileges and privileged access** — a successful foothold enables full system control and lateral movement throughout the infrastructure.
+
+3. **Anomalous Behavior Chain:** 
+   - External brute-force attempts (185.220.101.42) on sadmin account 1 hour prior
+   - Service account should NEVER login interactively (policy violation)
+   - SSH from different internal IP (10.14.22.19 vs. historical 10.14.22.5)
+   - Suggests attacker pivoted from external reconnaissance → internal compromise → lateral movement to prod DB
+
+4. **Attack Maturity:** This aligns with mid-stage APT/ransomware tactics (reconnaissance → lateral movement → data exfiltration or encryption).
+
+**Immediate Actions Required:**
+- [ ] **Revoke** admin_svc credentials immediately
+- [ ] **Terminate** any active SSH sessions from 10.14.22.19 to db-prod-01
+- [ ] **Audit** database access logs for suspicious queries or exports in the past 24 hours
+- [ ] **Isolate** db-prod-01 if lateral movement to other systems is suspected
+- [ ] **Investigate** source IP 10.14.22.19 and 185.220.101.42 for compromise indicators
+- [ ] **Review** SSH key rotation policies for service accounts

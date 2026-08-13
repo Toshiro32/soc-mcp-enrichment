@@ -1,0 +1,89 @@
+=== RAW ALERT ===
+{
+  "alert_id": "dd2a0373fee30f5972013b603110a0279f373b5b62ade78d5303dd04555579cd",
+  "rule_name": "Suspicious Account Behaviour  Valid Account Login Detected",
+  "severity": "medium",
+  "risk_score": 47,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created medium alert Suspicious Account Behaviour  Valid Account Login Detected.",
+  "mitre_technique": "T1078",
+  "mitre_subtechnique": "",
+  "threshold_count": 1,
+  "timestamp": "2026-06-25T11:11:00.505Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A valid account login was detected on the system youssef-VirtualBox, triggering a "Suspicious Account Behaviour" alert. The login appears to be legitimate based on historical events showing normal SSH session activity initiated from localhost (127.0.0.1) and cleanly terminated by the user. The activity is consistent with expected behavior for a local development workstation.
+
+---
+
+### **WHO IS AFFECTED**
+- **Username:** youssef
+- **Role:** Standard User (IT Department)
+- **Privilege Level:** Non-privileged (no admin/elevated access)
+- **Manager:** admin
+- **Risk Profile:** Low - user is an IT department standard user without administrative capabilities
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** youssef-VirtualBox
+- **Asset Type:** Development Workstation (Ubuntu 22.04)
+- **Criticality Level:** LOW
+- **Production Environment:** No
+- **Sensitive Data:** Not present
+- **Owner:** youssef (same as user involved)
+
+---
+
+### **HISTORICAL CONTEXT**
+The past 24 hours show **5 recent events**, all from the same login session dated June 25, 12:06:26 (approximately 5 minutes before alert):
+
+1. **SSH Disconnection** - User initiated disconnect from 127.0.0.1:41550
+2. **Normal Session Closure** - PAM session closed for user youssef
+3. **Systemd Logout** - Session 5 logged out normally
+4. **Session Cleanup** - Removed session entry from systemd
+
+**Analysis:** All events indicate a clean, user-initiated logout sequence. No suspicious patterns, failed login attempts, or unusual access times detected. This represents expected behavior for the asset owner accessing their own development machine.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 - **Valid Accounts**
+- **Tactic:** Defense Evasion
+- **Technique Description:** Adversaries use legitimate credentials to gain initial access or maintain persistence, evading detection by blending in with legitimate user activity.
+- **Typical Next Steps (if adversary-driven):**
+  - T1021 - Remote Services (lateral movement)
+  - T1098 - Account Manipulation (persistence)
+- **Severity Indicator:** Medium
+
+**Context:** While T1078 is a valid ATT&CK technique used by adversaries, the detected activity shows zero indicators of compromise. The login is from localhost by the system owner with clean session termination.
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+## 🟢 **LOW PRIORITY** (False Positive - Likely Benign Activity)
+
+**Justification:**
+1. **Legitimate Owner Access** - User youssef is the owner of the development workstation
+2. **Non-Privileged User** - No elevated access capabilities available
+3. **Low Asset Criticality** - Development workstation, not production, no sensitive data
+4. **Clean Activity Pattern** - Local SSH login from 127.0.0.1 with proper session cleanup
+5. **Expected Behavior** - IT department user accessing their own development machine is normal
+6. **No Suspicious Indicators** - No failed logins, unusual timing, or lateral movement detected
+
+**Recommended Action:**
+- **Close Alert** - Classify as false positive/benign activity
+- **Refine Rule** - Consider excluding localhost logins from the owner's account in the detection rule to reduce noise
+- **Document** - Use this as baseline for normal development workstation activity in future tuning
+
+---
+
+**Alert ID:** dd2a0373fee30f5972013b603110a0279f373b5b62ade78d5303dd04555579cd  
+**Assessment Date:** 2026-06-25

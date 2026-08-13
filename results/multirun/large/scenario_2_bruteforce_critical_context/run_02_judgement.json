@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommended priority of CRITICAL matches the expected priority and is justified by the attack on a privileged admin account on a critical production database. The justification is sound but not unusually insightful."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types (who, what, where, historical) are present and used, though the MITRE context is somewhat decorative and does not significantly shape the conclusion."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context provided is directly relevant and shapes the recommendation, particularly the historical context of legitimate access patterns and the criticality of the asset."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The response provides specific actions that reduce investigation time significantly, though some minor verifications like checking for lateral movement or unauthorized queries are still needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The response correctly identifies the risk of false positives by highlighting the deviation from legitimate access patterns and the anomaly of the external IP and password-based attempts."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert or the enriched context provided. No hallucinations detected."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The response accurately prioritizes the alert as CRITICAL due to the attack on a privileged admin account on a critical production database. The context is comprehensive and useful, providing specific insights and actions that significantly reduce investigation time. False positive risks are correctly identified, and no hallucinations are present."
+}

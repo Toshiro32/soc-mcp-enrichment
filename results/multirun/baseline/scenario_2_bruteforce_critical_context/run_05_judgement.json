@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The justification accurately matches the criticality of the alert, emphasizing the high impact of a compromised privileged account and the critical nature of the asset."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context (who, what, where, historical) are integrated into the reasoning, each shaping the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and directly relevant, detailing the implications of the attack and the potential risks involved."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The summary provides clear immediate actions, though a couple of minor verifications may still be needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The risk of false positives is correctly identified, with a clear distinction made between legitimate and anomalous access patterns."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and context provided, with no invented details."
+  },
+  "overall_score": 5,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The enriched alert investigation summary provides a comprehensive and accurate assessment of the brute force attack on a critical admin account, justifying the critical priority effectively."
+}

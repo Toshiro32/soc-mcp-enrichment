@@ -1,0 +1,88 @@
+---
+
+## **ENRICHED ALERT ANALYSIS: Brute Force Login Attempt**
+
+### **WHAT HAPPENED**
+An attacker made **10 failed login attempts** against the account `jsmith` on `finance-ws-04` at 2026-07-08T03:14:22Z from source IP `203.0.113.42`. This matches the MITRE ATT&CK technique **T1110.001 (Password Guessing)**, a credential access attack where adversaries systematically try common passwords to compromise user accounts.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** `jsmith` (Financial Analyst)
+- **Role:** Financial Analyst in Finance Department
+- **Privilege Level:** Standard user (non-admin, no privileged access)
+- **Account Type:** Standard business user
+- **Manager:** kwilliams (for escalation if needed)
+
+**User Risk Assessment:** Low direct impact due to lack of admin/privileged access, but credential compromise would still grant unauthorized access to sensitive financial systems and data.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `finance-ws-04` (Ubuntu 22.04 workstation)
+- **Criticality:** Low (user workstation)
+- **Sensitive Data:** No sensitive data locally stored
+- **Production Status:** Non-production
+- **Internet Exposure:** Not internet-exposed
+- **Department Owner:** Finance
+
+**Asset Risk Assessment:** While the workstation itself has low criticality, it belongs to the Finance department and could serve as a pivot point to access financial systems.
+
+---
+
+### **HISTORICAL CONTEXT**
+✅ **Key Finding:** Normal login pattern established prior to this attack:
+- **2026-07-08 09:14Z** - Legitimate login from `10.44.1.22` (internal IP)
+- **2026-07-07 17:31Z** - Session closed for jsmith
+- **2026-07-07 09:02Z** - Legitimate login from `10.44.1.22`
+- **2026-07-06 09:11Z** - Legitimate login from `10.44.1.22`
+
+**Critical Observation:** 
+- All legitimate logins originate from **10.44.1.22** (internal network)
+- Attack originates from **203.0.113.42** (external/untrusted IP)
+- No prior failed authentication attempts on this account
+- Logins occur during business hours from consistent internal source
+- **This indicates the 10 failed attempts are anomalous and likely external reconnaissance**
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Severity:** High (indicates adversary is actively testing credentials)
+- **Typical Next Steps:** 
+  - **T1078 (Valid Accounts)** - If password guessing succeeds, attacker gains valid account access for lateral movement and persistence
+
+**Attack Chain Implication:** This is an early-stage attack attempting to gain initial access. If successful, the next phase would likely involve using the compromised account to:
+1. Access financial systems and data
+2. Establish persistence
+3. Perform lateral movement within Finance department infrastructure
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Attack Sophistication** | Credential brute force (password guessing) | Medium |
+| **Source Profile** | External IP (203.0.113.42) targeting internal asset | High risk |
+| **Target Profile** | Finance department user (sensitive data access potential) | High impact |
+| **Credential Value** | Standard user account (limited but still valuable) | Medium |
+| **Organization Impact** | Finance department compromise could affect business operations | High |
+| **Anomaly Level** | Strong deviation from normal login pattern | High |
+| **Attack Stage** | Early reconnaissance/initial access attempt | Medium urgency |
+
+**Rationale:** Although the target is a standard user without privileged access, the **external attack origin, Finance department context, established attack pattern (10 failed attempts), and anomalous deviation from normal login behavior** indicate an active, deliberate credential attack. The Finance department is typically high-value for attackers seeking fraud or data theft. Successful compromise would enable unauthorized access to financial systems.
+
+---
+
+### **IMMEDIATE ACTIONS RECOMMENDED**
+
+1. ✅ **Block source IP** `203.0.113.42` at perimeter firewall
+2. ✅ **Force password reset** for jsmith account
+3. ✅ **Enable MFA** on jsmith account if not already present
+4. ✅ **Monitor** jsmith's account for successful logins over next 48 hours
+5. ✅ **Notify** jsmith and manager kwilliams of attack attempt
+6. ✅ **Review** other Finance department user accounts for similar attack patterns

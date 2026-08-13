@@ -1,0 +1,83 @@
+---
+
+# 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+## **WHAT HAPPENED**
+A brute force attack targeting the `sadmin` administrative account was detected on production database server `db-prod-01`. **15 failed SSH login attempts** originated from external IP address `185.220.101.42` at 02:47 UTC. The attacker is attempting password-based authentication against a privileged system administrator account.
+
+---
+
+## **WHO IS AFFECTED**
+- **Target User:** `sadmin`
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** **PRIVILEGED ADMIN ACCOUNT** with elevated access rights
+- **Account Type:** Administrative user account
+- **Risk Factor:** This account has administrative access to critical production infrastructure
+
+---
+
+## **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01`
+- **Criticality:** **CRITICAL**
+- **Type:** Production Database Server (Ubuntu 22.04)
+- **Production Status:** **ACTIVE PRODUCTION SYSTEM**
+- **Sensitive Data:** **YES** - Contains customer PII and financial records
+- **Internet Exposure:** Not directly internet-exposed
+- **Owner:** IT Department
+
+---
+
+## **HISTORICAL CONTEXT**
+**Recent Activity Analysis (24 hours):**
+- ✅ **Legitimate Access Pattern:** Sadmin account historically authenticates via **SSH public key** from internal jump host `10.14.22.5` during business hours (last successful: July 7 at 14:22 UTC)
+- 🚩 **ANOMALY DETECTED:** Multiple failed **password-based** authentication attempts from **external IP 185.220.101.42** starting at 02:32 UTC
+- 🚩 **Attack Timeline:**
+  - 02:32 UTC - Failed password attempt begins
+  - 02:33 UTC - Continued failed attempts
+  - 02:35 UTC - Attack persists
+  - 02:47 UTC - Alert threshold (15 failures) triggered
+- ⚠️ **Significant Deviations:**
+  - Source IP is external (185.220.101.x range vs. internal 10.x range)
+  - Authentication method changed from SSH key to password
+  - Activity occurring at 02:47 UTC (off-hours)
+  - No legitimate sadmin password-based authentication in history
+
+---
+
+## **MITRE ATT&CK CONTEXT**
+- **Technique ID:** T1110.001
+- **Technique Name:** Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversary is attempting common passwords against the privileged sadmin account to gain unauthorized access
+- **Typical Next Steps if Successful:**
+  - **T1078 - Valid Accounts:** If credentials are compromised, attacker will use legitimate credentials to access systems, pivot laterally, and maintain persistence
+  - Potential data exfiltration from customer database
+  - Privilege escalation and lateral movement to other production systems
+  - Installation of backdoors or persistence mechanisms
+
+---
+
+## **PRIORITY RECOMMENDATION: CRITICAL**
+
+### **Justification:**
+1. ✅ **Target is a CRITICAL production asset** containing customer PII and financial data
+2. ✅ **Privileged admin account under attack** - successful compromise would grant full system access
+3. ✅ **Clear attack pattern** with 15+ failed attempts indicating active brute force campaign
+4. ✅ **Anomalous behavior** - external IP, password auth method, off-hours timing all deviate from legitimate baseline
+5. ✅ **High severity MITRE technique** with direct path to system compromise
+6. ✅ **Ongoing threat** - attack was active within the last hour
+
+### **Immediate Actions Required:**
+1. **BLOCK source IP 185.220.101.42** at firewall/perimeter immediately
+2. **Verify sadmin account integrity** - check for any successful logins, password changes, or privilege modifications
+3. **Force password reset** for sadmin account if any compromise suspected
+4. **Review database access logs** for any unauthorized queries or data access
+5. **Verify SSH key-only authentication** is enforced (disable password auth for admin accounts)
+6. **Implement account lockout** after failed attempts if not already configured
+7. **Check for lateral movement** from db-prod-01 to other production systems
+8. **Threat intelligence lookup** on IP 185.220.101.42 (Tor exit node or known malicious infrastructure)
+9. **Notify IT Director and security leadership** immediately
+
+---
+
+**Alert Confidence:** HIGH - Multiple corroborating factors confirm malicious intent with clear deviation from established legitimate access patterns.

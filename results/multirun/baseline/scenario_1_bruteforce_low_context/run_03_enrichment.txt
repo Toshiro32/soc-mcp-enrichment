@@ -1,0 +1,92 @@
+---
+
+## ENRICHED ALERT ANALYSIS: Brute Force Login Attempt
+
+### **WHAT HAPPENED**
+**Password guessing attack (10 failed login attempts)** detected against account `jsmith` on `finance-ws-04` at 2026-07-08 03:14:22 UTC. The attack originated from external IP `203.0.113.42`. This represents **T1110.001 - Password Guessing**, a credential access technique where adversaries attempt common passwords against targeted accounts.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Value |
+|-----------|-------|
+| **Target User** | jsmith |
+| **Role** | Financial Analyst |
+| **Department** | Finance |
+| **Privilege Level** | Standard User (non-admin, no privileged access) |
+| **Account Type** | Standard User |
+| **Manager** | kwilliams |
+
+**Risk Assessment**: Standard user account with no administrative privileges—lower blast radius if compromised, but still represents credential threat.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Value |
+|-----------|-------|
+| **Hostname** | finance-ws-04 |
+| **Asset Type** | User Workstation |
+| **Criticality** | LOW |
+| **OS** | Ubuntu 22.04 |
+| **Production Status** | Non-production |
+| **Contains Sensitive Data** | No |
+| **Internet Exposed** | No |
+| **Owner Department** | Finance |
+
+**Risk Assessment**: Non-critical asset with no sensitive data; however, Finance department context warrants attention.
+
+---
+
+### **HISTORICAL CONTEXT**
+**4 recent events found** (past 24 hours):
+- **2026-07-08 09:14 UTC**: ✅ Accepted password for jsmith from `10.44.1.22` (internal IP, SSH)
+- **2026-07-07 17:31 UTC**: Session closed for jsmith
+- **2026-07-07 09:02 UTC**: ✅ Accepted password for jsmith from `10.44.1.22` (internal IP, SSH)
+- **2026-07-06 09:11 UTC**: ✅ Accepted password for jsmith from `10.44.1.22` (internal IP, SSH)
+
+**Key Findings**:
+- **Normal pattern**: Legitimate logins from consistent internal IP `10.44.1.22` (corporate network range) during business hours
+- **No prior failed attempts** before this alert
+- **Sharp contrast**: 10 failed attempts from external IP `203.0.113.42` vs. successful logins only from trusted internal source
+- **Timing anomaly**: Attack at 03:14 UTC (likely outside business hours)
+
+**Conclusion**: Legitimate user activity is clearly distinguishable from attack vector. Attacker likely discovered jsmith's username and is attempting credential compromise from external source.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Value |
+|-----------|-------|
+| **Technique** | T1110.001 - Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversaries attempt common/dictionary passwords against known accounts |
+| **Severity Indicator** | HIGH |
+| **Typical Next Steps** | T1078 - Valid Accounts (lateral movement, persistence if successful) |
+
+**Adversary Intent**: If password guessing succeeds, attacker would likely move to T1078 (abuse valid accounts for access/persistence). For a Finance user, this could enable data exfiltration, fraud, or lateral movement to critical finance systems.
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+- ✅ **Mitigating Factors** (Lower Priority):
+  - Target is **standard user** with no admin privileges
+  - Asset is **non-critical, non-production** workstation
+  - Contains **no sensitive data**
+  - Attack **originated externally** (easier to block via firewall/WAF)
+  - **Legitimate user pattern is clean** and distinguishable
+
+- ⚠️ **Escalating Factors** (Higher Priority):
+  - Finance department context—even non-admin Finance accounts can be pivots to sensitive systems
+  - **10 failed attempts** indicates active, persistent attacker
+  - Attack from **external IP** suggests reconnaissance is ongoing
+  - Successful compromise could enable lateral movement to critical finance infrastructure
+  - **No prior failed attempts** suggests targeted attack (username enumeration likely successful)
+
+**Recommended Actions:**
+1. **Immediate**: Notify jsmith (and manager kwilliams) of brute force attempt; recommend password change
+2. **Short-term**: Block source IP `203.0.113.42` at network perimeter (WAF/firewall)
+3. **Monitoring**: Increase monitoring for T1078 (Valid Accounts) activity from this IP
+4. **Preventive**: Enforce MFA on Finance department accounts if not already in place
+5. **Investigation**: Check for similar attacks against other Finance staff from same source IP

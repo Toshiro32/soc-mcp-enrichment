@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The recommendation of 'CRITICAL' is an exact match with the expected priority, supported by detailed reasoning that highlights the high-value target and critical asset."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context (what happened, who is affected, where it happened, and historical context) are integrated into the reasoning, shaping the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and relevant, detailing the implications of the attack and the potential next steps, which would surprise and accelerate an analyst."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The enriched summary allows for strong reduction in investigation time, although minor verifications may still be needed for specific actions."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The summary correctly identifies the risk of false positives, noting the anomalous nature of the attack, but lacks explicit criteria for distinguishing between true and false positives."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert or tool-returned context without any fabricated details."
+  },
+  "overall_score": 27,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The analysis is thorough, accurate, and provides actionable insights, justifying the critical priority assigned to the alert."
+}

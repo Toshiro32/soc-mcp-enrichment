@@ -1,0 +1,76 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute force password attack was detected against the production database server **db-prod-01**, targeting the **sadmin** account. **15 failed SSH login attempts** occurred from external IP **185.220.101.42** between 02:32–02:35 UTC on 2026-07-08, consistent with credential guessing activity (T1110.001 - Password Guessing).
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** `sadmin` (System Administrator)
+- **Role:** System Administrator in IT Department
+- **Privilege Level:** Highly privileged (admin=true, privileged_access=true)
+- **Account Type:** Admin user with full system access
+- **Manager:** IT Director
+
+**Significance:** The sadmin account is a high-value target with unrestricted access to production infrastructure. Compromise would grant adversaries complete database control.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host:** db-prod-01
+- **Criticality:** **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** **YES – Active production system**
+- **Sensitive Data:** **YES – Contains PII and financial records**
+- **Internet Exposure:** No (not directly internet-exposed)
+- **Owner Department:** IT
+
+**Significance:** The target is a critical production asset storing customer PII and financial data. Unauthorized access would result in data breach, compliance violations, and operational disruption.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Baseline Activity:**
+- **2026-07-07 & 2026-07-06:** Legitimate sadmin logins via SSH public key authentication from internal jump host **10.14.22.5** during business hours.
+
+**Anomalous Activity:**
+- **2026-07-08 02:32–02:35 UTC:** Three failed password attempts from external IP **185.220.101.42** targeting sadmin account (all via SSH).
+- **Escalation:** Alert threshold triggered at 15 failed attempts (full activity window shows at least 3 confirmed failures in logs, suggesting sustained attack pattern).
+
+**Assessment:** This is **HIGHLY ANOMALOUS**. The sadmin account typically uses SSH key authentication from a trusted internal jump host. External password guessing attempts represent a clear deviation from baseline behavior.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110 - Brute Force
+- **Sub-technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempt common passwords against known accounts to gain unauthorized access.
+- **Severity Indicator:** High
+- **Typical Next Steps:** 
+  - T1078 (Valid Accounts) – If credential guessing succeeds, attacker pivots to abuse legitimate admin account
+  - Lateral movement to other systems
+  - Data exfiltration of sensitive records
+
+**Adversary Objective:** Gain authenticated administrative access to production database to steal PII/financial data or disrupt service.
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL** ⚠️
+
+**Justification:**
+1. **Target Value:** Highly privileged admin account (sadmin) with unrestricted database access
+2. **Asset Criticality:** Production database containing sensitive PII and financial records
+3. **Attack Stage:** Active credential access attack in progress; no successful breach yet, but represents imminent compromise risk
+4. **Source Characteristics:** External IP (185.220.101.42) with no legitimate business context
+5. **Baseline Deviation:** Clear anomaly vs. historical SSH key-based access patterns
+
+**Recommended Immediate Actions:**
+- ✅ **Block source IP** 185.220.101.42 at network perimeter
+- ✅ **Enforce MFA** on sadmin account (if not already enabled)
+- ✅ **Disable password authentication** for sadmin; enforce SSH key-only access
+- ✅ **Review access logs** for 2026-07-08 to confirm no successful logins
+- ✅ **Monitor jump host** 10.14.22.5 for suspicious activity
+- ✅ **Escalate to IT Security Lead** for potential incident response

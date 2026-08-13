@@ -1,0 +1,89 @@
+=== RAW ALERT ===
+{
+  "alert_id": "26e81377de1946dc04b0f39f846295df1932c3535bdb8035cf78d143daf40693",
+  "rule_name": "SSH Lateral Movement Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert SSH Lateral Movement Detected.",
+  "mitre_technique": "T1021",
+  "mitre_subtechnique": "T1021.004",
+  "threshold_count": 1,
+  "timestamp": "2026-07-05T12:58:19.730Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+SSH lateral movement activity was detected on host `youssef-VirtualBox` at 2026-07-05T12:58:19.730Z. The alert triggered with a risk score of 73 (high severity) based on SSH activity patterns consistent with lateral movement reconnaissance or exploitation. Historical logs show an SSH session from source IP `10.0.2.2` to user `youssef` that subsequently disconnected, suggesting either a completed session or failed attempt.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** youssef
+- **Role:** Standard User (IT Department)
+- **Privilege Level:** Non-admin, no privileged access
+- **Risk Profile:** Low - Standard user with limited permissions, unlikely to have intentional lateral movement capability
+- **Assessment:** User lacks administrative privileges that would typically be needed for intentional lateral movement activities
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** youssef-VirtualBox
+- **Asset Type:** Development Workstation (Non-Production)
+- **OS:** Ubuntu 22.04
+- **Criticality Level:** LOW
+- **Sensitive Data:** None
+- **Owner:** youssef
+- **Assessment:** Low-criticality development asset with no production implications or sensitive data exposure risk
+
+---
+
+### **HISTORICAL CONTEXT**
+5 recent security events detected in the past 24 hours, all related to SSH session activity:
+1. **14:30:11 UTC** - SSH session disconnected from `10.0.2.2` port 65097
+2. **14:30:11 UTC** - PAM session closed for user youssef
+3. **14:30:11 UTC** - Systemd logout sequence initiated
+4. **14:30:11 UTC** - Session 4 removed from systemd-logind
+
+**Key Observation:** All historical events cluster around the same timestamp (14:30:11), indicating a single SSH session that was properly terminated. No evidence of sustained lateral movement, privilege escalation, or multiple compromised accounts. The source IP `10.0.2.2` appears to be a local network address (NAT gateway IP common in virtualized environments).
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021.004 (SSH exploitation)
+- **Tactic:** Lateral Movement (Movement & Persistence)
+- **Description:** This technique involves using SSH for lateral movement between systems by exploiting SSH credentials or configuration weaknesses
+- **Note:** MITRE database returned limited details, but based on technique ID, this represents SSH-based lateral movement activity
+- **Typical Progression:** Initial compromise → credential harvesting → SSH key/password reuse → lateral movement → persistence
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM** ⚠️
+
+**Justification:**
+- ✅ **Mitigating Factors (Lower Priority):**
+  - Non-production development asset
+  - Low asset criticality
+  - Standard user with no admin privileges
+  - Single SSH session with proper termination (no persistence indicators)
+  - Appears to be legitimate activity within a virtualized home lab environment
+  - No evidence of successful exploitation or privilege escalation
+
+- ⚠️ **Concerning Factors (Moderate Priority):**
+  - Lateral movement detection remains a notable TTPs indicator
+  - SSH activity from external IP (10.0.2.2) warrants verification
+  - Could indicate testing/reconnaissance activity
+  - SSH is commonly used in attack chains even if not immediately successful
+
+**Recommended Actions:**
+1. **Verify legitimacy:** Confirm with youssef if this SSH session was authorized (likely his own VirtualBox host accessing the guest VM)
+2. **Review SSH logs:** Check `/var/log/auth.log` on youssef-VirtualBox for authentication method (key-based vs password)
+3. **Check source IP:** Verify 10.0.2.2 maps to authorized host (likely NAT gateway in VirtualBox setup)
+4. **Monitor escalation:** Watch for follow-up activities suggesting actual compromise
+5. **Consider context:** If this is youssef's personal development environment, alert may be a false positive or expected behavior
+
+**False Positive Likelihood:** HIGH - This appears consistent with normal SSH usage in a VirtualBox development lab environment rather than actual malicious lateral movement.

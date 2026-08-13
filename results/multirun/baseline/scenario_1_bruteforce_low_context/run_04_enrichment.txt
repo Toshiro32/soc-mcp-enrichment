@@ -1,0 +1,93 @@
+---
+
+## ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force login attempt was detected targeting user `jsmith` on `finance-ws-04`. The alert triggered on **10 failed login attempts** from external IP `203.0.113.42` at 2026-07-08T03:14:22Z. This aligns with MITRE ATT&CK technique **T1110.001 (Password Guessing)**, a credential access attack where adversaries attempt common passwords against known accounts.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Account Type:** Standard User (non-privileged)
+- **Admin Access:** No
+- **Privileged Access:** No
+- **Manager:** kwilliams
+
+**Assessment:** The targeted user holds no elevated privileges, limiting the blast radius of a potential compromise to standard user permissions.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** finance-ws-04
+- **Asset Type:** User Workstation
+- **OS:** Ubuntu 22.04
+- **Criticality:** **Low**
+- **Production Status:** Non-production
+- **Contains Sensitive Data:** No
+- **Internet Exposed:** No
+- **Owner Department:** Finance
+
+**Assessment:** The target asset is a standard workstation with low criticality and no sensitive data. However, the Finance department context warrants attention.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Events on finance-ws-04 (Past 24 hours):**
+- ✅ **2026-07-08T09:14:00Z** – Accepted password for jsmith from **10.44.1.22** (internal IP)
+- ✅ **2026-07-07T17:31:00Z** – Session closed for user jsmith
+- ✅ **2026-07-07T09:02:00Z** – Accepted password for jsmith from **10.44.1.22** (internal IP)
+- ✅ **2026-07-06T09:11:00Z** – Accepted password for jsmith from **10.44.1.22** (internal IP)
+
+**Key Finding:** Prior to this alert, all logins were:
+- From consistent **internal IP 10.44.1.22**
+- During business hours
+- **No prior failed authentication attempts**
+- Legitimate patterns (session open/close cycles)
+
+**Anomaly Detected:** The 10 failed attempts from **external IP 203.0.113.42** represent a **significant departure** from the user's normal login pattern. This suggests either:
+1. An external attacker attempting credential compromise
+2. A credential leak being exploited externally
+3. Potential lateral movement/network reconnaissance from a compromised internal system
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110 – Brute Force
+- **Subtechnique:** T1110.001 – Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempt common/guessed passwords against known user accounts
+- **Severity Indicator:** High
+- **Typical Next Steps:** 
+  - T1078 – Valid Accounts (if credentials are successfully compromised, attacker may establish legitimate access)
+
+**Likely Attack Chain:** If successful, attacker would transition from credential access (T1110.001) to using valid accounts (T1078) for persistence and lateral movement.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **Supporting HIGH severity:**
+1. **Attack Pattern is Weaponized:** 10 failed attempts in rapid succession indicates active exploitation attempt, not random traffic
+2. **External Origin + Anomalous Behavior:** Source IP 203.0.113.42 has never accessed this account before; all prior logins are from known internal IP 10.44.1.22
+3. **Credential Access Tactic:** T1110.001 is a direct threat vector for account compromise
+4. **Finance Department Context:** Increased sensitivity in financial operations; even "non-sensitive" workstations in Finance warrant elevated scrutiny
+5. **Successful Logins Still Possible:** While 10 attempts failed, credential guessing could succeed on attempt 11, 12, etc.
+
+⚠️ **Mitigating factors preventing CRITICAL:**
+- Target user is non-privileged (no admin/elevated access)
+- Workstation is non-production, low criticality
+- No sensitive data stored on asset
+- Attack appears blocked/limited so far (10 failures = detection working)
+
+**Immediate Actions:**
+1. **Verify if attack continues** – Check for ongoing brute force attempts post-alert
+2. **Account lockout status** – Confirm jsmith's account is not compromised/locked
+3. **Force password reset** – Out-of-band MFA verification recommended
+4. **Block source IP** – 203.0.113.42 should be blocked at perimeter/WAF until investigation completes
+5. **Review Finance team** – Check if other Finance users were targeted in similar attacks
+6. **Monitor for T1078 follow-on** – Watch for successful login or lateral movement attempts from external IP

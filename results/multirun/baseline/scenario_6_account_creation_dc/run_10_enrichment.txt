@@ -1,0 +1,80 @@
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on the primary Active Directory domain controller (`domain-controller-01`) by the system administrator `sadmin` at 2026-07-08 04:17:52 UTC. The account creation triggered a "Local Account Creation Detected" alert (MITRE ATT&CK T1136.001 - Create Account: Local Account).
+
+---
+
+### **WHO IS AFFECTED**
+- **Actor**: `sadmin` (system_administrator role)
+  - **Privilege Level**: High (admin_user with full privileged_access)
+  - **Department**: IT
+  - **Account Type**: Administrative account with unrestricted permissions
+  - **Manager**: IT Director
+  - **Assessment**: The actor is a legitimately privileged administrator with authorization to perform system administration tasks
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: `domain-controller-01` (Primary AD Domain Controller)
+  - **Criticality**: **CRITICAL** — This is the organization's primary Active Directory domain controller
+  - **Type**: Domain Controller (Windows Server 2022)
+  - **Production Status**: Yes (active production infrastructure)
+  - **Contains Sensitive Data**: Yes (AD database holds all identity and access control information)
+  - **Internet Exposed**: No (protected internal infrastructure)
+  - **Owner**: IT Department
+  - **Risk Context**: The domain controller is the most sensitive asset in the Windows infrastructure. Any unauthorized changes can compromise the entire enterprise identity system.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent activity on `domain-controller-01` (past 24 hours):
+- **2026-07-07 16:00 UTC**: Scheduled AD replication completed successfully
+- **2026-07-07 09:45 UTC**: Accepted publickey for sadmin from 10.14.22.5 port 22
+- **2026-07-06 16:00 UTC**: Scheduled AD replication completed successfully  
+- **2026-07-06 10:12 UTC**: Accepted publickey for sadmin from 10.14.22.5 port 22
+
+**Key Observation**: This is the **first account creation event** in the historical record. All prior activity shows routine AD replication and legitimate administrative SSH sessions from a consistent source IP (10.14.22.5) during business hours. No suspicious patterns detected in baseline activity.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1136 - Create Account
+- **Sub-Technique**: T1136.001 - Create Account: Local Account
+- **Tactic**: Persistence (establishing long-term access mechanisms)
+- **Description**: Adversaries create local user accounts to maintain persistent access and enable lateral movement
+- **Typical Next Steps** (if malicious):
+  - Add the new account to privileged groups (Domain Admins, Enterprise Admins)
+  - Configure the account with hardcoded credentials or SSH keys
+  - Use the account for lateral movement across the enterprise
+  - Establish credential persistence mechanisms
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+#### **Justification:**
+
+**Factors Supporting Escalation to HIGH/CRITICAL:**
+- ✅ Target asset is **CRITICAL** (primary domain controller with sensitive data)
+- ✅ Technique represents **Persistence** — a high-impact tactic
+- ✅ Actor has privileged access that could be abused at scale
+
+**Factors Supporting Measured Response (MEDIUM):**
+- ✅ **Legitimate Actor**: `sadmin` is a system_administrator with proper authorization
+- ✅ **Business Hours Activity**: Account creation occurred during operational hours (04:17 UTC ≈ business time depending on timezone)
+- ✅ **Consistent Baseline**: SSH activity from known IP (10.14.22.5) shows normal administrative patterns
+- ✅ **Account Name Context**: `backup_svc` aligns with legitimate service account naming conventions
+- ⚠️ **Insufficient Evidence of Abuse**: No indicators that the account has been added to privileged groups, configured with backdoor credentials, or used maliciously
+
+#### **Recommended Immediate Actions:**
+1. **Verify Business Justification**: Contact `sadmin` or IT Director to confirm this account creation was intentional and approved
+2. **Review Account Configuration**: 
+   - Confirm `backup_svc` account is NOT added to privileged groups (Domain Admins, Enterprise Admins)
+   - Verify the account's credential configuration and recent activity
+3. **Monitor Next Steps**: Track whether this account is modified, granted elevated permissions, or used to access sensitive systems
+4. **Document Decision**: If approved, update change management records; if unauthorized, escalate to CRITICAL and investigate for compromise
+
+**This alert represents a **justified MEDIUM priority** requiring swift validation before concluding it's benign, given the sensitivity of the asset and the persistence implications of the tactic.**

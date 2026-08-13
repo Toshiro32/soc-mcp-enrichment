@@ -1,0 +1,85 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force password guessing attack targeting the privileged `sadmin` account on production database server `db-prod-01`. **15 failed SSH login attempts** were detected from external IP address **185.220.101.42** at 02:47 UTC. The attack is attempting to compromise a high-value administrative account through password enumeration.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin`
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** **HIGH** - Full administrative access with privileged capabilities
+- **Account Type:** Admin user with elevated permissions
+- **Reports To:** IT Director
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01`
+- **Criticality:** **CRITICAL**
+- **Type:** Production Database Server (Ubuntu 22.04)
+- **Production Status:** ✅ **ACTIVE PRODUCTION SYSTEM**
+- **Sensitive Data:** ✅ **YES** - Primary customer database containing **PII and financial records**
+- **Internet Exposed:** No (internal network)
+- **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+Historical analysis reveals **highly anomalous behavior**:
+
+**Normal Activity Pattern:**
+- Legitimate `sadmin` access typically occurs via **SSH public key authentication** from internal jump host `10.14.22.5` during business hours
+- Recent successful logins: July 7 at 14:22 UTC and July 6 at 14:15 UTC (both authenticated via SSH keys)
+
+**Attack Timeline:**
+- **02:32 UTC** - Failed password attempt from 185.220.101.42
+- **02:33 UTC** - Failed password attempt from 185.220.101.42  
+- **02:35 UTC** - Failed password attempt from 185.220.101.42
+- **02:47 UTC** - Alert threshold breached (15 total failures)
+
+**Key Anomalies:**
+1. ⚠️ **Password authentication** being attempted (legitimate access uses SSH keys)
+2. ⚠️ **Suspicious external IP** 185.220.101.42 (not the known internal jump host)
+3. ⚠️ **Off-hours timing** (02:47 UTC - outside normal business hours)
+4. ⚠️ **No successful login** from this source IP in history
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries are attempting common passwords against the admin account to gain unauthorized access
+- **Typical Next Steps if Successful:** 
+  - **T1078** (Valid Accounts) - Use compromised credentials to establish persistent access
+  - Lateral movement to other systems
+  - Data exfiltration from database
+  - Privilege escalation and persistence mechanisms
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+This alert warrants **CRITICAL** priority based on the following factors:
+
+1. **Target Value:** Attack against a **privileged system administrator account** with full administrative access
+2. **Asset Criticality:** `db-prod-01` is a **CRITICAL production database** containing PII and financial records
+3. **Attack Sophistication:** 15 failed attempts suggest an active, persistent attacker
+4. **Anomalous Behavior:** Multiple red flags (external IP, password auth vs. expected key-based auth, off-hours timing)
+5. **Potential Impact:** Successful compromise would grant adversary:
+   - Full access to customer PII and financial data
+   - Ability to modify/destroy critical database records
+   - Platform for lateral movement across the environment
+   - Potential regulatory violations (data breach)
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. ✅ **Block source IP 185.220.101.42** at firewall immediately
+2. ✅ **Verify `sadmin` account integrity** - check for any successful logins, force password reset
+3. ✅ **Enforce SSH key-only authentication** on db-prod-01 (disable password auth)
+4. ✅ **Contact IT Director** and account owner to verify legitimate activity
+5. ✅ **Review database access logs** for any unauthorized queries or data access
+6. ✅ **Check for similar attacks** against other privileged accounts or database servers
+7. ✅ **Threat intelligence lookup** on 185.220.101.42 (possible Tor exit node/known malicious IP)

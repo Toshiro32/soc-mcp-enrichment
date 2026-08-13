@@ -1,0 +1,103 @@
+---
+
+## 🚨 ENRICHED ALERT ANALYSIS: Local Account Creation on Domain Controller
+
+### **WHAT HAPPENED**
+A new user account named **backup_svc** was created on **domain-controller-01** (Primary AD Domain Controller) by the administrative user **sadmin** at 04:17:52 UTC on July 8, 2026. This is a **high-severity** persistence event involving MITRE ATT&CK technique T1136.001 (Create Account: Local Account).
+
+**Key Anomaly:** The account creation occurred at **4:17 AM UTC** — well outside normal business hours, which is atypical based on historical patterns showing sadmin's administrative sessions occurring between 9:45 AM - 10:12 AM UTC.
+
+---
+
+### **WHO IS AFFECTED**
+
+**Target User: sadmin**
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** High-privilege admin account with privileged_access enabled
+- **Account Type:** admin_user
+- **Authority:** Reports to IT Director
+
+**Newly Created Account: backup_svc**
+- Account name suggests a service account for backup operations
+- Created directly on the domain controller (unusual practice)
+- No prior existence in historical records
+
+---
+
+### **WHERE IT HAPPENED**
+
+**Asset: domain-controller-01**
+- **Criticality:** **CRITICAL**
+- **Type:** Primary Active Directory Domain Controller
+- **Operating System:** Windows Server 2022
+- **Production Status:** Production system
+- **Sensitive Data:** Yes
+- **Internet Exposure:** No (internal only)
+- **Ownership:** IT Department
+
+**Risk Context:** Domain controllers are the crown jewels of Windows enterprise environments. Any unauthorized persistence mechanism here grants potential enterprise-wide access.
+
+---
+
+### **HISTORICAL CONTEXT**
+
+**Recent Activity on domain-controller-01 (past 24 hours):**
+- ✅ **July 7, 16:00 UTC:** Scheduled AD replication (normal)
+- ✅ **July 7, 09:45 UTC:** sadmin SSH login from 10.14.22.5 (normal business hours)
+- ✅ **July 6, 16:00 UTC:** Scheduled AD replication (normal)
+- ✅ **July 6, 10:12 UTC:** sadmin SSH login from 10.14.22.5 (normal business hours)
+
+**Notable Findings:**
+- **NO prior account creation events** detected in recent history
+- sadmin's previous logins occurred during **business hours** (9:45-10:12 AM UTC)
+- Current event at **04:17 AM UTC** represents a **temporal anomaly**
+- Routine administrative activity otherwise appears normal
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+
+**Technique:** T1136.001 - Create Account: Local Account  
+**Tactic:** Persistence
+
+**Attack Context:**
+- Adversaries create local accounts to maintain persistent access to compromised systems
+- On domain controllers, local accounts can be leveraged for:
+  - Persistent backdoor access
+  - Privilege escalation
+  - Lateral movement across the domain
+  - Shadow IT operations or insider threats
+
+**Typical Adversary Next Steps:**
+1. Add newly created account to privileged groups (Domain Admins, Enterprise Admins)
+2. Establish remote access mechanisms (RDP, WinRM, SSH)
+3. Create scheduled tasks or services under the new account
+4. Disable logging or clear security event logs
+5. Use the account for lateral movement or data exfiltration
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+1. **Asset Criticality:** Primary domain controller is a CRITICAL asset containing sensitive data in production
+2. **Technique Severity:** Account creation on a DC enables enterprise-wide persistence
+3. **Temporal Anomaly:** Activity at 04:17 AM is **highly suspicious** given sadmin's normal 9-10 AM business hour pattern
+4. **Privileged Actor:** sadmin has enterprise admin-level access; compromise would be catastrophic
+5. **No Historical Precedent:** Zero prior account creation events in recent history
+6. **Blast Radius:** Compromise of DC affects entire Active Directory forest
+
+**Immediate Actions Required:**
+1. **URGENT:** Contact IT Director and verify if sadmin authorized this account creation
+2. **ISOLATE:** Verify sadmin's current session legitimacy; check for compromise indicators
+3. **DISABLE:** Immediately disable the **backup_svc** account pending investigation
+4. **AUDIT:** Review sadmin's login source (10.14.22.5 or other) and authentication method
+5. **INVESTIGATE:** Check for:
+   - Group membership changes to backup_svc or other accounts
+   - Scheduled tasks created around 04:17 AM
+   - Suspicious PowerShell/cmd.exe executions by sadmin
+   - Password changes or authentication policy modifications
+6. **FORENSICS:** Capture memory dump and event logs before any remediation
+7. **MONITOR:** Watch for lateral movement, privilege escalation, or data staging activity
+
+**Risk Statement:** This alert indicates either a legitimate but poorly-timed administrative action OR an active account persistence attempt by a threat actor who has compromised the sadmin credential. Given the critical nature of the asset and temporal anomaly, treat this as a **potential active intrusion** until definitively ruled out.

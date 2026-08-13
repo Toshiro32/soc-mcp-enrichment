@@ -1,0 +1,98 @@
+=== RAW ALERT ===
+{
+  "alert_id": "268a2877ffd1c2a274b1e991dc8b21416d8b83f6f2e0a2f31c280a370ec44d4c",
+  "rule_name": "Privilege Escalation via Sudo Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Privilege Escalation via Sudo Detected.",
+  "mitre_technique": "T1548",
+  "mitre_subtechnique": "T1548.003",
+  "threshold_count": 1,
+  "timestamp": "2026-06-25T10:46:01.048Z"
+}
+
+=== ENRICHED SUMMARY ===
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+---
+
+### **WHAT HAPPENED**
+A privilege escalation attempt was detected via sudo command execution on the host youssef-VirtualBox at 2026-06-25T10:46:01.048Z. The alert indicates misuse of sudo functionality (T1548.003 - Sudo and Sudo Caching) which allows attackers to execute commands with elevated privileges.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Details |
+|-----------|---------|
+| **User** | youssef |
+| **Role** | Standard User |
+| **Department** | IT |
+| **Privileged Access** | ❌ No (non-admin account) |
+| **Risk Assessment** | User without admin privileges attempting privilege escalation is suspicious |
+
+**Implication:** A standard user without legitimate admin access attempted to escalate privileges - this is a significant security concern as it suggests either an unauthorized action or potential account compromise.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Details |
+|-----------|---------|
+| **Hostname** | youssef-VirtualBox |
+| **Asset Type** | Development Workstation |
+| **Criticality** | Low |
+| **OS** | Ubuntu 22.04 |
+| **Production** | ❌ No |
+| **Sensitive Data** | ❌ None |
+| **Owner** | youssef |
+
+**Implication:** While this is a development workstation with low criticality and no sensitive data, privilege escalation on any system remains a security threat as it could be used as a pivot point or for lateral movement.
+
+---
+
+### **HISTORICAL CONTEXT**
+The recent activity (last 24 hours) shows **5 related security events**, primarily focused on SSH sessions:
+- Multiple SSH session closure logs (11:06:27 UTC)
+- User session termination records
+- Clean disconnection pattern from 127.0.0.1 (localhost)
+
+**Assessment:** The recent activity shows normal SSH session management without obvious signs of compromise. However, the privilege escalation alert occurred ~20 minutes prior to these session closures, suggesting possible investigation or cleanup activity.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Element | Details |
+|---------|---------|
+| **Technique** | T1548.003: Sudo and Sudo Caching |
+| **Tactic** | Privilege Escalation |
+| **Technique Name** | Abuse Elevated Privileges |
+| **Description** | Adversaries exploit sudo commands and sudo caching to execute commands with root/elevated privileges |
+| **Typical Next Steps** | • T1055 - Process Injection<br/>• T1070 - Indicator Removal<br/>• Further system compromise |
+
+**Attack Chain Risk:** If successful, the attacker could escalate to root privileges and perform more damaging actions including lateral movement, data exfiltration, or system persistence.
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+### 🔴 **PRIORITY: HIGH**
+
+**Justification:**
+1. **Direct Privilege Escalation Threat:** T1548.003 is an active privilege escalation technique with clear malicious intent
+2. **Unauthorized Escalation:** User attempting escalation without legitimate admin privileges is a red flag
+3. **IT Department User:** Target user is in IT department - compromise could provide lateral movement capability to critical systems
+4. **Potential Post-Exploitation Activity:** Recent SSH session closures could indicate cleanup/covering tracks after exploitation attempt
+5. **MITRE Severity:** Classified as high-severity technique with dangerous follow-on attack possibilities
+
+**Recommended Actions:**
+- ✅ **Immediate:** Interview youssef to determine if this was legitimate/authorized activity
+- ✅ **Urgent:** Review sudo logs on youssef-VirtualBox for actual escalation success/failure
+- ✅ **Urgent:** Check for any successful privilege escalation outcomes or spawned privileged processes
+- ✅ **High:** Monitor for post-exploitation indicators (T1055, T1070) on this and related systems
+- ✅ **High:** Verify no unauthorized changes were made to system files/configurations
+- ✅ **Follow-up:** Consider temporary credential reset and enhanced monitoring for youssef's IT account across the network
+
+---
+
+**Alert ID:** 268a2877ffd1c2a274b1e991dc8b21416d8b83f6f2e0a2f31c280a370ec44d4c  
+**Risk Score:** 73/100

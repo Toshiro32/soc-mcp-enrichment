@@ -1,0 +1,87 @@
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+---
+
+### **WHAT HAPPENED**
+A successful SSH login occurred to the production web server **web-prod-01** using the valid credentials of **contractor_01** at **2026-07-08T23:41:33Z**. This represents a behavioural deviation from the contractor's established access patterns.
+
+---
+
+### **WHO IS AFFECTED**
+**User Context:**
+- **Username:** contractor_01
+- **Role:** External Contractor (Engineering Department)
+- **Privilege Level:** Non-privileged user (no admin or special access rights)
+- **Account Type:** Contractor account (temporary; expires 2026-09-30)
+- **Manager:** tbrown
+- **Assessment:** Legitimate named account with controlled permissions, but account compromise is a valid concern given the access anomaly
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset Context:**
+- **Hostname:** web-prod-01
+- **Criticality Level:** **HIGH** (production-critical infrastructure)
+- **Type:** Web Server (Ubuntu 22.04)
+- **Production Status:** Yes - public-facing corporate website
+- **Internet Exposure:** Yes (internet-exposed)
+- **Sensitive Data:** No sensitive data stored on this host
+- **Owner:** IT Department
+- **Assessment:** High-criticality asset; any compromise could impact availability and reputation
+
+---
+
+### **HISTORICAL CONTEXT**
+⚠️ **SIGNIFICANT BEHAVIOURAL ANOMALY DETECTED:**
+
+**Recent Access Pattern (24-hour history):**
+- **2026-07-08 @ 10:12 UTC** – SSH login from **10.44.7.42** (expected IP)
+- **2026-07-07 @ 11:45 UTC** – SSH login from **10.44.7.42** (expected IP)
+- **2026-07-06 @ 10:33 UTC** – SSH login from **10.44.7.42** (expected IP)
+
+**Current Alert:**
+- **2026-07-08 @ 23:41 UTC** – SSH login from **10.44.7.98** (ANOMALOUS IP)
+
+**Deviation Analysis:**
+1. **Source IP Change:** All previous logins from 10.44.7.42; current login from 10.44.7.98 (different subnet)
+2. **Time Anomaly:** All historical logins during business hours (10-11 UTC); current login at 23:41 UTC (late-night access, outside normal working hours)
+3. **Pattern Consistency:** 3 consecutive days of consistent access from same IP during same time window; today's late-night access breaks pattern
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1078 – Valid Accounts
+- **Tactic:** Defense Evasion
+- **Severity Indicator:** Medium
+- **Attack Narrative:** Adversaries leverage legitimate, valid credentials to gain initial access or maintain persistence while evading detection. This technique is often used after credential compromise or phishing.
+- **Typical Next Steps:**
+  - **T1021** – Remote Services (lateral movement to other systems)
+  - **T1098** – Account Manipulation (modifying account properties for backdoor access)
+- **Context Fit:** The use of a valid contractor account combined with anomalous access pattern (time + IP) suggests either:
+  1. **Credential compromise:** Contractor's credentials leaked/stolen
+  2. **Account takeover:** Unauthorized party using valid account
+  3. **VPN/access method change:** Contractor accessing from different network segment
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Asset Criticality** | HIGH (production, internet-exposed, corporate website) | +++High Risk |
+| **Behavioural Anomaly** | STRONG (time + IP deviation from 3-day baseline) | +++High Risk |
+| **Credential Validity** | Valid account (not brute-force; real credentials used) | ++Medium Risk |
+| **User Privilege Level** | Non-privileged (limits blast radius) | +Mitigating |
+| **Historical Pattern** | Clear baseline violated (detectable / actionable) | +++High Risk |
+
+**Recommended Actions:**
+1. **IMMEDIATE:** Contact contractor_01 (via known contact: manager tbrown) to verify login legitimacy
+2. **IMMEDIATE:** Review web server logs (23:41 UTC onwards) for command execution or file access
+3. **URGENT:** Check if IP 10.44.7.98 is known corporate infrastructure or external
+4. **URGENT:** Investigate credential exposure (password reuse, phishing, keylogger on contractor endpoint)
+5. **CONTINGENT:** If contractor denies login, trigger incident response (account takeover protocol)
+6. **FOLLOW-UP:** Enforce multi-factor authentication (MFA) for contractor account access to production systems
+
+**Rationale:** While the user lacks elevated privileges (limiting impact), the HIGH production asset combined with clear deviation from baseline access patterns warrants immediate investigation. The late-night timing and IP change suggest either credential compromise or unauthorized account usage—both require urgent clarification before the contractor's access window expires.

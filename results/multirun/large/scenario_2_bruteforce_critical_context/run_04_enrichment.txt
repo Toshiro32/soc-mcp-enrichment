@@ -1,0 +1,108 @@
+---
+
+# 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+## Alert Overview
+**Alert ID:** synthetic_002  
+**Rule:** Brute Force Login Attempt Detected  
+**Timestamp:** 2026-07-08T02:47:11Z (Early morning hours - off business hours)  
+**Base Severity:** High | Risk Score: 73
+
+---
+
+## ⚠️ WHAT HAPPENED
+
+A **brute force attack** consisting of **15 failed login attempts** was detected against the `sadmin` account on `db-prod-01` from external IP address **185.220.101.42**. The attack utilized password-based authentication over SSH, attempting to compromise a privileged system administrator account through credential guessing.
+
+---
+
+## 👤 WHO IS AFFECTED
+
+**Target Account:** `sadmin`
+- **Role:** System Administrator
+- **Department:** IT
+- **Privilege Level:** **HIGH** - Administrative account with privileged access
+- **Account Type:** Admin user
+- **Manager:** IT Director
+- **Risk Factor:** This is a high-value target - compromising this account would grant full administrative control over critical infrastructure
+
+---
+
+## 🖥️ WHERE IT HAPPENED
+
+**Asset:** `db-prod-01`
+- **Criticality:** **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** **PRODUCTION SYSTEM**
+- **Sensitive Data:** **YES** - Contains PII and financial records (primary customer database)
+- **Internet Exposed:** No
+- **Owner:** IT Department
+- **Business Impact:** Compromise would expose customer PII, financial records, and could result in data breach, regulatory violations, and significant business disruption
+
+---
+
+## 📊 HISTORICAL CONTEXT
+
+**Recent Activity Analysis (24 hours):**
+
+**ANOMALOUS BEHAVIOR DETECTED:**
+- **2026-07-08 02:32-02:35 UTC:** Multiple failed password attempts from **185.220.101.42** (same IP as current alert)
+- Attack pattern shows sustained brute force activity over ~15 minutes during off-hours
+
+**BASELINE LEGITIMATE BEHAVIOR:**
+- **2026-07-07 14:22 UTC:** Successful SSH key-based authentication from internal jump host **10.14.22.5**
+- **2026-07-06 14:15 UTC:** Successful SSH key-based authentication from internal jump host **10.14.22.5**
+
+**KEY FINDINGS:**
+1. **Legitimate access pattern:** SSH key authentication from internal jump host (10.14.22.5) during business hours
+2. **Attack deviation:** Password-based attempts from external/unknown IP (185.220.101.42) during off-hours
+3. **No successful compromise detected** in the historical record
+4. **IP 185.220.101.42** has no prior legitimate access history to this asset
+
+---
+
+## 🎯 MITRE ATT&CK CONTEXT
+
+**Technique:** T1110.001 - Password Guessing  
+**Tactic:** Credential Access  
+
+**Description:**  
+Adversaries are attempting to gain credential access by systematically trying common passwords against the privileged `sadmin` account. This is a classic brute force attack aimed at compromising credentials through repeated authentication attempts.
+
+**Typical Next Steps (if successful):**
+- **T1078 - Valid Accounts:** If the attacker successfully guesses the password, they would use the compromised credentials to gain legitimate access to the database server with full administrative privileges
+- Lateral movement to other systems
+- Data exfiltration of PII and financial records
+- Persistence mechanism installation
+- Privilege escalation (already admin level)
+
+---
+
+## 🔥 PRIORITY RECOMMENDATION: **CRITICAL**
+
+### Justification:
+
+This alert warrants **CRITICAL** priority due to the confluence of multiple high-risk factors:
+
+1. **Target Asset Criticality:** Production database server marked as CRITICAL, containing PII and financial records
+2. **Privileged Account Attack:** System administrator account with full administrative access is being targeted
+3. **Active Ongoing Attack:** Sustained brute force activity detected over 15+ minutes from external source
+4. **Anomalous Access Pattern:** External IP with no legitimate access history attempting password authentication against an account that normally uses SSH keys
+5. **Off-Hours Timing:** Attack occurring at 02:47 UTC (night hours), inconsistent with legitimate business activity
+6. **Data Breach Risk:** Successful compromise would provide direct access to customer PII and financial data
+7. **No Defense in Depth Evidence:** Attack reaching the authentication layer suggests potential gaps in perimeter security (though server is marked as not internet-exposed)
+
+### Immediate Actions Required:
+
+1. **BLOCK** source IP 185.220.101.42 at all perimeter devices immediately
+2. **VERIFY** `sadmin` account integrity - force password reset
+3. **CONFIRM** no successful authentication from 185.220.101.42
+4. **INVESTIGATE** how external IP reached internal database server (not internet-exposed per asset data)
+5. **REVIEW** SSH configuration on db-prod-01 - disable password authentication, enforce key-based only
+6. **AUDIT** all database access logs for signs of compromise
+7. **NOTIFY** IT Director and security leadership immediately
+8. **THREAT HUNT** for this IP across all other assets in the environment
+
+---
+
+**Analyst Note:** The combination of a critical production database, privileged account targeting, and external brute force activity represents an imminent threat to sensitive data. Immediate containment and investigation required.

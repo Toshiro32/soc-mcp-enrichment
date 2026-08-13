@@ -1,0 +1,63 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login occurred on a production web server using valid contractor credentials. The login itself is legitimate, but the **access pattern is anomalous**: the login occurred at 23:41 UTC (late night, outside normal business hours 10-17 UTC) from a different source IP than the contractor's typical access pattern.
+
+---
+
+### **WHO IS AFFECTED**
+- **User**: `contractor_01` (External Contractor, Engineering department)
+- **Role**: Non-privileged, non-administrative contractor account
+- **Account Status**: Valid and active, access expires 2026-09-30
+- **Manager**: tbrown
+- **Risk Assessment**: Low-privilege user, but contractor accounts can represent elevated risk due to external nature and potential for account compromise
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: `web-prod-01` (Production web server)
+- **Criticality**: **HIGH** – critical infrastructure
+- **Type**: Ubuntu 22.04 web server (public-facing corporate website)
+- **Production Status**: **LIVE** – production environment
+- **Internet Exposure**: **YES** – internet-exposed asset
+- **Sensitive Data**: No, but public-facing presence makes it a potential attack vector
+
+---
+
+### **HISTORICAL CONTEXT**
+**Significant behavioral deviation detected:**
+- **Normal Pattern**: contractor_01 consistently accesses this host from IP **10.44.7.42** during business hours (10-17 UTC)
+- **Previous 3 logins**: 2026-07-06, 2026-07-07, 2026-07-08 (all from 10.44.7.42, all during daytime hours)
+- **Current Alert**: Login from **10.44.7.98** at **23:41 UTC** (late night)
+- **Anomaly Type**: Both source IP and access time deviation suggest possible credential compromise or unauthorized account usage
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1078 – **Valid Accounts**
+- **Tactic**: Defense Evasion
+- **Description**: Adversaries use legitimate credentials to evade detection and maintain persistent access
+- **Typical Next Steps**:
+  - T1021 (Remote Services) – potential lateral movement or command execution
+  - T1098 (Account Manipulation) – account persistence techniques
+- **Severity Indicator**: Medium (but context elevates concern)
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **High-criticality asset at risk**: Production, internet-exposed web server handling corporate traffic
+2. **Clear behavioral anomaly**: Deviation from established access pattern (different IP + non-business hours) is a classic indicator of credential compromise
+3. **Contractor account**: External accounts are higher-value targets and harder to monitor comprehensively
+4. **MITRE context**: T1078 (Valid Accounts) is commonly the initial step before lateral movement or persistence
+5. **Escalation indicators present**: Although single login is not inherently malicious, the pattern deviation warrants immediate investigation
+
+**Recommended Actions:**
+- **Immediate**: Verify contractor_01's awareness of this login via phone/chat
+- **Immediate**: Check what commands/activities occurred after this login (process logs, file access)
+- **Immediate**: Review source IP 10.44.7.98 origin (geographic location, ISP, known compromised network)
+- **Short-term**: Force password/key rotation if compromise suspected
+- **Ongoing**: Enable enhanced logging for this contractor account given external nature

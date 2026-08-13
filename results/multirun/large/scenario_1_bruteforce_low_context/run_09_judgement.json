@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_1_bruteforce_low_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommended priority is HIGH, which matches the enriched summary's recommendation. The justification is sound, focusing on the external IP, off-hours attack, and finance department context. However, the expected priority was MEDIUM, indicating a slight overestimation."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types are present: user, asset, network, and historical. Each is used, but the asset context is somewhat decorative given the focus on user and network aspects."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context is directly relevant, especially the off-hours timing and external IP, shaping the recommendation effectively. The historical context of normal login patterns adds value."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The enriched summary provides specific actions and insights that significantly reduce investigation time, though some verification steps are still needed."
+  },
+  "false_positive_identification": {
+    "score": 3,
+    "justification": "Mentions the risk of false positives through legitimate login activity post-attack, but the consideration is somewhat superficial."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All information is traceable to the raw alert or logical inferences from provided data. No hallucinations detected."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The enriched analysis provides a comprehensive overview with a focus on the external IP and off-hours attack, justifying a HIGH priority. However, the expected priority was MEDIUM, indicating a slight overestimation. Context is well-utilized, especially in terms of user and network details, and the recommendations significantly aid in reducing investigation time. False positive considerations are mentioned but could be more detailed."
+}

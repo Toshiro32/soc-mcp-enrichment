@@ -1,0 +1,82 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute-force login attack (password guessing) was detected against account **jsmith** on workstation **finance-ws-04**. The alert captured **10 failed authentication attempts** originating from external IP **203.0.113.42** at **2026-07-08 03:14:22 UTC**. This represents a clear attempt to compromise the account through credential enumeration.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** jsmith
+- **Role:** Financial Analyst (Finance Department)
+- **Privilege Level:** Standard user (non-admin, no privileged access)
+- **Account Type:** Standard corporate user
+- **Manager:** kwilliams
+- **Risk to User:** Moderate – Standard user with access to finance systems, but not elevated privileges
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host Name:** finance-ws-04
+- **Asset Type:** User workstation (Ubuntu 22.04)
+- **Criticality Level:** Low (non-production, standard workstation)
+- **Sensitive Data:** None reported on this asset
+- **Internet Exposure:** Not internet-exposed
+- **Department:** Finance
+
+**Note:** Despite the low criticality rating of the workstation itself, the target is a finance department account, which may have access to sensitive financial data through network shares or applications.
+
+---
+
+### **HISTORICAL CONTEXT**
+✅ **Recent legitimate activity found:**
+- **2026-07-08 09:14:00 UTC** – Successful SSH login from internal IP **10.44.1.22** (jsmith)
+- **2026-07-07 17:31:00 UTC** – Session closed for jsmith
+- **2026-07-07 09:02:00 UTC** – Successful SSH login from internal IP **10.44.1.22** (jsmith)
+- **2026-07-06 09:11:00 UTC** – Successful SSH login from internal IP **10.44.1.22** (jsmith)
+
+**Key Observations:**
+- All legitimate logins originate from consistent internal IP **10.44.1.22** (corporate network)
+- **No prior failed authentication attempts** recorded – this brute-force attack is anomalous
+- Attack originates from **external IP 203.0.113.42** (NOT the usual 10.44.1.22 source)
+- Attack occurred during **off-hours (03:14 UTC)**, inconsistent with user's normal 09:00-17:00 business hour login pattern
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 – Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempt common passwords against accounts to gain unauthorized access
+- **Typical Next Steps:** 
+  - **T1078 (Valid Accounts)** – If successful, attacker would use the compromised account for lateral movement, data exfiltration, or persistence
+- **Severity Indicator:** High
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+#### **Justification:**
+
+✅ **Factors supporting HIGH priority:**
+1. **External origin (203.0.113.42)** – Attack originates from outside the corporate network, indicating a genuine external threat rather than internal misconfiguration
+2. **Anomalous pattern** – First brute-force activity against this account; contrast with clean historical record
+3. **Timing mismatch** – Attack at 03:14 UTC during off-hours vs. normal 09:00-17:00 UTC business-hour logins
+4. **Target criticality** – Finance department employee may have access to sensitive financial data and systems
+5. **Zero prior failures** – Suggests coordinated, focused attack rather than accidental misconfigurations
+
+⚠️ **Mitigating factors (prevents CRITICAL):**
+- Asset itself is low criticality (non-production workstation)
+- No evidence of successful compromise (10 **failed** attempts)
+- Target user has no admin/privileged access
+- Asset is not internet-exposed
+
+---
+
+## **RECOMMENDED IMMEDIATE ACTIONS**
+1. **Alert jsmith** – Notify user of suspicious login attempts; confirm they did not attempt these logins
+2. **Reset password** – Force immediate password reset for jsmith account
+3. **Check for successful breach** – Verify no logins succeeded during the attack window; review full authentication logs
+4. **Block source IP** – Add 203.0.113.42 to firewall/WAF blocklist if external access is not required
+5. **Account lockout review** – Verify account lockout policy is enforced after failed attempts
+6. **Escalate if successful** – If any successful logins found, escalate to CRITICAL and initiate incident response

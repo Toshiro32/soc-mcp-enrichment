@@ -1,0 +1,75 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A sudo command was executed with root privileges on finance-ws-04 by user jsmith at 2026-07-08 14:23:05 UTC. This triggers detection of a privilege escalation attempt using the Sudo and Sudo Caching technique (T1548.003).
+
+---
+
+### **WHO IS AFFECTED**
+- **User**: jsmith
+- **Role**: Financial Analyst, Finance Department
+- **Account Type**: Standard User (non-admin, non-privileged)
+- **Privilege Level**: None—this user does **not** have privileged access rights
+- **Manager**: kwilliams
+- **Risk Profile**: User lacks authorization for administrative actions; sudo execution is anomalous for their role
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: finance-ws-04 (Finance Department workstation)
+- **Asset Criticality**: **Low** (user workstation, non-production)
+- **Sensitive Data**: **No** sensitive data hosted
+- **Internet Exposure**: Not exposed
+- **OS**: Ubuntu 22.04
+- **Significance**: While the asset itself is low-criticality, compromise could provide foothold for lateral movement into Finance systems
+
+---
+
+### **HISTORICAL CONTEXT**
+4 recent events detected (24-hour window):
+- **2026-07-08 09:14:00 UTC**: jsmith successful SSH login from 10.44.1.22
+- **2026-07-07 17:31:00 UTC**: jsmith session closed
+- **2026-07-07 09:02:00 UTC**: jsmith successful SSH login from 10.44.1.22
+- **2026-07-06 09:11:00 UTC**: jsmith successful SSH login from 10.44.1.22
+
+**Analysis**: Pattern shows consistent business-hours logins from a stable internal IP (10.44.1.22). **No failed authentication attempts recorded.** The sudo escalation occurred hours after legitimate SSH login on the same day, suggesting either:
+- Compromise of valid credentials following legitimate access
+- Insider abuse of sudo privileges
+- Misuse of sudoers configuration
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1548.003 – Sudo and Sudo Caching
+- **Tactic**: Privilege Escalation
+- **Description**: Adversaries exploit sudo commands to execute commands as root
+- **Typical Next Steps**:
+  - T1055 – Process Injection
+  - T1070 – Indicator Removal (log deletion/tampering)
+- **Severity Indicator**: High
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **Elevating to HIGH (not CRITICAL) based on:**
+- **User lacks admin privileges**: jsmith is a standard user with no delegated sudo rights—execution is clearly unauthorized
+- **Confirmed legitimate access pattern**: SSH login from consistent internal IP 2 hours before escalation; no brute-force indicators
+- **Low-criticality asset**: Workstation with no sensitive data
+- **No visible persistence activity yet**: Single event detected; no follow-up TTPs (process injection, log removal) observed
+
+⚠️ **Escalation drivers:**
+- **Privilege boundary crossed**: Non-privileged user executing root commands violates principle of least privilege
+- **MITRE ATT&CK severity**: T1548.003 is a high-severity technique; typical next steps (process injection, indicator removal) indicate attack chain potential
+- **Post-compromise risk**: Could be staging point for lateral movement into Finance infrastructure or credential harvesting
+
+**Recommended Actions:**
+1. **Immediate**: Isolate finance-ws-04 and suspend jsmith's account pending investigation
+2. **Investigation**: Review sudo logs (/var/log/auth.log) for command details; check for unauthorized sudoers configuration changes
+3. **Containment**: Force password reset for jsmith; audit Finance department user privileges
+4. **Threat Hunting**: Scan for similar sudo abuse patterns across Finance department workstations
+5. **Credential hygiene**: Review 10.44.1.22 for compromise indicators; check for lateral movement attempts

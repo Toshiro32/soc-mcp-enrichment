@@ -1,0 +1,99 @@
+=== MODE: SCENARIOS ===
+=== EXPECTED PRIORITY: MEDIUM ===
+
+=== RAW ALERT ===
+{
+  "alert_id": "synthetic_001",
+  "rule_name": "Brute Force Login Attempt Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "finance-ws-04",
+  "reason": "10 failed login attempts detected on finance-ws-04",
+  "mitre_technique": "T1110",
+  "mitre_subtechnique": "T1110.001",
+  "threshold_count": 10,
+  "target_user": "jsmith",
+  "source_ip": "203.0.113.42",
+  "timestamp": "2026-07-08T03:14:22.000Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## **ENRICHED ALERT ANALYSIS: Brute Force Login Attempt Detected**
+
+### **WHAT HAPPENED**
+An external host (203.0.113.42) launched 10 consecutive failed login attempts against user **jsmith** on **finance-ws-04** at 2026-07-08 03:14:22 UTC. The attack employed **Password Guessing (T1110.001)** methodology, a credential access technique attempting to gain unauthorized access via enumeration of common passwords.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** jsmith
+  - **Role:** Financial Analyst
+  - **Department:** Finance
+  - **Privilege Level:** Standard user (no admin or privileged access)
+  - **Account Type:** Standard user
+  - **Manager:** kwilliams
+  
+**Assessment:** Non-privileged account; however, financial department role warrants attention due to potential sensitive data access needs.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host:** finance-ws-04
+  - **Type:** User workstation
+  - **OS:** Ubuntu 22.04
+  - **Criticality:** Low
+  - **Production Status:** Non-production
+  - **Contains Sensitive Data:** No
+  - **Internet Exposed:** No
+  - **Owner Department:** Finance
+
+**Assessment:** Attack targeted a low-criticality non-production workstation not directly handling sensitive financial data, reducing immediate data breach risk.
+
+---
+
+### **HISTORICAL CONTEXT**
+The 24-hour history reveals:
+- **Legitimate login pattern:** jsmith maintains consistent business-hours authentication from internal IP **10.44.1.22** (port range: 39018-45822) on July 6-8, 2026
+- **No prior failed attempts:** Clean authentication history—all previous sessions show accepted passwords
+- **Timing anomaly:** Failed brute force attempts occurred at **03:14 UTC** (outside normal business hours), contrasting sharply with regular 09:xx-17:xx legitimate login times
+- **Source anomaly:** Attack originated from external IP **203.0.113.42** (non-corporate range), distinct from trusted internal source
+
+**Assessment:** Strong indicators this is an external attack, not a legitimate user lockout scenario.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Brute Force: Password Guessing
+- **Tactic:** Credential Access
+- **Severity Indicator:** High
+- **Typical Next Steps:** 
+  - T1078 (Valid Accounts) — If credentials compromised, attacker would attempt to use stolen account for lateral movement or data exfiltration
+
+**Assessment:** This represents the initial reconnaissance/exploitation phase. If successful, expect follow-on reconnaissance and lateral movement attempts across the Finance department network.
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Mitigating Factors (Lower Priority):**
+- Target is low-criticality non-production workstation
+- jsmith is standard user without privileged access
+- No sensitive data resident on compromised system
+- Attack was blocked (10 failed attempts, no successful breach)
+- No historical pattern of account compromise
+
+⚠️ **Aggravating Factors (Higher Priority):**
+- **External source:** 203.0.113.42 is clearly non-corporate and represents active external threat actor reconnaissance
+- **Financial department target:** jsmith's Finance department affiliation suggests potential targeting of accounts with financial system/data access (privilege may be elsewhere)
+- **Timing & persistence:** Off-hours attack with 10 consecutive attempts indicates deliberate targeting, not opportunistic scanning
+- **Lateral movement risk:** If jsmith account is compromised, attacker gains foothold in Finance department network with potential for lateral movement to higher-value targets
+
+**Recommended Actions:**
+1. **Immediate:** Reset jsmith's password and notify user to alert them of account targeting
+2. **Investigation:** Review whether jsmith has access to financial systems beyond workstation; verify manager kwilliams
+3. **Detection:** Monitor finance-ws-04 and all Finance department accounts for follow-up attacks from 203.0.113.42 or related IP ranges
+4. **Containment:** Consider blocking 203.0.113.42 at firewall/IDS level if not already rate-limited

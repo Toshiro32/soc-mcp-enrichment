@@ -1,0 +1,78 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force attack has been detected against the `sadmin` account on production database server `db-prod-01`. **15 failed SSH login attempts** were observed from external IP address **185.220.101.42** at 02:47 UTC. The attacker is attempting password-based authentication against a privileged administrative account.
+
+### **WHO IS AFFECTED**
+- **Target Account:** `sadmin`
+- **Role:** System Administrator (IT Department)
+- **Privilege Level:** **PRIVILEGED** - Full administrative access
+- **Account Type:** Admin user with elevated permissions
+- **Reports to:** IT Director
+
+**Risk Amplification:** Compromise of this account would grant an attacker complete administrative control over critical database infrastructure.
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01`
+- **Criticality:** **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** **PRODUCTION** environment
+- **Sensitive Data:** **YES** - Contains PII and financial records (primary customer database)
+- **Internet Exposed:** No (internally positioned, but attacker has network access)
+- **Owner:** IT Department
+
+**Risk Amplification:** This is the primary customer database containing both personally identifiable information and financial records—a crown jewel asset.
+
+### **HISTORICAL CONTEXT**
+Analysis of the past 24 hours reveals **highly suspicious anomalous behavior**:
+
+**Anomalous Activity (Current Attack):**
+- 02:32 UTC - Failed password attempt from 185.220.101.42
+- 02:33 UTC - Failed password attempt from 185.220.101.42
+- 02:35 UTC - Failed password attempt from 185.220.101.42
+- 02:47 UTC - **15 total failed attempts detected** (alert threshold reached)
+
+**Legitimate Baseline:**
+- 2026-07-07 14:22 UTC - Successful publickey authentication from internal jump host (10.14.22.5)
+- 2026-07-06 14:15 UTC - Successful publickey authentication from internal jump host (10.14.22.5)
+
+**Key Findings:**
+- ✅ Normal access pattern: SSH key-based authentication from internal jump host during business hours
+- 🚩 **ANOMALY:** Password-based attempts (sadmin typically uses SSH keys)
+- 🚩 **ANOMALY:** External/unknown IP address (185.220.101.42 vs. normal 10.14.22.5)
+- 🚩 **ANOMALY:** Off-hours activity (02:30-02:47 UTC vs. normal ~14:00 UTC business hours)
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries are attempting to guess the password for the privileged `sadmin` account to gain unauthorized access to the critical database server.
+- **Typical Next Steps if Successful:**
+  - **T1078 - Valid Accounts:** Use compromised credentials for persistent access
+  - Lateral movement to other systems
+  - Data exfiltration from the customer database
+  - Privilege escalation and persistence mechanisms
+  - Deployment of ransomware or data destruction
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+1. **Target Asset Criticality:** CRITICAL production database server containing PII and financial records
+2. **Targeted Account Privilege:** Full administrative/root-level access account
+3. **Attack Sophistication:** Attacker has already achieved network-level access to reach an internal, non-internet-exposed database server
+4. **Clear Anomaly Pattern:** Multiple deviations from established legitimate access patterns (authentication method, source IP, timing)
+5. **Active Ongoing Attack:** 15 attempts indicate persistent, active threat actor engagement
+6. **Regulatory/Compliance Impact:** Potential breach of customer PII and financial data could trigger regulatory notifications (GDPR, PCI-DSS, etc.)
+
+### **IMMEDIATE ACTIONS REQUIRED**
+1. ⚠️ **Block source IP 185.220.101.42** at network perimeter and host firewall immediately
+2. ⚠️ **Contact IT Director** to verify sadmin account owner's current activity
+3. ⚠️ **Force password reset** for sadmin account and verify SSH key integrity
+4. ⚠️ **Investigate network path** - How did 185.220.101.42 reach an internal, non-internet-exposed database server? (potential VPN compromise, network breach, or misconfiguration)
+5. ⚠️ **Enable account lockout** policies if not already configured
+6. ⚠️ **Review database access logs** for any successful connections during this timeframe
+7. ⚠️ **Check for successful authentications** from this IP on other systems
+8. 📊 **Threat intelligence lookup** on 185.220.101.42 (Tor exit node, known malicious infrastructure, etc.)
+
+**This represents an active attempt to compromise a privileged account on your most critical data asset. Immediate containment and investigation are required.**

@@ -1,0 +1,84 @@
+=== RAW ALERT ===
+{
+  "alert_id": "1aee4b0571837778c62af19f03d962bb461dd0a9619a8d7722c010a4d9957027",
+  "rule_name": "Suspicious Account Behaviour  Valid Account Login Detected",
+  "severity": "medium",
+  "risk_score": 47,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created medium alert Suspicious Account Behaviour  Valid Account Login Detected.",
+  "mitre_technique": "T1078",
+  "mitre_subtechnique": "",
+  "threshold_count": 1,
+  "timestamp": "2026-06-24T18:13:37.516Z"
+}
+
+=== ENRICHED SUMMARY ===
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+---
+
+### **WHAT HAPPENED**
+A valid account login was detected on the system triggering a "Suspicious Account Behaviour" alert. The rule flagged legitimate credential usage, specifically related to MITRE ATT&CK technique T1078 (Valid Accounts). The alert was generated with medium severity (risk score: 47) at 2026-06-24T18:13:37.516Z.
+
+---
+
+### **WHO IS AFFECTED**
+**User:** youssef
+- **Role:** Standard User (IT Department)
+- **Privilege Level:** Non-privileged access (no admin or administrative privileges)
+- **Manager:** admin
+- **Assessment:** User has legitimate system access; no elevated privileges detected
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset:** youssef-VirtualBox
+- **Type:** Development Workstation (Ubuntu 22.04)
+- **Criticality:** LOW
+- **Production Status:** Non-production environment
+- **Sensitive Data:** None
+- **Owner:** youssef
+- **Assessment:** Non-critical development system with minimal business impact
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent activity on the host reveals:
+- **5 events** detected in the past 24 hours
+- **Pattern:** Legitimate system administration activity (pkexec, sudo, cron sessions)
+- **Recent Actions:**
+  - pkexec elevation to root for package system operations (Jun 25 11:30:21)
+  - Sudo session for update-notifier (Jun 25 11:30:01)
+  - Automated cron jobs running with root privileges
+- **Assessment:** Activity appears consistent with normal development workstation maintenance and updates
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1078 - Valid Accounts
+- **Tactic:** Defense Evasion
+- **Description:** Adversaries leverage legitimate credentials to gain initial access or maintain persistence while evading detection
+- **Typical Next Steps:**
+  - T1021 (Remote Services) - Using valid accounts for lateral movement
+  - T1098 (Account Manipulation) - Modifying account properties for persistence
+- **Severity Indicator:** Medium
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+### 🟡 **LOW PRIORITY** 
+
+**Justification:**
+1. **Low-Risk User Profile:** Standard user with no privileged access; belongs to IT department (likely authorized for admin-like activities)
+2. **Non-Critical Asset:** Development workstation with no sensitive data or production impact
+3. **Legitimate Activity Pattern:** Historical events show normal system maintenance (package updates, cron jobs, legitimate privilege elevation)
+4. **No Anomalies Detected:** Single login event with threshold count of 1; no repeated failed attempts or suspicious timing patterns
+5. **Low Risk Score:** 47/100 indicates minimal threat severity
+6. **False Positive Likelihood:** Very high - appears to be normal user accessing their own development machine
+
+**Recommended Action:**
+- **Acknowledge and close** the alert as a false positive
+- Consider **tuning the detection rule** to exclude legitimate development workstation activity patterns
+- No immediate investigation or containment actions required
+- Review alert thresholds to reduce noise on non-critical assets with known legitimate users

@@ -1,0 +1,85 @@
+=== RAW ALERT ===
+{
+  "alert_id": "2a844278917560eca193355236ef9628677f65fd71d94878e4bcf7f510baf48d",
+  "rule_name": "Local Account Creation Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Local Account Creation Detected.",
+  "mitre_technique": "T1136",
+  "mitre_subtechnique": "T1136.001",
+  "threshold_count": 1,
+  "timestamp": "2026-07-05T13:13:45.053Z"
+}
+
+=== ENRICHED SUMMARY ===
+Based on my analysis, here's the enriched investigation summary:
+
+---
+
+## **ENRICHED ALERT ANALYSIS**
+
+### **WHAT HAPPENED**
+A local account creation event was detected on youssef-VirtualBox at 2026-07-05T13:13:45.053Z. The system triggered a "Local Account Creation Detected" alert with a risk score of 73, indicating potential unauthorized account provisioning or persistence mechanism setup.
+
+### **WHO IS AFFECTED**
+- **User**: youssef
+- **Role**: Standard User (IT Department)
+- **Privilege Level**: Non-admin, unprivileged user
+- **Access Rights**: No administrative or privileged access
+- **Context**: Standard IT department employee with manager oversight
+
+**⚠️ CONCERN**: A standard user without admin privileges detecting account creation activity is suspicious, as this typically requires elevated permissions.
+
+### **WHERE IT HAPPENED**
+- **Asset**: youssef-VirtualBox
+- **Type**: Development Workstation
+- **Operating System**: Ubuntu 22.04
+- **Criticality**: **LOW** (non-production)
+- **Sensitive Data**: None
+- **Owner**: youssef
+
+**MITIGATING FACTOR**: The affected system is a low-criticality development workstation with no sensitive data, reducing immediate business impact.
+
+### **HISTORICAL CONTEXT**
+Recent event logs show normal SSH session activity:
+- Multiple SSH disconnect events from user youssef (10.0.2.2, port 65097)
+- Session terminations and PAM authentications logged
+- Activity indicates normal SSH session management
+- **No evidence of suspicious authentication attempts or privilege escalation** in the last 24 hours
+- Timeline shows the account creation alert occurred during normal session activity
+
+### **MITRE ATT&CK CONTEXT**
+**Technique**: T1136 / T1136.001 - Create Account (Local Account)
+- **Tactic**: Persistence & Privilege Escalation
+- **Classification**: Account creation is a foundational technique used for establishing persistent access or privilege escalation
+- **Typical Next Steps**: 
+  - Adding accounts to privileged groups
+  - Establishing secondary access channels
+  - Lateral movement to connected systems
+  - Privilege escalation attempts
+  - C2 communication setup
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification**:
+- ✅ **Mitigating Factors**:
+  - Low-criticality development system (non-production)
+  - No sensitive data at risk
+  - Standard user (unprivileged) triggered the alert
+  - Recent activity appears normal with no escalation patterns
+  
+- ⚠️ **Concerning Factors**:
+  - High alert severity and risk score (73)
+  - Non-admin user performing account creation (typically requires elevated privileges)
+  - Account creation is a classic persistence technique
+  - Unprivileged user should not have capability to create local accounts without sudo/privilege escalation
+
+**Recommended Actions**:
+1. **Immediate**: Verify if the account creation was authorized (likely system maintenance or testing on dev workstation)
+2. **Verify**: Confirm which account was created and its intended purpose
+3. **Check**: Investigate if privilege escalation (sudo/sudo-like) preceded the account creation
+4. **Monitor**: Watch for any subsequent privilege assignment or suspicious group membership changes on this account
+5. **Escalate to High**: If account creation was unauthorized or belongs to a suspicious service
+
+---

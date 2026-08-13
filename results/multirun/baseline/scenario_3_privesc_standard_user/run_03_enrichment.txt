@@ -1,0 +1,99 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+**Alert ID:** synthetic_003 | **Severity:** HIGH | **Risk Score:** 73
+
+---
+
+### **WHAT HAPPENED**
+A `sudo` privilege escalation command was executed with root privileges on finance-ws-04 at **2026-07-08 14:23:05 UTC**. The alert detected a standard user attempting to execute elevated commands, which is flagged as suspicious privilege escalation activity (MITRE T1548.003 - Sudo and Sudo Caching).
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** jsmith
+- **Role:** Financial Analyst (Finance Department)
+- **Account Type:** Standard User
+- **Privilege Level:** Non-administrative (no sudoers privilege by default)
+- **Manager:** kwilliams
+- **Admin Rights:** NO | **Privileged Access:** NO
+
+**Risk Assessment:** A standard, non-privileged user executing root-level commands is a **significant deviation** from expected behavior for this account profile.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** finance-ws-04
+- **Asset Type:** User Workstation
+- **OS:** Ubuntu 22.04
+- **Criticality Level:** LOW
+- **Production Status:** Non-production
+- **Sensitive Data:** NO
+- **Internet Exposed:** NO
+- **Owner Department:** Finance
+
+**Context:** While the asset itself is low-criticality, the unauthorized privilege escalation on a Finance department workstation could enable lateral movement or data exfiltration.
+
+---
+
+### **HISTORICAL CONTEXT**
+**4 recent events detected** (past 24 hours):
+
+| Timestamp | Event |
+|-----------|-------|
+| 2026-07-08 09:14:00 | ✅ Accepted SSH password login from 10.44.1.22 (internal IP) |
+| 2026-07-07 17:31:00 | Session closed for jsmith |
+| 2026-07-07 09:02:00 | ✅ Accepted SSH password login from 10.44.1.22 |
+| 2026-07-06 09:11:00 | ✅ Accepted SSH password login from 10.44.1.22 |
+
+**Pattern Analysis:**
+- **Consistent internal source:** All logins from 10.44.1.22 (likely office network)
+- **Business-hours activity:** Pattern suggests legitimate work access
+- **No failed authentication:** No brute-force indicators
+- **NEW RED FLAG:** Sudo command execution occurred ~5 hours after the morning SSH login, breaking the normal user pattern
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1548.003 - Sudo and Sudo Caching
+- **Tactic:** Privilege Escalation
+- **Description:** Adversaries exploit sudo misconfigurations or cached sudo sessions to escalate privileges to root
+- **Typical Next Steps:**
+  - T1055 - Process Injection (inject malicious code into system processes)
+  - T1070 - Indicator Removal (cover tracks, clear logs)
+- **Severity Indicator:** HIGH
+
+**Critical Questions:**
+1. Is jsmith authorized to run sudo commands? (Account shows no admin privileges)
+2. Was this a legitimate administrative task requested by management?
+3. What specific command was executed as root? (Not visible in alert - requires investigation)
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **ESCALATING FACTORS:**
+- Non-privileged user executing root commands violates principle of least privilege
+- MITRE T1548 is a known privilege escalation attack path
+- Potential precursor to data exfiltration or lateral movement
+- Finance department context increases business risk
+- Sudo access could enable persistent backdoor installation (T1548 → T1070 chain)
+
+⚠️ **MITIGATING FACTORS:**
+- Asset criticality is LOW
+- No sensitive data stored on workstation
+- Login source is internal and consistent
+- No prior suspicious activity on this host
+- Activity occurred during business hours
+
+**REQUIRED IMMEDIATE ACTIONS:**
+1. **Interview jsmith's manager (kwilliams)** - Was this an authorized administrative task?
+2. **Verify sudoers configuration** - Is jsmith in sudoers list? If yes, when was this added?
+3. **Extract full command audit** - What exact root command was executed?
+4. **Check for post-exploitation activity** - Look for T1070 (log clearing) or other suspicious commands after the sudo execution
+5. **Review SSH key usage** - Confirm password auth (not compromised SSH key)
+
+**Do NOT dismiss this alert as false positive without manager confirmation.**

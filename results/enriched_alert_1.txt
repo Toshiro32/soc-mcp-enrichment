@@ -1,0 +1,90 @@
+=== RAW ALERT ===
+{
+  "alert_id": "2500ad9a77fbebd2598fb7f8e84ab511ad5fd744f1010161522643e91d77a057",
+  "rule_name": "Privilege Escalation via Sudo Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "",
+  "reason": "event on youssef-VirtualBox created high alert Privilege Escalation via Sudo Detected.",
+  "mitre_technique": "T1548",
+  "mitre_subtechnique": "T1548.003",
+  "threshold_count": 1,
+  "timestamp": "2026-06-24T18:13:37.671Z"
+}
+
+=== ENRICHED SUMMARY ===
+## ENRICHED INVESTIGATION SUMMARY
+
+**Alert ID:** 2500ad9a77fbebd2598fb7f8e84ab511ad5fd744f1010161522643e91d77a057
+
+---
+
+### WHAT HAPPENED
+A privilege escalation attempt was detected via sudo command execution on the system youssef-VirtualBox at 2026-06-24 18:13:37 UTC. The alert suggests suspicious sudo usage that could allow an attacker or unauthorized user to execute commands with root privileges.
+
+---
+
+### WHO IS AFFECTED
+- **User:** youssef
+- **Role:** Standard User
+- **Department:** IT
+- **Privilege Level:** Non-admin, no privileged access granted
+- **Risk Assessment:** A non-privileged user attempting privilege escalation is more suspicious than a privileged user running sudo
+
+---
+
+### WHERE IT HAPPENED
+- **Hostname:** youssef-VirtualBox
+- **Asset Type:** Development Workstation
+- **OS:** Ubuntu 22.04
+- **Criticality:** **LOW**
+- **Production Impact:** No (non-production development system)
+- **Sensitive Data:** No sensitive data stored on this asset
+- **Owner:** youssef
+
+---
+
+### HISTORICAL CONTEXT
+Recent system logs show:
+1. **Root cron job execution** (18:17:05) - A scheduled root cron task executed and closed a session
+2. **SSH session termination** (18:12:00) - User youssef's SSH session was closed
+3. **Systemd-logind activity** - Session management events around the alert time
+
+**Key Finding:** The timeline shows legitimate root cron activity shortly after the privilege escalation alert. No other suspicious escalation attempts detected in the past 24 hours.
+
+---
+
+### MITRE ATT&CK CONTEXT
+- **Technique:** T1548.003 - "Sudo and Sudo Caching"
+- **Tactic:** Privilege Escalation
+- **Description:** Adversaries exploit sudo commands to execute commands with elevated privileges (root access)
+- **Severity Indicator:** High
+- **Potential Next Steps in Attack Chain:**
+  - T1055 - Process Injection (inject malicious code into root processes)
+  - T1070 - Indicator Removal (clean logs and traces of attack)
+
+---
+
+### PRIORITY RECOMMENDATION
+
+**PRIORITY: MEDIUM** (with LOW to MEDIUM escalation based on context)
+
+**Justification:**
+- ✅ **Mitigating Factors:**
+  - Asset criticality is LOW (development workstation, not production)
+  - No sensitive data is stored on the system
+  - User (youssef) is a standard user without pre-existing privileged access
+  - Historical context shows legitimate root activity (cron jobs)
+  - Single threshold event (count: 1)
+
+- ⚠️ **Escalation Factors:**
+  - Non-privileged user attempting privilege escalation is unusual
+  - Could indicate compromised account or malicious activity
+  - T1548.003 is a known attack technique with potential for lateral movement
+
+**Recommended Actions:**
+1. **Verify Legitimacy:** Contact youssef to confirm if the sudo command was intentional/authorized
+2. **Review Sudo Logs:** Check `/var/log/auth.log` for specific sudo command details (which command, success/failure)
+3. **Monitor Next Steps:** Watch for T1055 (Process Injection) or T1070 (Indicator Removal) techniques
+4. **If Confirmed Malicious:** Isolate system, reset user credentials, and conduct full forensic investigation
+5. **If False Positive:** Review sudo usage patterns and alert tuning

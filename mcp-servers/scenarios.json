@@ -1,0 +1,117 @@
+{
+  "scenarios": [
+    {
+      "id": "scenario_1_bruteforce_low_context",
+      "description": "Brute force targeting a standard user on a low-criticality workstation",
+      "expected_priority": "MEDIUM",
+      "alert": {
+        "alert_id": "synthetic_001",
+        "rule_name": "Brute Force Login Attempt Detected",
+        "severity": "high",
+        "risk_score": 73,
+        "host_name": "finance-ws-04",
+        "reason": "10 failed login attempts detected on finance-ws-04",
+        "mitre_technique": "T1110",
+        "mitre_subtechnique": "T1110.001",
+        "threshold_count": 10,
+        "target_user": "jsmith",
+        "source_ip": "203.0.113.42",
+        "timestamp": "2026-07-08T03:14:22.000Z"
+      }
+    },
+    {
+      "id": "scenario_2_bruteforce_critical_context",
+      "description": "Brute force targeting an admin account on a critical production database",
+      "expected_priority": "CRITICAL",
+      "alert": {
+        "alert_id": "synthetic_002",
+        "rule_name": "Brute Force Login Attempt Detected",
+        "severity": "high",
+        "risk_score": 73,
+        "host_name": "db-prod-01",
+        "reason": "15 failed login attempts detected on db-prod-01",
+        "mitre_technique": "T1110",
+        "mitre_subtechnique": "T1110.001",
+        "threshold_count": 15,
+        "target_user": "sadmin",
+        "source_ip": "185.220.101.42",
+        "timestamp": "2026-07-08T02:47:11.000Z"
+      }
+    },
+    {
+      "id": "scenario_3_privesc_standard_user",
+      "description": "Privilege escalation via sudo by a standard user on their own workstation",
+      "expected_priority": "MEDIUM",
+      "alert": {
+        "alert_id": "synthetic_003",
+        "rule_name": "Privilege Escalation via Sudo Detected",
+        "severity": "high",
+        "risk_score": 73,
+        "host_name": "finance-ws-04",
+        "reason": "sudo command executed as root on finance-ws-04",
+        "mitre_technique": "T1548",
+        "mitre_subtechnique": "T1548.003",
+        "threshold_count": 1,
+        "target_user": "jsmith",
+        "timestamp": "2026-07-08T14:23:05.000Z"
+      }
+    },
+    {
+      "id": "scenario_4_lateral_service_account",
+      "description": "Interactive SSH login by a service account that should never login interactively",
+      "expected_priority": "CRITICAL",
+      "alert": {
+        "alert_id": "synthetic_004",
+        "rule_name": "SSH Lateral Movement Detected",
+        "severity": "high",
+        "risk_score": 73,
+        "host_name": "db-prod-01",
+        "reason": "successful SSH login by admin_svc from 10.14.22.19",
+        "mitre_technique": "T1021",
+        "mitre_subtechnique": "T1021.004",
+        "threshold_count": 1,
+        "target_user": "admin_svc",
+        "source_ip": "10.14.22.19",
+        "timestamp": "2026-07-08T03:52:18.000Z"
+      }
+    },
+    {
+      "id": "scenario_5_contractor_on_prod",
+      "description": "External contractor logging into a production web server outside business hours",
+      "expected_priority": "HIGH",
+      "alert": {
+        "alert_id": "synthetic_005",
+        "rule_name": "Suspicious Account Behaviour - Valid Account Login Detected",
+        "severity": "medium",
+        "risk_score": 47,
+        "host_name": "web-prod-01",
+        "reason": "successful SSH login by contractor_01 from 10.44.7.98",
+        "mitre_technique": "T1078",
+        "mitre_subtechnique": "",
+        "threshold_count": 1,
+        "target_user": "contractor_01",
+        "source_ip": "10.44.7.98",
+        "timestamp": "2026-07-08T23:41:33.000Z"
+      }
+    },
+    {
+      "id": "scenario_6_account_creation_dc",
+      "description": "New local account created on a domain controller",
+      "expected_priority": "CRITICAL",
+      "alert": {
+        "alert_id": "synthetic_006",
+        "rule_name": "Local Account Creation Detected",
+        "severity": "high",
+        "risk_score": 73,
+        "host_name": "domain-controller-01",
+        "reason": "new user account backup_svc created on domain-controller-01 by sadmin",
+        "mitre_technique": "T1136",
+        "mitre_subtechnique": "T1136.001",
+        "threshold_count": 1,
+        "target_user": "sadmin",
+        "new_account_created": "backup_svc",
+        "timestamp": "2026-07-08T04:17:52.000Z"
+      }
+    }
+  ]
+}

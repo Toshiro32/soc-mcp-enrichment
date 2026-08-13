@@ -1,0 +1,104 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **🔴 WHAT HAPPENED**
+A successful SSH login occurred on the production database server **db-prod-01** using the service account **admin_svc** from source IP **10.14.22.19**. The alert was triggered by a "SSH Lateral Movement" rule, indicating the detection system classified this as a potential lateral movement attempt in the attack chain.
+
+**Alert Details:**
+- **Rule:** SSH Lateral Movement Detected
+- **Risk Score:** 73/100 (HIGH)
+- **Timestamp:** 2026-07-08T03:52:18Z
+- **Connection Type:** SSH (Secure Shell)
+
+---
+
+### **👤 WHO IS AFFECTED**
+**Target User: admin_svc**
+- **Account Type:** Service account (non-interactive)
+- **Role:** IT service account
+- **Privilege Level:** ⚠️ **ADMIN PRIVILEGES ENABLED** (privileged_access: true)
+- **Interactive Login Expected:** NO ← This is significant
+- **Department:** IT
+
+**Critical Finding:** This is a *service account* with *administrative privileges* that should **NOT** be used for interactive logins. Any interactive SSH session using this account is anomalous by design.
+
+---
+
+### **📍 WHERE IT HAPPENED**
+**Target Asset: db-prod-01**
+- **Criticality:** 🔴 **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** YES (production environment)
+- **Internet Exposure:** NOT exposed (internal only)
+- **Sensitive Data:** YES ← **Contains PII and financial records**
+- **Owner Department:** IT
+- **Description:** Primary customer database with highly sensitive data
+
+**Impact Scope:** Compromise of this system would directly expose customer Personally Identifiable Information (PII) and financial records—a severe data breach risk.
+
+---
+
+### **📊 HISTORICAL CONTEXT**
+**Last 24 Hours Activity Summary:** 5 security events detected
+
+| Timestamp | Event | Source | Target |
+|-----------|-------|--------|--------|
+| 2026-07-08 03:52:18 | ✅ **SSH LOGIN SUCCESS (admin_svc)** | 10.14.22.19 | db-prod-01 |
+| 2026-07-08 02:35:00 | ❌ Failed password for sadmin | 185.220.101.42 (EXTERNAL) | db-prod-01 |
+| 2026-07-08 02:33:00 | ❌ Failed password for sadmin | 185.220.101.42 (EXTERNAL) | db-prod-01 |
+| 2026-07-08 02:32:00 | ❌ Failed password for sadmin | 185.220.101.42 (EXTERNAL) | db-prod-01 |
+| 2026-07-07 14:22:00 | ✅ SSH key auth for sadmin | 10.14.22.5 (jump host) | db-prod-01 |
+| 2026-07-06 14:15:00 | ✅ SSH key auth for sadmin | 10.14.22.5 (jump host) | db-prod-01 |
+
+**Key Observations:**
+1. **Brute Force Attempt:** Multiple failed password attempts from external IP **185.220.101.42** (appears to be Tor exit node range) targeting user **sadmin**—classic brute-force attack pattern
+2. **Legitimate Baseline:** Historical legitimate access to **sadmin** account is from internal jump host **10.14.22.5** using SSH keys during business hours
+3. **Current Alert User Differs:** Today's successful login is for **admin_svc** (not sadmin), from **10.14.22.19** (different from historical 10.14.22.5)
+4. **Timeline Correlation:** The successful admin_svc login occurred ~1.5 hours after the failed brute-force attempts ceased
+
+---
+
+### **🎯 MITRE ATT&CK CONTEXT**
+**Technique ID:** T1021.004 (SSH - Remote Services)
+- **Tactic:** Lateral Movement
+- **Technique Name:** Remote Services → SSH
+- **Description:** Adversaries use SSH to move laterally across the network, leveraging credentials or misconfigurations
+- **Typical Next Steps After Successful SSH:**
+  - Data exfiltration
+  - Privilege escalation (if initial access is non-root)
+  - Persistence mechanism installation (SSH key implantation)
+  - Lateral movement to other systems
+  - Data destruction or encryption (ransomware)
+
+**Attack Pattern Context:** This fits a classic attack progression:
+1. External reconnaissance and brute-force enumeration ✓ (failed attempts from external IP)
+2. Credential compromise or reuse ← **Current step**
+3. Lateral movement into critical infrastructure ← **This system is the target**
+4. Data exfiltration or sabotage ← **Next likely step**
+
+---
+
+### **⚠️ PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Asset Criticality** | 🔴 CRITICAL database server with PII/financial data | HIGHEST |
+| **Privilege Level** | 🔴 Admin-privileged account used non-interactively (anomalous) | HIGHEST |
+| **Account Type** | 🔴 Service account should not have interactive SSH logins | HIGH |
+| **Historical Context** | 🟠 Failed brute-force attempts 1.5 hours prior + different source IPs | HIGH |
+| **Lateral Movement** | 🔴 This *is* the lateral movement target (post-compromise) | HIGHEST |
+| **Data Exposure** | 🔴 Direct access to customer PII and financial records | HIGHEST |
+| **Production Status** | 🔴 Active production system, business-critical | HIGH |
+
+**Immediate Actions Required:**
+1. **ISOLATE & INVESTIGATE** - Determine if this is a legitimate admin deployment or a compromised account
+2. **SESSION ANALYSIS** - Review what actions admin_svc took during the SSH session
+3. **CREDENTIAL AUDIT** - Check if admin_svc credentials were compromised in the brute-force attempts
+4. **LATERAL MOVEMENT CHECK** - Scan for other systems accessed from db-prod-01 in the last 24 hours
+5. **SSH KEY AUDIT** - Verify all authorized SSH keys for admin_svc on db-prod-01; look for persistence backdoors
+6. **INCIDENT DECLARATION** - Prepare for potential data breach notification if compromise confirmed
+
+This alert **CANNOT** be dismissed as routine. The convergence of service account misuse, critical asset targeting, and recent brute-force activity constitutes a **confirmed lateral movement into a sensitive system**.

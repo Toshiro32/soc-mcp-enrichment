@@ -1,0 +1,92 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on the production web server `web-prod-01` using valid credentials for user `contractor_01`. The login occurred at **23:41:33 UTC on 2026-07-08** from source IP `10.44.7.98`. This event maps to MITRE ATT&CK technique **T1078 (Valid Accounts)**, which involves the use of legitimate credentials for unauthorized purposes.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** `contractor_01`
+- **Role:** External Contractor in Engineering department
+- **Privilege Level:** Non-admin, non-privileged access
+- **Account Type:** Contractor (temporary access)
+- **Access Expiration:** 2026-09-30
+- **Manager:** tbrown
+
+**Risk Profile:** While the contractor account has legitimate access, it carries inherent risk due to external status and temporary nature.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** `web-prod-01`
+- **Asset Criticality:** **HIGH**
+- **Type:** Web server (public-facing corporate website)
+- **OS:** Ubuntu 22.04
+- **Production Status:** **PRODUCTION** ⚠️
+- **Internet Exposure:** **Internet-facing**
+- **Sensitive Data:** None identified on this asset
+- **Owner Department:** IT
+
+**Impact Potential:** High; compromising this production web server could affect corporate web presence and customer-facing services.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Significant Behavioral Deviation Detected:**
+
+Recent login history shows a **consistent pattern** that has been broken:
+- **2026-07-06 10:33 UTC** — Publickey auth from `10.44.7.42` (during business hours)
+- **2026-07-07 11:45 UTC** — Publickey auth from `10.44.7.42` (during business hours)
+- **2026-07-08 10:12 UTC** — Publickey auth from `10.44.7.42` (during business hours)
+- **2026-07-08 23:41 UTC** — **Publickey auth from `10.44.7.98` (outside business hours)** ← ALERT EVENT
+
+**Deviation Pattern:**
+- Contractor typically accesses during **business hours (10-17 UTC)**
+- Contractor typically accesses from **consistent internal IP `10.44.7.42`**
+- **Current event: late-night access (23:41 UTC) from DIFFERENT IP (10.44.7.98)**
+
+This represents a significant departure from established baseline behavior.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 — Valid Accounts
+- **Tactic:** Defense Evasion
+- **Description:** Adversaries leverage legitimate, valid credentials to evade detection and gain/maintain access.
+- **Typical Next Steps:**
+  - T1021 (Remote Services) — continued interactive access
+  - T1098 (Account Manipulation) — credential or account modifications
+- **Severity Indicator (MITRE):** Medium
+
+**Interpretation:** Valid account usage is difficult to detect; an attacker with compromised contractor credentials could operate without triggering typical anomaly detections. However, the behavioral deviation (time/IP) has surfaced this event.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Asset Criticality** | HIGH (production, internet-facing web server) | 🔴 |
+| **Behavioral Anomaly** | CONFIRMED (late-night access from unexpected IP) | 🔴 |
+| **Account Risk** | MODERATE (contractor/external, non-privileged) | 🟡 |
+| **MITRE Technique** | Defense Evasion (valid credentials hard to detect) | 🔴 |
+| **Historical Context** | Strong baseline deviation (100% IP/time pattern break) | 🔴 |
+
+**Why NOT CRITICAL:** The account lacks administrative/privileged access, limiting lateral movement risk.
+
+**Why HIGH (not MEDIUM):** The combination of (1) production asset, (2) confirmed behavioral anomaly, and (3) external account creates significant compromise potential. The breach of baseline patterns indicates either credential compromise or unauthorized access approval.
+
+---
+
+### **RECOMMENDED IMMEDIATE ACTIONS**
+
+1. **Contact contractor_01's manager (tbrown)** — Verify if late-night access was authorized
+2. **Validate source IP 10.44.7.98** — Confirm it belongs to contractor's legitimate network
+3. **Review command history** on web-prod-01 for contractor_01 session during alert window
+4. **Check for lateral movement** — Query for any subsequent activities from this session
+5. **Verify public key** — Confirm the SSH key used matches contractor_01's registered credentials
+6. **Review access logs** for other contractor-owned accounts during this timeframe

@@ -1,0 +1,79 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH public key authentication login was detected on the production web server `web-prod-01` using valid contractor credentials. The login occurred at **2026-07-08 23:41:33 UTC**, which is a **significant departure from normal behaviour**—late-night access outside typical business hours (10-17 UTC).
+
+---
+
+### **WHO IS AFFECTED**
+**User Context:**
+- **Username:** contractor_01
+- **Account Type:** External Contractor (Engineering Department)
+- **Role:** Non-admin, non-privileged
+- **Manager:** tbrown
+- **Access Status:** Active (expires 2026-09-30)
+- **Privilege Level:** No administrative or privileged access
+
+**Risk Assessment:** While this is a non-privileged account, **valid contractor credentials are being leveraged**, which is a common initial access or persistence technique used by threat actors after credential compromise or social engineering.
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset Context:**
+- **Hostname:** web-prod-01
+- **Criticality:** **HIGH**
+- **Type:** Web Server (public-facing corporate website)
+- **Production Status:** **YES** (production environment)
+- **Internet Exposure:** **YES** (internet-facing)
+- **OS:** Ubuntu 22.04
+- **Sensitive Data:** No (but reputation/availability impact is significant)
+- **Owner:** IT Department
+
+**Exposure Risk:** This is a high-criticality, internet-exposed production asset. Compromise could impact website availability, corporate reputation, and infrastructure integrity.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Access Pattern (Past 24 Hours):**
+- **2026-07-08 10:12 UTC** – Accepted publickey for contractor_01 from **10.44.7.42** (expected)
+- **2026-07-07 11:45 UTC** – Accepted publickey for contractor_01 from **10.44.7.42** (expected)
+- **2026-07-06 10:33 UTC** – Accepted publickey for contractor_01 from **10.44.7.42** (expected)
+
+**Behavioral Deviation Detected:**
+- **Normal pattern:** Daytime business hours (10-17 UTC), consistent internal IP **10.44.7.42**
+- **Alert pattern:** Late night (**23:41 UTC**), different source IP **10.44.7.98** ✚ ⚠️
+
+**Assessment:** This represents a **clear anomaly**. The login occurs outside business hours from a different internal IP address than the contractor's established baseline. This could indicate credential misuse, account takeover, or unauthorized access to contractor credentials.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1078 – **Valid Accounts**
+- **Tactic:** Defense Evasion, Persistence, Initial Access
+- **Description:** Adversaries use legitimate credentials to gain initial access or maintain persistence while evading detection.
+- **Typical Next Steps:**
+  - T1021 – Remote Services (lateral movement via SSH)
+  - T1098 – Account Manipulation (credential persistence, privilege escalation)
+
+**Threat Scenario:** An attacker with compromised contractor credentials is leveraging them to access a high-value production asset outside normal operational windows, likely for reconnaissance, persistence establishment, or lateral movement.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **High Criticality Asset + Internet Exposure** – Compromise of a public-facing web server could impact corporate operations and public trust.
+2. **Clear Behavioral Anomaly** – Late-night access from different IP directly contradicts established baseline (business hours, consistent IP 10.44.7.42).
+3. **Valid Account Misuse** – While the credentials are legitimate, the unauthorized use pattern suggests either credential compromise or account takeover.
+4. **MITRE ATT&CK Alignment** – T1078 is a defense-evasion technique commonly used post-compromise for persistence and lateral movement.
+5. **Contractor Account Exposure** – External contractor accounts are a known attack vector; this warrant investigation into whether credentials were compromised.
+
+**Recommended Actions:**
+- ✓ **Immediate:** Review SSH session activity on web-prod-01 during this login window (23:41 onward)
+- ✓ **Urgent:** Contact contractor_01's manager (tbrown) to verify if access was authorized
+- ✓ **Critical:** Force password/credential reset for contractor_01 account
+- ✓ **Investigation:** Trace source IP 10.44.7.98 for ownership and justification
+- ✓ **Monitoring:** Flag any subsequent logins from contractor_01 outside business hours for real-time alerting

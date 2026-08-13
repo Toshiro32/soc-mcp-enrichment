@@ -1,0 +1,90 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on the primary Active Directory domain controller (domain-controller-01) by the system administrator `sadmin` at 2026-07-08T04:17:52Z. The creation of a local service account on a domain controller is flagged by the detection rule as MITRE T1136.001 (Create Account: Local Account), typically used for persistence or privilege escalation.
+
+---
+
+### **WHO IS AFFECTED**
+- **Acting User:** `sadmin` 
+  - **Role:** System Administrator (IT Department)
+  - **Privilege Level:** Highly Privileged (admin_user account type)
+  - **Manager:** IT Director
+  - **Assessment:** Legitimate administrative authority to create accounts, but creation warrant scrutiny for unauthorized purposes
+
+- **New Account Created:** `backup_svc`
+  - Service account context suggests legitimate operational purpose (backup operations)
+  - No prior history of this account in the system
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** domain-controller-01
+  - **Criticality:** **CRITICAL** — Primary AD domain controller
+  - **Type:** Windows Server 2022 domain controller
+  - **Production Status:** Production environment
+  - **Sensitive Data:** Yes — Contains Active Directory identity and authentication data for the entire domain
+  - **Network Exposure:** Not internet-exposed (internal only)
+  - **Owner:** IT Department
+  - **Impact Scope:** Any compromise of this asset affects domain-wide security posture
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent activity on domain-controller-01 over the past 24 hours shows:
+- **Routine AD operations:** Scheduled AD replication completed successfully (07-07 16:00Z and 07-06 16:00Z)
+- **Administrative access pattern:** `sadmin` authenticated via SSH public key from `10.14.22.5` on 07-07 09:45Z and 07-06 10:12Z
+  - Consistent administrative access during business hours
+  - SSH public key authentication (secure)
+  - From consistent source IP
+- **Critical observation:** **No prior local account creation events detected** — this is the first account creation activity recorded in the recent history
+- **Timing anomaly:** Account created at 04:17:52Z (early morning/off-hours for typical business)
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1136 - Create Account (Parent)
+- **Subtechnique:** T1136.001 - Create Account: Local Account
+- **Tactic:** Persistence (adversaries create accounts to maintain access)
+- **Alternative Purposes:**
+  - Legitimate: Service account for backup/automation operations
+  - Adversarial: Backdoor account creation for persistence, privilege escalation, or lateral movement
+- **Typical Next Steps (if malicious):**
+  - Use `backup_svc` for lateral movement or data exfiltration
+  - Configure scheduled tasks or logon scripts tied to the account
+  - Escalate privileges or establish remote access channels
+  - Maintenance of access if primary admin accounts are revoked
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+1. **High Risk Context:**
+   - Domain controller is **CRITICAL** infrastructure; any unauthorized changes pose existential threat to domain security
+   - Contains sensitive authentication/identity data affecting entire organization
+   - T1136.001 is a known persistence tactic used in domain compromise scenarios (e.g., Persistence/Lateral Movement chains)
+
+2. **Concerning Indicators:**
+   - **Off-hours creation** (04:17Z) — atypical for normal administrative tasks
+   - **No prior account creation history** — first account creation event on record
+   - Service account naming (`backup_svc`) appears plausible but **unconfirmed** with change management records
+   - Privilege level of creator (`sadmin`) is highest tier
+
+3. **Mitigating Factors (prevent escalation to CRITICAL):**
+   - Actor is legitimate privileged admin with known role
+   - Historical access pattern shows consistent, reasonable administrative presence
+   - Account creation on DC is within theoretical scope of admin authority
+   - Asset is not internet-exposed; lateral movement opportunity is internal-only
+
+4. **Recommended Actions:**
+   - **Immediate:** Verify account creation against change management tickets—confirm legitimate backup operations requirement
+   - **Immediate:** Review `backup_svc` account properties (group memberships, permissions, logon restrictions)
+   - **Short-term:** Monitor for first use of `backup_svc` account (authentication, privilege escalation, file access)
+   - **Short-term:** Check for related suspicious activities (scheduled tasks, logon scripts, ACL changes on sensitive AD objects)
+   - **Consider:** Enforce MFA or additional approval workflows for DC-level administrative changes
+
+**Escalation Path:** If change request cannot be verified within 2 hours, escalate to IT Director and Security Leadership for potential account suspension.

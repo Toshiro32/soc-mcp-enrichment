@@ -1,0 +1,82 @@
+---
+
+## **ENRICHED ALERT ANALYSIS: Brute Force Login Attempt**
+
+### **WHAT HAPPENED**
+A brute force attack targeting password guessing was detected against user **jsmith** on **finance-ws-04** at 2026-07-08 03:14:22 UTC. The attacker executed 10 failed login attempts using the **Password Guessing (T1110.001)** technique, likely attempting to breach the account through credential enumeration.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Privilege Level:** Standard user (no admin/privileged access)
+- **Account Type:** Standard user account
+- **Manager:** kwilliams
+
+**Risk to user:** Low-to-medium. The account is not privileged, limiting lateral movement potential, but a compromised finance-related account could still enable data theft or unauthorized transactions.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host:** finance-ws-04
+- **Asset Type:** User workstation
+- **OS:** Ubuntu 22.04
+- **Criticality Level:** Low
+- **Production Status:** Non-production
+- **Sensitive Data:** No
+- **Internet Exposure:** No
+- **Ownership:** Finance Department
+
+**Environmental Risk:** The non-sensitive, non-internet-exposed workstation limits direct business impact, but unauthorized access to a finance workstation could enable lateral movement to critical systems or sensitive data elsewhere in the finance network.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity (Past 24 hours):**
+- **2026-07-08 09:14 UTC:** ✓ Accepted login for jsmith from 10.44.1.22 (internal IP, port 45822)
+- **2026-07-07 17:31 UTC:** Session closed for jsmith
+- **2026-07-07 09:02 UTC:** ✓ Accepted login for jsmith from 10.44.1.22 (internal IP, port 41102)
+- **2026-07-06 09:11 UTC:** ✓ Accepted login for jsmith from 10.44.1.22 (internal IP, port 39018)
+
+**Key Observations:**
+- **Legitimate pattern:** jsmith regularly logs in from internal IP 10.44.1.22 during business hours
+- **No prior failures:** The historical record shows no previous failed authentication attempts, making this brute force attack a **sudden anomaly**
+- **Source IP mismatch:** The attack originated from external IP **203.0.113.42** (not the usual 10.44.1.22), indicating the attacker is external to the organization
+- **Timing anomaly:** Attack occurred at 03:14 UTC (after-hours), inconsistent with jsmith's normal business-hours activity
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 – Password Guessing (Brute Force)
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempt common or dictionary passwords against user accounts
+- **Severity Indicator:** High
+- **Typical Next Steps:** 
+  - T1078 – Valid Accounts (if brute force succeeds, attacker gains account access)
+  - Potential subsequent lateral movement to finance-related systems or data exfiltration
+
+**Attack Chain Risk:** If the brute force succeeds and the attacker gains valid credentials (T1078), they could:
+1. Access financial data or systems
+2. Pivot to related finance infrastructure
+3. Modify financial records or initiate unauthorized transactions
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **External attack source:** The attack originated from external IP 203.0.113.42, indicating active reconnaissance/exploitation attempt from outside the organization
+2. **Credential-focused threat:** Brute force attacks against user accounts are precursors to compromise; if successful, grant adversary legitimate access (T1078)
+3. **Finance department target:** While the workstation is non-critical, jsmith's role in the Finance department raises concern for potential financial fraud or data theft if account is compromised
+4. **Behavioral anomaly:** The after-hours timing (03:14 UTC) and external IP source sharply diverge from jsmith's normal access patterns, indicating likely compromised credential sources or targeted attack
+5. **No mitigating factors:** The 10 failed attempts have not yet resulted in lockout (based on historical records showing successful login post-attack), suggesting the system may lack aggressive lockout policies
+
+**Recommended Actions:**
+- [ ] Immediately force password reset for jsmith
+- [ ] Validate the successful login at 09:14 UTC (after the brute force attempt) to confirm account integrity
+- [ ] Implement IP-based blocking for 203.0.113.42
+- [ ] Review account lockout policy; 10 failed attempts should trigger temporary lockout
+- [ ] Check for any lateral movement or suspicious activity post-compromise attempt
+- [ ] Notify jsmith and their manager (kwilliams) of the attack and recommend credential hygiene review

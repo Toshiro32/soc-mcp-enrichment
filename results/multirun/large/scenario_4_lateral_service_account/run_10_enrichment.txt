@@ -1,0 +1,66 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT Happened**
+A successful SSH login by service account `admin_svc` originated from internal IP `10.14.22.19` to production database server `db-prod-01` at 03:52:18 UTC (off-hours). This represents SSH-based lateral movement (MITRE T1021.004 - Remote Services: SSH).
+
+### **WHO is Affected**
+- **User:** `admin_svc`
+- **Account Type:** Service account (IT Department)
+- **Privilege Level:** **Privileged admin account** with administrative access
+- **Expected Behavior:** Interactive login **NOT expected** for service accounts
+- **Risk Factor:** ⚠️ Service accounts authenticating interactively via SSH is anomalous behavior
+
+### **WHERE it Happened**
+- **Asset:** `db-prod-01`
+- **Criticality:** **CRITICAL**
+- **Type:** Production database server (Ubuntu 22.04)
+- **Sensitivity:** Contains **PII and financial records** (primary customer database)
+- **Production Status:** ✅ Production system
+- **Exposure:** Internal only (not internet-exposed)
+
+### **HISTORICAL CONTEXT**
+Analysis of the past 24 hours reveals **highly suspicious pre-cursor activity**:
+
+1. **~1 hour before this alert (02:32-02:35 UTC):** Multiple failed password attempts for user `sadmin` from **external IP 185.220.101.42** - classic brute-force pattern
+2. **Baseline behavior:** Legitimate `sadmin` access historically occurs:
+   - During business hours (14:15-14:22 UTC)
+   - Via SSH public key authentication (not password)
+   - From internal jump host `10.14.22.5`
+
+**⚠️ Key Anomalies:**
+- Failed external brute-force followed by successful internal lateral movement
+- Service account `admin_svc` (not the usual `sadmin`) successfully authenticated
+- Activity at 03:52 UTC (off-hours)
+- Source IP `10.14.22.19` is **NOT** the historical jump host (10.14.22.5)
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021.004 - Remote Services: SSH
+- **Tactic:** Lateral Movement
+- **Description:** Adversaries use SSH to move laterally between systems after initial compromise, leveraging legitimate credentials or stolen keys
+- **Typical Next Steps Post-Compromise:**
+  - Data exfiltration from database (Collection - T1005)
+  - Credential dumping for further lateral movement (T1003)
+  - Persistence mechanism establishment (T1053, T1136)
+  - Database manipulation or destruction (Impact - T1485, T1565)
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **Asset Criticality:** Target is a CRITICAL production database with PII/financial data
+2. **Privilege Escalation Chain:** External brute-force attempt → successful internal lateral movement with privileged service account
+3. **Behavioral Anomalies:** Service account used for interactive login (not expected), off-hours access, non-standard source IP
+4. **Attack Pattern:** Clear progression from initial access attempt to lateral movement within 1 hour
+5. **Blast Radius:** Compromised admin service account has privileged access; database contains sensitive customer data
+
+**Immediate Actions Required:**
+1. **ISOLATE** `db-prod-01` from network immediately to prevent data exfiltration
+2. **DISABLE** `admin_svc` account across all systems
+3. **INVESTIGATE** source host at `10.14.22.19` - likely compromised pivot point
+4. **AUDIT** database access logs for unauthorized queries or data access since 03:52 UTC
+5. **REVIEW** all recent `admin_svc` authentication events across the environment
+6. **ESCALATE** to incident response team for potential data breach investigation
+7. **CHECK** for signs of persistence (cron jobs, SSH keys, new accounts) on db-prod-01
+
+This alert represents a **likely active compromise** requiring immediate containment and investigation.

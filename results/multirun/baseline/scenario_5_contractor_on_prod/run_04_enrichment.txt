@@ -1,0 +1,72 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login occurred on web-prod-01 using valid credentials for contractor_01 at 23:41:33 UTC on 2026-07-08. This activity triggers MITRE T1078 (Valid Accounts) detection, indicating potential abuse of legitimate credentials.
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** contractor_01  
+- **Role:** External Contractor, Engineering Department  
+- **Privilege Level:** Non-admin, no privileged access  
+- **Account Type:** Contractor account  
+- **Account Validity:** Active (expires 2026-09-30)  
+- **Manager:** tbrown
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** web-prod-01  
+- **Asset Criticality:** **HIGH**  
+- **Type:** Web server (public-facing corporate website)  
+- **OS:** Ubuntu 22.04  
+- **Production Status:** **YES – Production environment**  
+- **Internet Exposure:** **YES – Internet-exposed**  
+- **Sensitive Data:** No  
+- **Owner Department:** IT
+
+---
+
+### **HISTORICAL CONTEXT**
+⚠️ **SIGNIFICANT BEHAVIOURAL DEVIATION DETECTED:**
+- **3 prior logins** from contractor_01 in recent history
+- **Expected pattern:** Logins from consistent internal IP **10.44.7.42** during business hours (10:00-17:00 UTC)
+- **Previous access dates:**
+  - 2026-07-08 10:12 UTC from 10.44.7.42
+  - 2026-07-07 11:45 UTC from 10.44.7.42
+  - 2026-07-06 10:33 UTC from 10.44.7.42
+- **Current anomaly:** Login at **23:41 UTC** (23:41 – outside business hours) from **10.44.7.98** (different IP)
+- **Assessment:** Out-of-hours access + source IP deviation = possible credential compromise or unauthorized access attempt
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1078 – Valid Accounts  
+- **Tactic:** Defense Evasion  
+- **Description:** Adversaries use legitimate credentials to blend in with normal activity and evade detection  
+- **Typical Next Steps:**
+  - T1021 – Remote Services (lateral movement via SSH)
+  - T1098 – Account Manipulation (establishing backdoor access)
+- **Severity Indicator:** Medium
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **Production Environment:** Asset is internet-exposed, production web server (criticality = HIGH)
+2. **Behavioral Anomaly:** Login significantly deviates from contractor's established pattern:
+   - Off-hours access (23:41 vs. typical 10-17 UTC)
+   - Different source IP (10.44.7.98 vs. consistent 10.44.7.42)
+3. **Valid Accounts Technique:** T1078 is a defense-evasion technique commonly used post-compromise to maintain persistence
+4. **Credential Risk:** Contractor account could be compromised; attacker leveraging legitimate credentials to avoid detection
+5. **Access Scope:** While contractor lacks admin/privileged access, web server could be used as pivot point for lateral movement
+
+**Immediate Actions Recommended:**
+- Contact contractor_01 and manager tbrown to verify if login was authorized
+- Check source IP 10.44.7.98 for geographic/network anomalies
+- Review command history and file operations post-login
+- Monitor for follow-on T1021 (lateral movement) or T1098 (persistence) techniques
+- Temporarily enforce MFA or session restrictions on contractor accounts accessing production assets

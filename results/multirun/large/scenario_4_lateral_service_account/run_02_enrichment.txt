@@ -1,0 +1,74 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+- **Alert**: SSH Lateral Movement Detected on critical production database server
+- **Action**: Successful SSH login by service account `admin_svc` from internal IP `10.14.22.19` at 03:52:18 UTC
+- **MITRE Technique**: T1021.004 (Remote Services: SSH) - lateral movement tactic
+- **Risk Score**: 73/100 (High severity)
+
+### **WHO IS AFFECTED**
+- **User**: `admin_svc`
+- **Account Type**: Service account (IT department)
+- **Privilege Level**: **High-privileged administrator account** with privileged access enabled
+- **Expected Behavior**: Interactive login is **NOT expected** for this service account
+- **Risk Factor**: Service accounts should typically authenticate via automated processes, not interactive SSH sessions
+
+### **WHERE IT HAPPENED**
+- **Asset**: `db-prod-01`
+- **Criticality**: **CRITICAL**
+- **Type**: Production database server (Ubuntu 22.04)
+- **Production Status**: **Active production system**
+- **Sensitive Data**: **YES** - Contains PII and financial records (primary customer database)
+- **Internet Exposure**: No (internal asset)
+- **Owner**: IT Department
+
+### **HISTORICAL CONTEXT**
+**Recent activity on db-prod-01 (past 24 hours):**
+
+⚠️ **CRITICAL CORRELATION IDENTIFIED**:
+1. **~80 minutes BEFORE this alert** (02:32-02:35 UTC): Multiple failed SSH password attempts from **external IP 185.220.101.42** targeting account `sadmin`
+2. **Current alert** (03:52 UTC): Successful login by `admin_svc` from **internal IP 10.14.22.19**
+
+**Baseline behavior:**
+- Legitimate access historically shows `sadmin` (not `admin_svc`) authenticating via SSH key from internal jump host `10.14.22.5` during business hours
+- Current activity is at 03:52 UTC (early morning/off-hours)
+
+**Anomalies detected:**
+- Different service account used (`admin_svc` vs. expected `sadmin`)
+- Different source IP (`10.14.22.19` vs. expected jump host `10.14.22.5`)
+- Off-hours access timing
+- Preceded by failed brute-force attempts from external source
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1021.004 - Remote Services: SSH
+- **Tactic**: Lateral Movement
+- **Description**: Adversaries use SSH to move laterally between systems in a network after initial compromise
+- **Typical Next Steps for Attackers**:
+  - Data exfiltration from database (T1041)
+  - Credential dumping (T1003)
+  - Persistence establishment (T1053, T1136)
+  - Discovery of additional systems and data (T1018, T1083)
+  - Privilege escalation if not already at highest level
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+1. **Asset Impact**: Target is a CRITICAL production database server containing PII and financial records
+2. **Account Compromise**: High-privileged service account with admin rights used unexpectedly for interactive login
+3. **Attack Pattern**: Activity preceded by external brute-force attempts ~80 minutes earlier, suggesting potential credential compromise chain
+4. **Behavioral Anomaly**: Multiple deviations from baseline (wrong account, wrong source IP, off-hours timing, interactive vs. automated)
+5. **Lateral Movement Indicator**: SSH lateral movement is a mid-stage attack technique suggesting active compromise in progress
+6. **Data at Risk**: Direct access to customer PII and financial records with privileged credentials
+
+**Immediate Actions Required:**
+1. **ISOLATE**: Consider network isolation of db-prod-01 to prevent data exfiltration
+2. **INVESTIGATE**: Check source IP 10.14.22.19 for signs of compromise (likely pivot point)
+3. **VERIFY**: Contact IT department to confirm if this admin_svc login was authorized
+4. **AUDIT**: Review database access logs and file integrity on db-prod-01 immediately
+5. **CREDENTIAL RESET**: Prepare to rotate admin_svc credentials if unauthorized
+6. **CORRELATE**: Investigate relationship between external brute-force (185.220.101.42) and this internal lateral movement
+7. **REVIEW**: Check if IP 10.14.22.19 was compromised via the earlier external attack attempts
+
+This alert represents a high-confidence indicator of active lateral movement to a crown-jewel asset following reconnaissance/brute-force activity.

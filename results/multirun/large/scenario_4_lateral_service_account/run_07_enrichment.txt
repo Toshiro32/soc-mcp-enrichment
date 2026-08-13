@@ -1,0 +1,92 @@
+---
+
+## 🔴 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+Successful SSH login by service account **admin_svc** to critical production database server **db-prod-01** from internal IP **10.14.22.19** at 03:52 UTC (early morning hours). This triggered a lateral movement detection rule with a high severity and risk score of 73.
+
+**⚠️ CRITICAL OBSERVATIONS:**
+- This is a **service account** performing an **interactive SSH login**, which violates expected behavior (interactive_login_expected: false)
+- The login occurred during off-hours (3:52 AM UTC)
+- The source IP (10.14.22.19) differs from the legitimate internal jump host (10.14.22.5) historically used for admin access
+
+---
+
+### **WHO IS AFFECTED**
+**Account: admin_svc**
+- **Role:** Service account (IT Department)
+- **Privilege Level:** Administrative with privileged access
+- **Account Type:** Service account (non-human)
+- **Expected Behavior:** Should NOT perform interactive logins
+- **Risk Factor:** ⚠️ HIGH - Service accounts with admin privileges are prime targets for persistence and should never be used for interactive SSH sessions
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset: db-prod-01**
+- **Criticality:** CRITICAL
+- **Type:** Database server (Ubuntu 22.04)
+- **Production Status:** Production system
+- **Sensitive Data:** ✅ YES - Contains PII and financial records (primary customer database)
+- **Internet Exposed:** No (internal asset)
+- **Owner:** IT Department
+
+**Impact Assessment:** Any compromise of this asset could result in massive data breach, regulatory violations (GDPR, PCI-DSS), and business disruption.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity on db-prod-01 (past 24 hours):**
+
+🚨 **ALARMING PATTERN DETECTED:**
+1. **~1 hour BEFORE this alert (02:32-02:35 UTC):** Three failed SSH password authentication attempts for account "sadmin" from external IP **185.220.101.42**
+2. **Current alert (03:52 UTC):** Successful SSH login by "admin_svc" from internal IP **10.14.22.19**
+
+**Baseline Behavior:**
+- Legitimate administrative access historically uses account "sadmin" (not "admin_svc")
+- Legitimate access uses SSH publickey authentication from internal jump host **10.14.22.5**
+- Legitimate access occurs during business hours (14:15-14:22 UTC on previous days)
+
+**⚠️ DEVIATION FROM BASELINE:**
+- Different account used (admin_svc vs. sadmin)
+- Different source IP (10.14.22.19 vs. 10.14.22.5)
+- Off-hours access (03:52 vs. typical business hours)
+- Preceded by external brute-force attempts
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1021.004 - Remote Services: SSH
+- **Tactic:** Lateral Movement
+- **Description:** Adversaries may use SSH to move laterally between systems after initial compromise. SSH provides authenticated, encrypted command-line access and is commonly used by administrators, making malicious activity easier to blend in.
+  
+**Typical Adversary Next Steps:**
+1. **Credential Dumping** (T1003) - Extract credentials from memory or files
+2. **Data Exfiltration** (T1041) - Given this is a database server with PII/financial data
+3. **Persistence** (T1098, T1136) - Create backdoor accounts or SSH keys
+4. **Defense Evasion** (T1070) - Clear logs to hide tracks
+5. **Collection** (T1005) - Access and stage sensitive database contents
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. ✅ **CRITICAL asset compromised** - Production database with PII and financial records
+2. ✅ **Privileged service account misuse** - Service account performing interactive login (violates expected behavior)
+3. ✅ **Temporal correlation with attack** - Successful login ~80 minutes after external brute-force attempts
+4. ✅ **Anomalous access pattern** - Wrong account, wrong source IP, wrong time of day
+5. ✅ **Active lateral movement** - Indicative of an ongoing attack campaign
+6. ✅ **Regulatory/compliance impact** - PII and financial data at risk (GDPR, PCI-DSS)
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. **ISOLATE** db-prod-01 from network (coordinate with database team for failover if possible)
+2. **DISABLE** admin_svc account immediately across all systems
+3. **INVESTIGATE** source host at 10.14.22.19 - likely already compromised
+4. **HUNT** for any commands executed by admin_svc on db-prod-01 (check bash history, audit logs)
+5. **VERIFY** integrity of database and check for data exfiltration
+6. **TRACE** connection chain: How did attacker pivot from 185.220.101.42 (external) to 10.14.22.19 (internal)?
+7. **REVIEW** all service account usage across the environment
+8. **ENGAGE** incident response team and prepare for potential breach notification
+
+**This appears to be an active intrusion with lateral movement to a crown-jewel asset following external reconnaissance/attack.**

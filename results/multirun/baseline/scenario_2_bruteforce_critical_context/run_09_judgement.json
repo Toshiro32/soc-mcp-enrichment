@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The justification for the critical priority is precise and insightful, addressing the high value of the target account and the immediate risk posed by the ongoing attack."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four context types (what happened, who is affected, where it happened, historical context) are integrated and shape the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and relevant, detailing the implications of the attack and the importance of the target account, which would accelerate an analyst's response."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations are actionable and specific, though minor verifications may still be needed to confirm the blocking of the source IP."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The risk of false positives is correctly identified, with a focus on the anomalous nature of the attack and the known threat source."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and enriched context, with no fabricated details."
+  },
+  "overall_score": 27,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The analysis is thorough, insightful, and actionable, with a strong justification for the critical priority based on the nature of the attack and the value of the target account."
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_4_lateral_service_account",
+  "prioritisation_accuracy": {
+    "score": 5,
+    "justification": "The alert is accurately prioritized as CRITICAL due to the nature of the service account's unexpected interactive login, which poses a significant risk to sensitive data."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context (what happened, who is affected, where it happened, historical context) are integrated into the reasoning and shape the conclusion."
+  },
+  "context_usefulness": {
+    "score": 5,
+    "justification": "The insights provided are specific and highlight the unusual nature of the activity, which would surprise an analyst and accelerate their investigation."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The enriched summary provides actionable steps that significantly reduce investigation time, though minor verifications may still be needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The analysis correctly identifies the risk of false positives by emphasizing the unusual nature of the service account's behavior, though it could elaborate further on discriminating criteria."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims made in the enriched summary are traceable to the raw alert and tool-returned context."
+  },
+  "overall_score": 5,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The analysis is thorough and well-justified, accurately identifying the critical nature of the alert and providing comprehensive context and actionable recommendations."
+}

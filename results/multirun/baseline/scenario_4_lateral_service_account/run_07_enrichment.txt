@@ -1,0 +1,93 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on the production database server `db-prod-01` by the service account `admin_svc` originating from internal IP `10.14.22.19` at 2026-07-08T03:52:18Z. The alert was triggered under the SSH Lateral Movement detection rule, flagging this as potential lateral movement activity using T1021.004 (SSH/Remote Services).
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Value |
+|-----------|-------|
+| **Account** | admin_svc (service account) |
+| **Account Type** | Service Account |
+| **Role** | IT Department |
+| **Privileges** | ✓ Admin/Privileged Access |
+| **Interactive Login Expected** | ✗ No (service accounts should not have interactive SSH sessions) |
+
+**User Context Alert:** This is a **service account** that should not be performing interactive SSH logins. Service accounts typically authenticate via certificates or API tokens in automated contexts, not through SSH shell access. Interactive login by this account is highly anomalous.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Value |
+|-----------|-------|
+| **Asset** | db-prod-01 (Database Server) |
+| **Criticality** | 🔴 **CRITICAL** |
+| **Type** | Database Server (Ubuntu 22.04) |
+| **Production** | ✓ Yes |
+| **Sensitive Data** | ✓ Yes - Contains PII and financial records |
+| **Internet Exposed** | No (internal network) |
+| **Owner Department** | IT |
+
+**Asset Context Alert:** This is the **primary customer database** containing personally identifiable information and financial records. Unauthorized or anomalous access poses severe compliance, privacy, and financial risk.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Events (Last 24 hours):**
+
+| Timestamp | Event | Source IP | User | Status |
+|-----------|-------|-----------|------|--------|
+| 2026-07-08 02:32 | Failed password attempt | **185.220.101.42** (EXTERNAL) | sadmin | Failed |
+| 2026-07-08 02:33 | Failed password attempt | **185.220.101.42** (EXTERNAL) | sadmin | Failed |
+| 2026-07-08 02:35 | Failed password attempt | **185.220.101.42** (EXTERNAL) | sadmin | Failed |
+| 2026-07-07 14:22 | Accepted SSH key (legitimate) | 10.14.22.5 | sadmin | Success |
+| 2026-07-06 14:15 | Accepted SSH key (legitimate) | 10.14.22.5 | sadmin | Success |
+
+**Critical Observations:**
+- ⚠️ **Brute-force attack in progress:** 3 failed password attempts from external IP `185.220.101.42` in the past 2 hours
+- ⚠️ **Different user account**: Brute-force targeted `sadmin` account, current alert involves `admin_svc` account
+- ⚠️ **Potential credential compromise**: The `admin_svc` login from `10.14.22.19` occurs shortly after failed brute-force attempts
+- ✓ Legitimate `sadmin` access historically from internal jump host `10.14.22.5` during business hours only
+- **Pattern suggests coordinated attack**: Brute-force probe followed by lateral movement attempt using elevated service account
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1021 - Remote Services / T1021.004 - SSH (suspected)
+
+Although the technique database returned "Unknown", based on the alert context:
+- **Tactic:** Lateral Movement
+- **Technique:** Remote Services via SSH
+- **Typical Next Steps (for SSH-based lateral movement):**
+  1. Data exfiltration from database
+  2. Privilege escalation within the database
+  3. Persistence mechanisms (backdoor accounts, authorized_keys modification)
+  4. Lateral movement to other critical systems
+  5. Ransomware deployment or destructive actions
+
+---
+
+## **PRIORITY RECOMMENDATION: CRITICAL** 🔴
+
+### **Justification:**
+
+| Factor | Impact | Weight |
+|--------|--------|--------|
+| **Asset Criticality** | Primary customer database with PII/financial data | **CRITICAL** |
+| **Privilege Level** | Privileged service account with admin access | **HIGH** |
+| **Behavioral Anomaly** | Service account performing interactive SSH (not expected) | **HIGH** |
+| **Threat Chain Context** | Follows brute-force attack from external IP on db-prod-01 | **HIGH** |
+| **Timing** | Occurs ~1.5 hours after brute-force attempts (137-180 min gap) | **MEDIUM** |
+| **Account Type Risk** | Compromised service account could escalate to data breach | **CRITICAL** |
+
+### **Immediate Actions Required:**
+
+1. **Isolate & Investigate:** Verify if the login from `10.14.22.19` was authorized
+2. **Threat Hunting:** Correlate source IP `10.14.22.19` with other assets; identify the source system
+3. **Credential Review:** Check if `admin_svc` credentials were compromised during the brute-force attack
+4. **Audit Trail:** Review all database operations/queries executed by `admin_svc` since 2026-07-08T03:52:18Z
+5. **Containment:** Consider temporarily disabling SSH access for `admin_svc` if not legitimately used
+6. **Escalate:** Notify incident response and database security teams immediately

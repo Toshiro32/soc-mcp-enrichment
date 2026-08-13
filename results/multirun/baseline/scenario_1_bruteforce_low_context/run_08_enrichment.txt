@@ -1,0 +1,77 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute force attack (password guessing) was detected with **10 failed login attempts** against user account `jsmith` on `finance-ws-04` from external source IP `203.0.113.42` at 2026-07-08 03:14:22 UTC. This represents a credential access attack attempting to compromise the account through password enumeration (MITRE T1110.001).
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** jsmith
+- **Role:** Financial Analyst (Finance Department)
+- **Privilege Level:** Standard user (no admin or privileged access)
+- **Account Type:** Standard corporate user account
+- **Manager:** kwilliams
+- **Risk to User:** Moderate - Account credential compromise would expose financial analyst capabilities but limited by lack of elevated privileges.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** finance-ws-04
+- **Type:** User workstation (Ubuntu 22.04)
+- **Criticality Level:** **LOW**
+- **Production Status:** Non-production asset
+- **Sensitive Data:** None contained on this asset
+- **Internet Exposure:** Not internet-exposed
+- **Owner Department:** Finance
+
+**Asset Risk Assessment:** Low risk from confidentiality/data perspective, but compromised workstation could serve as pivot point for lateral movement within Finance network.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent authentication history shows **normal, legitimate business patterns:**
+- ✅ 3 successful authenticated sessions from consistent internal IP `10.44.1.22` (business hours: 09:02, 09:11, 17:31 on prior days)
+- ✅ Most recent successful login: 2026-07-08 09:14:00 UTC from internal network
+- ⚠️ **Critical Anomaly:** Failed brute force attempt occurred at 03:14:22 UTC (before legitimate morning login) from external IP `203.0.113.42`
+- **Note:** No prior failed authentication attempts in history; this is a first-time attack pattern against this account
+
+**Behavioral Anomaly:** The 10 failed attempts from an external IP during off-hours (03:14 UTC) contrast sharply with normal access patterns from internal corporate network during business hours.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Value |
+|-----------|-------|
+| **Technique** | T1110 - Brute Force |
+| **Sub-technique** | T1110.001 - Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversary attempting common passwords against known account |
+| **Severity Indicator** | High |
+| **Typical Next Steps** | T1078 - Valid Accounts (account compromise → authentication) |
+
+**Attacker Intent Chain:** If brute force succeeds, attacker would likely pivot to using valid credentials for lateral movement, data exfiltration, or malware deployment.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+| Factor | Assessment | Weight |
+|--------|-----------|--------|
+| **Threat Severity** | Active credential attack (brute force) targeting known user | ⚠️⚠️⚠️ |
+| **Attack Success Probability** | Low-Medium (10 attempts against password guessing may indicate weak password, but no successful match yet) | ⚠️⚠️ |
+| **User Risk Level** | Standard user, no elevated privilege (limits blast radius if compromised) | ✓ Mitigating |
+| **Asset Sensitivity** | Low criticality, non-production, no sensitive data | ✓ Mitigating |
+| **Historical Context** | **First-time attack pattern** - anomalous external source, off-hours timing, contrasts with normal internal access | ⚠️⚠️⚠️ |
+| **Attack Sophistication** | Low-medium (generic brute force, not targeted spear attack) | ✓ Mitigating |
+
+**Justification Summary:**  
+Although the targeted asset and user have low sensitivity, this represents **active external threat activity** against a known employee account with clear malicious intent. The off-hours timing and external IP address indicate this is not a legitimate failed login scenario. Recommend immediate password reset and monitoring for:
+1. Subsequent login attempts from same IP
+2. Any successful authentication following this attack
+3. Lateral movement from this workstation
+
+The HIGH priority reflects operational security best practices: never ignore active brute force attacks, even against low-privilege users, as they may be reconnaissance for broader compromise.

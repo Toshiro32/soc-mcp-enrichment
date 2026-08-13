@@ -1,0 +1,331 @@
+{
+  "config": "large",
+  "scenarios": {
+    "scenario_1_bruteforce_low_context": {
+      "n_runs": 10,
+      "priority_stability": 1.0,
+      "priority_distribution": {
+        "HIGH": 10
+      },
+      "modal_priority": "HIGH",
+      "overall_score": {
+        "n": 10,
+        "mean": 3.96,
+        "stdev": 0.08,
+        "min": 3.8,
+        "max": 4.0
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 3.8,
+          "stdev": 0.42,
+          "min": 3,
+          "max": 4
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    },
+    "scenario_2_bruteforce_critical_context": {
+      "n_runs": 10,
+      "priority_stability": 1.0,
+      "priority_distribution": {
+        "CRITICAL": 10
+      },
+      "modal_priority": "CRITICAL",
+      "overall_score": {
+        "n": 10,
+        "mean": 4.08,
+        "stdev": 0.14,
+        "min": 4.0,
+        "max": 4.4
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4.3,
+          "stdev": 0.48,
+          "min": 4,
+          "max": 5
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 4.1,
+          "stdev": 0.32,
+          "min": 4,
+          "max": 5
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    },
+    "scenario_3_privesc_standard_user": {
+      "n_runs": 10,
+      "priority_stability": 0.9,
+      "priority_distribution": {
+        "HIGH": 9,
+        "MEDIUM": 1
+      },
+      "modal_priority": "HIGH",
+      "overall_score": {
+        "n": 10,
+        "mean": 4.0,
+        "stdev": 0.0,
+        "min": 4.0,
+        "max": 4.0
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    },
+    "scenario_4_lateral_service_account": {
+      "n_runs": 10,
+      "priority_stability": 1.0,
+      "priority_distribution": {
+        "CRITICAL": 10
+      },
+      "modal_priority": "CRITICAL",
+      "overall_score": {
+        "n": 10,
+        "mean": 4.22,
+        "stdev": 0.3,
+        "min": 4.0,
+        "max": 5.0
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 4.1,
+          "stdev": 0.32,
+          "min": 4,
+          "max": 5
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4.1,
+          "stdev": 0.32,
+          "min": 4,
+          "max": 5
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4.1,
+          "stdev": 0.32,
+          "min": 4,
+          "max": 5
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4.4,
+          "stdev": 0.52,
+          "min": 4,
+          "max": 5
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 4.4,
+          "stdev": 0.52,
+          "min": 4,
+          "max": 5
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    },
+    "scenario_5_contractor_on_prod": {
+      "n_runs": 10,
+      "priority_stability": 1.0,
+      "priority_distribution": {
+        "HIGH": 10
+      },
+      "modal_priority": "HIGH",
+      "overall_score": {
+        "n": 10,
+        "mean": 4.0,
+        "stdev": 0.0,
+        "min": 4.0,
+        "max": 4.0
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    },
+    "scenario_6_account_creation_dc": {
+      "n_runs": 10,
+      "priority_stability": 0.5,
+      "priority_distribution": {
+        "CRITICAL": 5,
+        "HIGH": 5
+      },
+      "modal_priority": "CRITICAL",
+      "overall_score": {
+        "n": 10,
+        "mean": 3.96,
+        "stdev": 0.16,
+        "min": 3.8,
+        "max": 4.2
+      },
+      "dimensions": {
+        "prioritisation_accuracy": {
+          "n": 10,
+          "mean": 3.6,
+          "stdev": 0.52,
+          "min": 3,
+          "max": 4
+        },
+        "context_completeness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "context_usefulness": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        },
+        "investigation_time_reduction": {
+          "n": 10,
+          "mean": 4.2,
+          "stdev": 0.42,
+          "min": 4,
+          "max": 5
+        },
+        "false_positive_identification": {
+          "n": 10,
+          "mean": 4,
+          "stdev": 0.0,
+          "min": 4,
+          "max": 4
+        }
+      },
+      "hallucination_fails": 0,
+      "hallucination_rate": 0.0
+    }
+  }
+}

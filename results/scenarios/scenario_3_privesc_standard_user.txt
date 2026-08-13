@@ -1,0 +1,104 @@
+=== MODE: SCENARIOS ===
+=== EXPECTED PRIORITY: MEDIUM ===
+
+=== RAW ALERT ===
+{
+  "alert_id": "synthetic_003",
+  "rule_name": "Privilege Escalation via Sudo Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "finance-ws-04",
+  "reason": "sudo command executed as root on finance-ws-04",
+  "mitre_technique": "T1548",
+  "mitre_subtechnique": "T1548.003",
+  "threshold_count": 1,
+  "target_user": "jsmith",
+  "timestamp": "2026-07-08T14:23:05.000Z"
+}
+
+=== ENRICHED SUMMARY ===
+## Enriched Alert Analysis: Privilege Escalation via Sudo
+
+---
+
+### **WHAT Happened**
+A `sudo` command was executed with root privileges on finance-ws-04 by user jsmith at 2026-07-08 14:23:05 UTC. This triggers detection of potential privilege escalation via the **Sudo and Sudo Caching** technique (T1548.003), where users with sudo permissions can escalate their privileges to execute commands as root.
+
+---
+
+### **WHO is Affected**
+- **User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Account Type:** Standard User (non-privileged)
+- **Privilege Level:** Non-admin; no privileged access configured
+- **Manager:** kwilliams
+- **Risk Assessment:** User should NOT have sudo access configured. This represents an anomaly for a standard financial analyst account.
+
+---
+
+### **WHERE it Happened**
+- **Hostname:** finance-ws-04
+- **Asset Type:** User Workstation
+- **OS:** Ubuntu 22.04
+- **Criticality:** Low
+- **Production Status:** Non-production
+- **Sensitive Data:** None stored on this asset
+- **Internet Exposure:** Not internet-exposed (internal network only)
+- **Owner Department:** Finance
+
+---
+
+### **HISTORICAL CONTEXT**
+**Event Count (24h):** 4 recent events found
+
+| Timestamp | Event |
+|-----------|-------|
+| 2026-07-08 09:14:00 | SSH login accepted for jsmith from 10.44.1.22 |
+| 2026-07-07 17:31:00 | Session closed for jsmith |
+| 2026-07-07 09:02:00 | SSH login accepted for jsmith from 10.44.1.22 |
+| 2026-07-06 09:11:00 | SSH login accepted for jsmith from 10.44.1.22 |
+
+**Key Observations:**
+- Regular business-hours SSH logins from consistent internal IP (10.44.1.22)
+- No prior failed authentication attempts
+- Pattern suggests routine remote access; **however, sudo execution on a standard user account is highly anomalous**
+- No evidence of lateral movement or post-exploitation activity in 24-hour window
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1548.003 - Sudo and Sudo Caching
+- **Tactic:** Privilege Escalation
+- **Description:** Adversaries exploit sudo misconfiguration or sudo cache to execute arbitrary commands as root
+- **Severity Indicator:** High
+- **Typical Next Steps:**
+  - T1055 - Process Injection (in-memory manipulation with root privileges)
+  - T1070 - Indicator Removal (cleanup/log tampering with elevated access)
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Asset has **low criticality** and is non-production
+- Asset does **not contain sensitive data**
+- No internet exposure
+- User account is standard (non-admin), suggesting configuration anomaly rather than compromise
+- Historical logins are normal and from consistent internal source
+- Single occurrence (threshold = 1); no escalating pattern
+
+⚠️ **Concerning Factors:**
+- A standard financial analyst account should **NOT have sudo access**
+- Sudo escalation to root is a classic privilege escalation vector
+- Could indicate misconfiguration, unauthorized sudoers file modification, or account compromise
+- If compromised, attacker gains root access for lateral movement or data exfiltration
+
+**Recommended Actions:**
+1. **Immediate:** Verify sudoers file on finance-ws-04—check if jsmith entry is legitimate or unauthorized
+2. **Verification:** Contact jsmith's manager (kwilliams) to confirm if sudo execution was authorized/necessary
+3. **Investigation:** Audit what commands were executed via sudo; check /var/log/auth.log for full command history
+4. **Remediation:** If unauthorized, remove jsmith from sudoers and review sudo access across Finance department workstations
+5. **Escalate if:** Commands executed were sensitive (file access, user management, log manipulation)

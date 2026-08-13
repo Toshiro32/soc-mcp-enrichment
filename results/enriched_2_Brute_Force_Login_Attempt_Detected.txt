@@ -1,0 +1,80 @@
+=== RAW ALERT ===
+{
+  "alert_id": "1362d3e98eeb94a3200b22c24aa04751a929548c64729e5fcfd4bfdfa0c88f9a",
+  "rule_name": "Brute Force Login Attempt Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Brute Force Login Attempt Detected.",
+  "mitre_technique": "T1110",
+  "mitre_subtechnique": "T1110.001",
+  "threshold_count": 10,
+  "timestamp": "2026-06-25T11:05:57.254Z"
+}
+
+=== ENRICHED SUMMARY ===
+---
+
+## ENRICHED ALERT ANALYSIS
+
+### 🎯 WHAT HAPPENED
+A brute force login attempt was detected on the host with **10+ failed authentication attempts** triggering automated alerts. The SSH daemon (sshd) logged multiple connection attempts followed by disconnections, consistent with password guessing attack behavior.
+
+### 👤 WHO IS AFFECTED
+- **Username**: fakeuser (attacker profile - non-existent user)
+- **Role**: Unknown
+- **Privileges**: Non-privileged user (no admin or elevated access)
+- **Impact**: No legitimate user context; indicates external attack attempt rather than insider threat
+
+### 📍 WHERE IT HAPPENED
+- **Host**: youssef-VirtualBox
+- **Asset Criticality**: **LOW**
+- **Asset Type**: Development Workstation
+- **OS**: Ubuntu 22.04
+- **Production**: No
+- **Sensitive Data**: Not stored on this asset
+- **Owner**: youssef (development team member)
+
+### 📊 HISTORICAL CONTEXT
+Recent events show legitimate SSH session activity:
+- Session disconnections logged at 2026-06-25T11:06:27
+- Authenticated user: `youssef` (127.0.0.1 - local loopback)
+- No evidence of successful breach or privilege escalation
+- Attack appears to be from external source attempting password guessing
+- Legitimate user activity appears normal with clean session termination
+
+### 🎖️ MITRE ATT&CK CONTEXT
+- **Technique**: T1110.001 - Brute Force / Password Guessing
+- **Tactic**: Credential Access
+- **Description**: Adversary attempting common password combinations against user accounts
+- **Typical Next Steps**: 
+  - T1078 (Valid Accounts) - If credentials are successfully obtained
+  - Further lateral movement or privilege escalation
+- **Severity Indicator**: HIGH (part of active attack chain)
+
+### ⚠️ PRIORITY RECOMMENDATION
+
+**PRIORITY: MEDIUM**
+
+**Justification:**
+- ✅ **Mitigating Factors**:
+  - Asset criticality is LOW (development workstation, non-production)
+  - No sensitive data stored on target
+  - No successful authentication detected
+  - No legitimate user compromise indicated
+  - Attack source appears to be from 127.0.0.1 (may be local/controlled)
+  
+- ⚠️ **Escalation Triggers**:
+  - Brute force activity still indicates active attack attempt
+  - SSH is exposed to attack (even from loopback)
+  - If pattern repeats or escalates to production assets, elevate to HIGH
+  - Should trigger defensive response (rate limiting, IP blocking, account lockout)
+
+**Recommended Actions**:
+1. ✓ Implement SSH rate limiting/fail2ban on youssef-VirtualBox
+2. ✓ Review SSH configuration (disable root login, use key-based auth)
+3. ✓ Monitor for similar attacks on production systems
+4. ✓ Verify legitimate user (youssef) is aware if external access is expected
+5. ✓ Consider isolating development VirtualBox from network if not needed
+
+---

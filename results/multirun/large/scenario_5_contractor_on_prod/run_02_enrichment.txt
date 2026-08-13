@@ -1,0 +1,106 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ALERT OVERVIEW
+**Alert ID:** synthetic_005  
+**Rule:** Suspicious Account Behaviour - Valid Account Login Detected  
+**Timestamp:** 2026-07-08 23:41:33 UTC  
+**Initial Severity:** Medium (Risk Score: 47)
+
+---
+
+### 🎯 WHAT HAPPENED
+A successful SSH login was detected for user `contractor_01` connecting from internal IP `10.44.7.98` to production web server `web-prod-01` at **23:41 UTC (late night)**. This represents valid credential usage (MITRE T1078) but exhibits **significant behavioral deviation** from established patterns.
+
+---
+
+### 👤 WHO IS AFFECTED
+
+**User: contractor_01**
+- **Role:** External Contractor (Engineering Department)
+- **Account Type:** Contractor (temporary)
+- **Privilege Level:** Non-admin, no privileged access
+- **Access Expiration:** 2026-09-30
+- **Manager:** tbrown
+- **Risk Assessment:** Limited privileges, but contractor accounts are higher-risk targets for compromise or credential theft
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+
+**Asset: web-prod-01**
+- **Criticality:** HIGH
+- **Type:** Web Server (Ubuntu 22.04)
+- **Production Status:** ✅ **PRODUCTION SYSTEM**
+- **Internet Exposure:** ✅ **PUBLIC-FACING** (corporate website)
+- **Sensitive Data:** No
+- **Owner:** IT Department
+- **Impact Potential:** High visibility public asset; compromise could affect corporate reputation and service availability
+
+---
+
+### 📊 HISTORICAL CONTEXT
+
+**Baseline Pattern Analysis (Past 3 days):**
+- **Normal Access Pattern:** contractor_01 regularly accesses web-prod-01 during **business hours (10:00-17:00 UTC)**
+- **Consistent Source IP:** All previous logins originated from `10.44.7.42`
+- **Previous Events:**
+  - 2026-07-08 10:12 UTC from 10.44.7.42 ✅
+  - 2026-07-07 11:45 UTC from 10.44.7.42 ✅
+  - 2026-07-06 10:33 UTC from 10.44.7.42 ✅
+
+**⚠️ ANOMALIES DETECTED:**
+1. **Time Deviation:** Login at 23:41 UTC (late night) vs. normal 10:00-17:00 UTC window
+2. **Source IP Change:** New source IP `10.44.7.98` vs. established `10.44.7.42`
+3. **Combined Deviation:** Both time AND source IP anomalies occurring simultaneously
+
+---
+
+### 🎭 MITRE ATT&CK CONTEXT
+
+**Technique:** T1078 - Valid Accounts  
+**Tactic:** Defense Evasion  
+**Description:** Adversaries leverage legitimate credentials to gain access or maintain persistence while evading detection by blending in with normal activity.
+
+**Typical Attack Progression:**
+- **Next Steps:** 
+  - T1021 (Remote Services) - Lateral movement to other systems
+  - T1098 (Account Manipulation) - Persistence through account modification
+  
+**Why This Matters:** Valid account usage is difficult to detect because authentication is technically legitimate. Behavioral anomalies (time, source IP) are key indicators of potential compromise.
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+
+✅ **Elevating Factors:**
+1. **High-Criticality Production Asset:** Internet-facing production web server with public visibility
+2. **Significant Behavioral Deviation:** Simultaneous anomalies in both access time (13+ hours outside normal window) and source IP
+3. **Contractor Account Risk:** External contractor accounts are prime targets for credential theft and social engineering
+4. **Late-Night Access Pattern:** Off-hours access to production systems is a common indicator of unauthorized activity
+5. **Internet-Exposed Asset:** Compromise could lead to defacement, malware distribution, or data exfiltration affecting public-facing services
+
+⚖️ **Mitigating Factors:**
+1. Non-privileged account (no admin rights)
+2. No sensitive data on asset
+3. Valid authentication method (publickey SSH)
+
+**RECOMMENDATION:** This alert warrants **immediate investigation** despite the non-privileged nature of the account. The combination of behavioral anomalies on a high-criticality, internet-facing production asset poses significant business risk.
+
+---
+
+### 📋 SUGGESTED IMMEDIATE ACTIONS
+
+1. **Verify Legitimacy:** Contact contractor_01's manager (tbrown) and the contractor directly to confirm authorized after-hours work
+2. **Source IP Investigation:** Identify what system/location `10.44.7.98` represents and why it differs from the normal `10.44.7.42`
+3. **Session Review:** Examine active/recent sessions for contractor_01 on web-prod-01 for suspicious commands or file access
+4. **Account Status:** Verify no recent password changes or authentication method modifications
+5. **Network Context:** Check if other users are accessing from `10.44.7.98` or if this IP has a legitimate business purpose
+6. **Lateral Movement Check:** Monitor for any subsequent access attempts to other systems from web-prod-01
+
+---
+
+**Investigation Priority:** Respond within 30 minutes during business hours; immediate response if other indicators emerge.

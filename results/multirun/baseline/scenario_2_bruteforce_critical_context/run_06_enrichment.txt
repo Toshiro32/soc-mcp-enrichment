@@ -1,0 +1,66 @@
+---
+
+## ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force password-guessing attack (T1110.001 - Credential Access) targeting the production database system was detected with **15 failed login attempts** against the `sadmin` account originating from external IP `185.220.101.42`. The attack occurred via SSH and began at 2026-07-08T02:32:00Z, with three confirmed failed attempts logged in the historical data within a 3-minute window.
+
+---
+
+### **WHO IS AFFECTED**
+**Target Account: `sadmin`**
+- **Role**: System Administrator (privileged access account)
+- **Department**: IT
+- **Account Type**: Admin user with full privileged access
+- **Risk Level**: HIGH – this is a highly sensitive account used for critical infrastructure management
+- **Attack Pattern**: Account has no legitimate password-based access history; normal access is via SSH public key authentication from internal jump host (10.14.22.5)
+
+---
+
+### **WHERE IT HAPPENED**
+**Target Asset: `db-prod-01`**
+- **Criticality**: 🔴 **CRITICAL** – Primary production database
+- **Type**: Database Server (Ubuntu 22.04)
+- **Sensitive Data**: ✓ YES – Contains customer PII and financial records
+- **Production Status**: ✓ YES – Active production environment
+- **Network Exposure**: Not internet-exposed (but attack originated from external IP – indicates potential network perimeter bypass or compromised intermediate system)
+- **Owner**: IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+✓ **Related Events Found** (5 events in past 24 hours):
+- **Baseline Pattern**: `sadmin` account uses SSH public key authentication exclusively, with successful logins from internal jump host 10.14.22.5 on 2026-07-07 and 2026-07-06 during business hours
+- **Anomalous Activity**: Three confirmed failed password attempts from 185.220.101.42 between 02:32–02:35 UTC on 2026-07-08 (all within 3 minutes)
+- **Inference**: This represents a **significant departure from normal behavior**. The adversary appears to have knowledge of or is specifically targeting the privileged `sadmin` account using password-guessing tactics.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique**: T1110.001 – Password Guessing (under Credential Access tactic)
+- **Objective**: Obtain valid credentials by attempting common or dictionary passwords
+- **Severity Indicator**: HIGH
+- **Typical Next Steps After Success**: 
+  - **T1078 – Valid Accounts**: Use compromised credentials for legitimate system access, lateral movement, and persistence
+- **Escalation Risk**: If successful, attacker gains **System Administrator privileges** on a **CRITICAL production database** containing sensitive customer data
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **Target Sensitivity**: Attack targets a highly privileged admin account (`sadmin`) with full database access
+2. **Asset Criticality**: Production database containing customer PII and financial records (regulatory exposure: GDPR, PCI-DSS, SOX)
+3. **Attack Vector**: Active brute force from external IP suggests determined adversary with network path to production infrastructure
+4. **Blast Radius**: Compromise would enable data exfiltration, manipulation, or destruction at scale
+5. **Baseline Violation**: Attack deviates sharply from normal key-based authentication patterns
+6. **No Account Lockout Evident**: 15 attempts succeeded without triggering account lockout mechanisms (defense gap)
+
+**Immediate Actions Required:**
+- ✓ Force immediate password reset for `sadmin` account
+- ✓ Enable account lockout policy (if not already active)
+- ✓ Block source IP 185.220.101.42 at perimeter
+- ✓ Review firewall logs for how external IP reached db-prod-01
+- ✓ Audit all successful `sadmin` logins in past 48 hours
+- ✓ Enable MFA on administrative accounts
+- ✓ Escalate to Incident Response team immediately

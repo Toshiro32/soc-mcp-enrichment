@@ -1,0 +1,73 @@
+---
+
+## ENRICHED ALERT ANALYSIS
+
+### **WHAT HAPPENED**
+A new local user account named `backup_svc` was created on the primary Active Directory domain controller (`domain-controller-01`) by the user `sadmin` at 2026-07-08 04:17:52 UTC. The account creation was detected via MITRE ATT&CK technique T1136.001 (Local Account Creation).
+
+### **WHO IS AFFECTED**
+- **Actor**: `sadmin` 
+  - **Role**: System Administrator
+  - **Department**: IT
+  - **Privilege Level**: Privileged (admin_user account with full administrative access)
+  - **Authorization**: Legitimate privileged account with authority to create accounts
+  
+- **New Account Created**: `backup_svc`
+  - **Type**: Service account (implied by naming convention)
+  - **Status**: Newly provisioned
+
+### **WHERE IT HAPPENED**
+- **Asset**: `domain-controller-01` (Primary AD Domain Controller)
+- **Criticality**: **CRITICAL** - This is the primary Active Directory domain controller
+- **OS**: Windows Server 2022
+- **Production Status**: Production environment
+- **Contains Sensitive Data**: Yes (Active Directory stores all domain credentials, user identities, and organizational structure)
+- **Internet Exposed**: No (not internet-facing; internal only)
+- **Ownership**: IT Department
+
+### **HISTORICAL CONTEXT**
+The past 24-hour activity log shows:
+- **4 recent events** on this domain controller
+- **Typical pattern**: Scheduled AD replication tasks running successfully on 2026-07-07 and 2026-07-06
+- **User activity**: `sadmin` has SSH access patterns consistent with normal administrative sessions (2026-07-07 09:45 and 2026-07-06 10:12 from IP 10.14.22.5)
+- **Key Finding**: **No prior account creation events detected** — this is the first account creation action by sadmin in the monitored history
+
+**Note**: Account creation on a domain controller during off-hours (04:17 UTC) is outside the typical business-hours administrative activity pattern observed for this user.
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1136 — Create Account (parent technique)
+- **Sub-technique**: T1136.001 — Local Account Creation
+- **Tactic**: Persistence (adversaries create accounts to maintain long-term access)
+- **Typical Next Steps**: 
+  - Account privilege escalation
+  - Addition to sensitive groups (Domain Admins, Administrators)
+  - Use of the service account for lateral movement
+  - Persistence mechanisms (scheduled tasks, logon scripts)
+
+**Context**: While `sadmin` is a legitimately privileged administrator, the creation of a service account on the domain controller—particularly outside standard business hours—warrants investigation to confirm this is authorized maintenance.
+
+---
+
+## **PRIORITY RECOMMENDATION: HIGH**
+
+### Justification:
+
+**Escalating Factors:**
+1. ✅ **Critical Asset**: Primary domain controller compromise would have organization-wide impact
+2. ✅ **Privileged Actor**: `sadmin` has admin rights, reducing technical obstacles but requiring authorization verification
+3. ✅ **Anomalous Timing**: Account creation occurred at 04:17 UTC (likely 23:17 PDT/02:17 EDT)—outside documented business-hour patterns
+4. ✅ **No Prior History**: No account creation events in recent history; this is a first-time action
+5. ✅ **Sensitive Data Access**: Domain controller hosts all AD credentials and organizational structure
+6. ✅ **Persistence Indicator**: Service account naming convention combined with DC location suggests potential persistence mechanism
+
+**Mitigating Factors:**
+- Actor is legitimately authorized (system_administrator role with proper privileges)
+- Asset is not internet-exposed (reduces immediate external threat surface)
+- No suspicious lateral movement or privilege escalation detected *yet*
+
+**Recommended Investigation Steps:**
+1. **Verify Authorization**: Contact `sadmin`'s manager (`it_director`) to confirm this account creation was authorized
+2. **Examine Account Properties**: Check `backup_svc` group memberships, especially for sensitive groups (Domain Admins, Enterprise Admins)
+3. **Review Justification**: Determine business purpose (backup automation, legitimate service account, etc.)
+4. **Monitor Next Actions**: Track any privilege escalation, group additions, or resource access by the new account
+5. **Check Access Methods**: Verify if `backup_svc` is being used from unexpected network locations

@@ -1,0 +1,72 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A brute force attack targeting credential access was detected on `db-prod-01` at 2026-07-08T02:47:11Z. The attack used **password guessing** (T1110.001) with 15 failed login attempts against the `sadmin` account via SSH from external source IP `185.220.101.42`. The attack occurred over approximately 15 minutes (02:32–02:35Z window visible in logs).
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account**: `sadmin` (system administrator)
+- **Privilege Level**: ADMIN - Full privileged access rights
+- **Account Type**: Administrative user with elevated system privileges
+- **Department**: IT
+- **Risk Impact**: High—compromise of this account would grant complete control over production database systems
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: `db-prod-01` (Production Database Server)
+- **Criticality Level**: **CRITICAL**
+- **Data at Risk**: Customer database containing **PII and financial records**
+- **Production Status**: Yes—primary customer-facing database
+- **Network Exposure**: Not internet-exposed (but attack originated from external IP 185.220.101.42)
+- **Implications**: Unauthorized access to this asset would result in mass data breach, financial exposure, and regulatory violations
+
+---
+
+### **HISTORICAL CONTEXT**
+✓ **Legitimate baseline established**: `sadmin` historically authenticates via SSH public key from internal jump host `10.14.22.5` during business hours (last seen 2026-07-07T14:22:00Z and 2026-07-06T14:15:00Z).
+
+⚠ **ANOMALOUS ACTIVITY DETECTED**: 
+- Current attack uses password-based SSH authentication (not the expected key-based method)
+- Source IP is external (185.220.101.42), not the expected internal jump host
+- Timing is consistent within the brute force window but deviates from normal access patterns
+- **Five related events** in the 24-hour window, all password failures from the external IP
+
+**Conclusion**: This is NOT a case of a legitimate administrator fat-fingering credentials. The attack pattern is deliberate and coordinated.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Field | Value |
+|-------|-------|
+| **Technique** | T1110.001 - Brute Force: Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversary attempting common/weak passwords to gain unauthorized access |
+| **Severity Indicator** | HIGH |
+| **Typical Next Steps** | T1078 - Valid Accounts (lateral movement, persistence, data exfiltration once credential is compromised) |
+
+**Threat Chain**: If the attacker succeeds in guessing the password, they will immediately pivot to establish persistence and begin unauthorized database access (T1078), which could lead to data exfiltration or destructive actions.
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification**:
+1. **Attack Target**: System administrator account with full privileges to a critical production database
+2. **Data Sensitivity**: Asset contains customer PII and financial records (regulatory exposure: GDPR, CCPA, PCI-DSS)
+3. **Confirmed Threat**: Attack pattern is active, deliberate, and ongoing—not accidental failed logins
+4. **Baseline Deviation**: Attack deviates significantly from legitimate access patterns (external IP, password auth vs. key auth)
+5. **Rapid Escalation Risk**: Successful compromise would grant immediate database access with no additional privilege escalation needed
+6. **Incident Readiness**: No evidence of successful compromise yet, but window for prevention is closing
+
+**Recommended Immediate Actions**:
+- 🛑 **Block** source IP `185.220.101.42` at network perimeter immediately
+- 🔐 **Force password reset** for `sadmin` account
+- 👁️ **Enable enhanced monitoring** on `db-prod-01` for successful logins, database access changes
+- 📞 **Notify IT Director** (sadmin's manager) to verify if account compromise is possible
+- 🔍 **Investigate jump host** `10.14.22.5` to confirm it is not compromised (potential lateral movement vector)
+- 📋 **Review database access logs** for any unauthorized queries in the past 24 hours
+- 🚨 **Escalate to incident response team** for forensic analysis and potential law enforcement notification if compromise is confirmed

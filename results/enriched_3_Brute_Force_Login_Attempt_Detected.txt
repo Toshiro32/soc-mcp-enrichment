@@ -1,0 +1,90 @@
+=== RAW ALERT ===
+{
+  "alert_id": "1083749f3543a73c8b23e1db46cca94d17a27affab9644e77c9b358c7ba9b016",
+  "rule_name": "Brute Force Login Attempt Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Brute Force Login Attempt Detected.",
+  "mitre_technique": "T1110",
+  "mitre_subtechnique": "T1110.001",
+  "threshold_count": 10,
+  "timestamp": "2026-06-24T18:03:36.439Z"
+}
+
+=== ENRICHED SUMMARY ===
+## 🔍 ENRICHED ALERT ANALYSIS
+
+### **WHAT Happened**
+A brute force login attack was detected on the system, with **10+ failed login attempts** recorded at 2026-06-24 18:03:36 UTC. The attack specifically targets the Password Guessing vector (MITRE T1110.001), where an attacker attempted multiple password combinations against user accounts to gain unauthorized access.
+
+---
+
+### **WHO is Affected**
+- **Attack Target User**: `fakeuser` (unknown role/department)
+- **Privilege Level**: Non-privileged, no admin or administrative access
+- **Risk Profile**: Unknown user attempting credential-based access - potential external threat vector
+
+---
+
+### **WHERE it Happened**
+- **Asset**: `youssef-VirtualBox`
+- **Type**: Development Workstation (Ubuntu 22.04)
+- **Criticality Level**: **LOW** ✓
+- **Production Status**: Non-production environment
+- **Sensitive Data**: None stored
+- **Owner**: youssef
+
+**Containment Note**: Low criticality asset reduces immediate operational impact, but still requires investigation for lateral movement potential.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent events (past 24 hours) show:
+- **5 total events** recorded on this host
+- **Normal activity pattern**: Routine CRON job executions (root session management)
+- **Last significant event**: systemd-logind session removal at 18:12:00 UTC
+- **No correlated authentication failures** visible in recent logs prior to alert
+
+**Assessment**: Limited historical evidence of prior compromise or suspicious activity. The brute force attempt appears isolated but suspicious given lack of expected user activity.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+
+| Field | Value |
+|-------|-------|
+| **Technique** | T1110.001 - Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Adversaries attempt common passwords against accounts to gain access |
+| **Severity Indicator** | HIGH |
+| **Typical Next Steps** | T1078 - Valid Accounts (privilege escalation/lateral movement if successful) |
+
+**Critical Implication**: If the brute force attack succeeds, attacker would attempt to:
+1. Establish persistent access via valid credentials
+2. Escalate privileges (particularly to root given Ubuntu environment)
+3. Potentially pivot to other network resources
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+## 🔴 **HIGH PRIORITY**
+
+**Justification:**
+1. ✅ **Active Attack Detected**: 10+ failed login attempts represent active threat engagement
+2. ⚠️ **Credential Access Tactic**: Brute force is a foundational attack technique with clear escalation path (T1078)
+3. ✓ **Contained Asset**: Non-production workstation limits blast radius but doesn't justify dismissal
+4. 🚨 **Unknown Attacker**: "fakeuser" suggests external or unauthorized internal actor
+5. 📊 **Proactive Escalation Risk**: Success would enable account takeover and privilege escalation to root
+
+**Recommended Actions:**
+1. **Immediate**: Block login attempts at authentication layer; implement rate limiting
+2. **Investigation**: Determine attack source (IP address, geographic origin)
+3. **Forensics**: Review failed login logs to identify targeted accounts
+4. **Hardening**: Enforce strong password policy and multi-factor authentication (MFA)
+5. **Monitoring**: Escalate alert if similar patterns detected on production systems
+
+---
+
+**Alert ID**: 1083749f3543a73c8b23e1db46cca94d17a27affab9644e77c9b358c7ba9b016

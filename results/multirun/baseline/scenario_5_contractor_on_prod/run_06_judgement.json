@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_5_contractor_on_prod",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommendation of HIGH priority aligns with the context of a high-criticality asset and clear behavioral anomaly, although it does not provide unusually insightful justification."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four context types (who, what, where, historical context) are integrated and shape the conclusion effectively."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The insights provided are directly relevant and shape the recommendation, particularly regarding the behavioral anomaly and the nature of the contractor account."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommendations allow for strong reduction in investigation time, requiring only minor verifications."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The risk of false positives is correctly identified, noting the legitimate nature of the login but emphasizing the anomaly."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and enriched context."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The analysis is thorough and well-structured, providing a strong basis for the recommended priority. However, the justification for the priority could be more insightful."
+}

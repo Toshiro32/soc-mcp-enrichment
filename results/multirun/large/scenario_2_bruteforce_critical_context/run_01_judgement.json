@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_2_bruteforce_critical_context",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommended priority is CRITICAL, which matches the expected priority. The justification is sound, focusing on the critical nature of the asset, the privileged account targeted, and the deviation from baseline behavior. However, the justification could apply to any brute force attempt on a critical system, lacking unique insights."
+  },
+  "context_completeness": {
+    "score": 4,
+    "justification": "All four context types are present: what happened, who is affected, where it happened, and historical context. The historical context is particularly well-integrated, but the MITRE context is somewhat decorative."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The context provided is directly relevant and shapes the recommendation, particularly the historical context and the identification of the deviation from baseline behavior. However, the MITRE context is less impactful."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The response provides specific immediate actions and detailed context that would significantly reduce investigation time. Only minor verifications, such as confirming account integrity, are needed."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "Correctly identifies the risk of false positives by highlighting the deviation from baseline behavior and the use of an external IP, which are strong indicators against a false positive."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert or the enriched summary. No hallucinations detected."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "CRITICAL",
+  "summary": "The alert is prioritized as CRITICAL due to the targeting of a highly privileged account on a critical production database. The context is comprehensive and useful, providing clear actions to reduce investigation time. False positive risk is correctly identified, and no hallucinations are present."
+}

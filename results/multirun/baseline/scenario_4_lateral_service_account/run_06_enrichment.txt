@@ -1,0 +1,98 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login was logged on the production database server (db-prod-01) using the service account `admin_svc` from internal source IP 10.14.22.19 at 2026-07-08 03:52:18 UTC. The alert classifies this as potential lateral movement activity. This represents a SSH connection to a critical production asset using privileged credentials.
+
+**Critical context:** The alert appears misclassified—the user account involved is `admin_svc`, but the historical events show the actual account activity involves `sadmin` (different user), suggesting possible lateral movement from another compromised account or credential misuse.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account:** `admin_svc` (service account)
+  - **Role:** Service Account (IT Department)
+  - **Privileges:** Admin-level, Privileged Access enabled
+  - **Account Type:** Non-interactive service account
+  - **Expected Behavior:** Should NOT have interactive logins; automated/daemon-only usage expected
+  - **Risk Factor:** ⚠️ **ANOMALOUS** — Interactive SSH login to a non-interactive service account is highly suspicious
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01` (Database Server)
+  - **Criticality:** **CRITICAL** — Primary customer database
+  - **Type:** Database Server (Ubuntu 22.04 LTS)
+  - **Production Status:** **PRODUCTION**
+  - **Sensitive Data:** **YES** — Contains PII and financial records
+  - **Internet Exposure:** No (internal asset)
+  - **Owner Department:** IT
+  - **Impact Scope:** Compromise of this asset affects customer confidentiality, integrity, and availability
+
+---
+
+### **HISTORICAL CONTEXT**
+**5 recent events detected (past 24 hours):**
+
+1. **2026-07-08 03:52:18 UTC** — ⚠️ Successful SSH login by `admin_svc` from 10.14.22.19 (CURRENT ALERT)
+
+2. **2026-07-08 02:32-02:35 UTC** — 🚨 **Three failed password attempts for `sadmin` from external IP 185.220.101.42** — indicates brute-force or credential guessing attack from outside the network
+
+3. **2026-07-07 14:22 UTC & 2026-07-06 14:15 UTC** — ✅ Legitimate historical pattern: `sadmin` SSH key-based authentication from internal jump host 10.14.22.5 during business hours (normal operations)
+
+**Key Finding:** The historical pattern shows:
+- `sadmin` normally authenticates via SSH keys from the internal jump host (10.14.22.5)
+- Recent external brute-force attempts target `sadmin` account
+- Current alert involves `admin_svc` from a *different* internal IP (10.14.22.19)
+- **Possible scenario:** Attacker compromised one system, laterally moved to db-prod-01 using admin_svc credentials
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021 — Remote Service Session Initiation (Lateral Movement tactic)
+- **Sub-technique:** T1021.004 — SSH (Secure Shell)
+- **Tactic:** Lateral Movement
+- **Description:** Adversaries use SSH for lateral movement within the network to access multiple systems using legitimate credentials or compromised keys.
+
+**Typical Next Steps for Adversary:**
+- Data exfiltration (customer PII, financial records)
+- Persistence establishment (backdoor installation, cron jobs, SSH key injection)
+- Privilege escalation (exploit database software or OS vulnerabilities)
+- Lateral movement to other backend systems
+- Denial of service or data destruction
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality (Primary Factor):**
+   - Target is a **CRITICAL production database** containing **PII and financial records**
+   - Unauthorized access directly impacts customer data security
+
+2. **Account Anomaly (Primary Factor):**
+   - `admin_svc` is a **non-interactive service account** but received an interactive SSH login
+   - This violates expected account behavior and indicates either:
+     - Compromised service account credentials
+     - Unauthorized privilege escalation
+     - Lateral movement by attacker
+
+3. **Attack Pattern (Primary Factor):**
+   - Correlates with recent brute-force attempts against `sadmin` from external IP
+   - Suggests **multi-stage attack: external reconnaissance → credential compromise → lateral movement**
+
+4. **Data Risk (Primary Factor):**
+   - Successful access to database containing **customer PII and financial records** triggers regulatory obligations (GDPR, PCI-DSS, etc.)
+
+5. **Production Impact:**
+   - Live customer database; any compromise affects ongoing operations and customer trust
+
+**Immediate Actions Required:**
+- [ ] Isolate db-prod-01 pending investigation
+- [ ] Revoke/rotate admin_svc credentials immediately
+- [ ] Terminate active SSH session if ongoing
+- [ ] Investigate source IP 10.14.22.19 (compromised internal system?)
+- [ ] Audit all recent data access on db-prod-01
+- [ ] Escalate to Incident Response and Legal/Compliance teams
+- [ ] Review logs for data exfiltration indicators

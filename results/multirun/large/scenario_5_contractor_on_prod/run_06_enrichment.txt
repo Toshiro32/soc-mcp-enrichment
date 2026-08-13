@@ -1,0 +1,95 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### 📋 WHAT HAPPENED
+A successful SSH login was detected for user `contractor_01` connecting to production web server `web-prod-01` from internal IP `10.44.7.98` at **23:41 UTC** (late night hours). This triggers a Valid Accounts (T1078) detection rule.
+
+**Key Anomaly:** This login represents a **significant behavioral deviation** from established patterns:
+- **Time:** Access at 23:41 UTC vs. typical business hours (10:00-17:00 UTC)
+- **Source IP:** Connection from `10.44.7.98` vs. consistent historical IP `10.44.7.42`
+
+---
+
+### 👤 WHO IS AFFECTED
+**User:** contractor_01
+- **Role:** External Contractor (Engineering Department)
+- **Account Type:** Contractor account
+- **Privilege Level:** Non-administrative, no privileged access
+- **Manager:** tbrown
+- **Access Expiration:** 2026-09-30
+- **Risk Factor:** External contractor accounts present elevated risk due to third-party access and potential for compromised credentials
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+**Asset:** web-prod-01
+- **Criticality:** HIGH
+- **Type:** Web Server (Ubuntu 22.04)
+- **Production Status:** ✅ PRODUCTION SYSTEM
+- **Internet Exposure:** ✅ PUBLIC-FACING (corporate website)
+- **Sensitive Data:** No
+- **Owner:** IT Department
+- **Risk Factor:** Internet-exposed production web server with high criticality
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Recent Activity Analysis (24 hours):**
+- **3 previous SSH logins** by contractor_01 to this host detected:
+  - 2026-07-08 10:12 UTC from 10.44.7.42
+  - 2026-07-07 11:45 UTC from 10.44.7.42
+  - 2026-07-06 10:33 UTC from 10.44.7.42
+
+**Pattern Analysis:**
+- ✅ Contractor has legitimate, established access to this server
+- ✅ Consistent source IP (10.44.7.42) during business hours
+- ⚠️ **Current login deviates in TWO dimensions:** unusual time (23:41 vs 10:00-17:00) AND different source IP (10.44.7.98 vs 10.44.7.42)
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+**Technique:** T1078 - Valid Accounts  
+**Tactic:** Defense Evasion  
+
+**Description:** Adversaries leverage legitimate credentials to gain initial access or maintain persistence while blending in with normal activity and evading detection mechanisms.
+
+**Typical Next Steps by Adversaries:**
+1. **T1021 - Remote Services:** Leverage credentials to move laterally to other systems
+2. **T1098 - Account Manipulation:** Modify account properties to maintain persistence
+
+**Threat Scenario:** Compromised contractor credentials could be used to:
+- Establish persistence on the public-facing web server
+- Pivot to internal systems
+- Deploy web shells or backdoors
+- Exfiltrate data or deface the corporate website
+
+---
+
+### 🚨 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. **HIGH-criticality production asset** that is internet-exposed and hosts the public corporate website
+2. **Behavioral anomaly** with dual deviations (time + source IP) from established access patterns
+3. **Contractor account** presents elevated risk - external third-party with potential for credential compromise
+4. **Time of access** (23:41 UTC) is suspicious for routine contractor work
+5. **Attack potential:** Valid account abuse (T1078) on a public-facing server is a common initial access vector
+
+**Immediate Actions Required:**
+1. ✅ **Contact contractor_01's manager (tbrown)** - verify if this late-night access was authorized
+2. ✅ **Validate IP 10.44.7.98** - confirm if this is a legitimate contractor endpoint
+3. ✅ **Review SSH session logs** - examine commands executed during this session
+4. ✅ **Check for lateral movement** - monitor for connections from web-prod-01 to other internal systems
+5. ✅ **Inspect web server integrity** - scan for web shells, unauthorized modifications, or backdoors
+6. ⚠️ **Consider temporary access suspension** pending verification if contact cannot be established
+
+**Escalation Criteria:** Elevate to CRITICAL if any of the following are confirmed:
+- Contractor denies making the connection
+- Malicious commands detected in session logs
+- Evidence of lateral movement or persistence mechanisms
+- Web server file modifications or suspicious processes
+
+---
+
+**Investigation Status:** ⏳ PENDING VERIFICATION  
+**Recommended SLA:** Contact manager and validate access within 30 minutes

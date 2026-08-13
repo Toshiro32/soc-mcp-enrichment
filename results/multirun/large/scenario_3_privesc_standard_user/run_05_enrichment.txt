@@ -1,0 +1,88 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A privilege escalation attempt was detected on `finance-ws-04` where user `jsmith` executed a sudo command to gain root privileges. This triggered alert **synthetic_003** with a high severity (risk score: 73) under MITRE ATT&CK technique **T1548.003 (Sudo and Sudo Caching)**.
+
+---
+
+### **WHO IS AFFECTED**
+**User: jsmith**
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Privilege Level:** Standard user account (non-admin)
+- **Administrative Rights:** None
+- **Privileged Access:** No
+- **Account Type:** Standard user
+- **Manager:** kwilliams
+
+**⚠️ Critical Finding:** This is a **standard, non-privileged user** attempting to execute commands as root, which is highly anomalous for their role.
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset: finance-ws-04**
+- **Asset Type:** User workstation
+- **Operating System:** Ubuntu 22.04
+- **Criticality:** Low
+- **Production Status:** Non-production
+- **Contains Sensitive Data:** No
+- **Internet Exposed:** No
+- **Owner Department:** Finance
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity (24 hours):**
+- **4 events found** - All normal authentication patterns
+- Regular business-hours SSH logins from consistent internal IP (10.44.1.22)
+- Clean authentication history with no failed login attempts
+- Standard session activity for jsmith
+- **No prior privilege escalation attempts detected**
+
+**Assessment:** The historical pattern shows completely normal, benign user behavior with consistent login patterns. This sudo execution represents a **significant deviation** from established baseline activity.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** T1548.003 - Sudo and Sudo Caching  
+**Tactic:** Privilege Escalation  
+**Description:** Adversaries exploit sudo commands to execute commands as root, potentially leveraging misconfigurations in sudoers policy or cached credentials.
+
+**Typical Adversary Next Steps:**
+1. **T1055 - Process Injection** - Inject malicious code into privileged processes
+2. **T1070 - Indicator Removal** - Clear logs and cover tracks after gaining elevated access
+
+**Severity Indicator:** High
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+
+✅ **Factors Supporting HIGH Priority:**
+1. **Unauthorized privilege escalation** by a standard, non-privileged financial analyst
+2. **Significant deviation** from established user baseline (no prior sudo usage)
+3. **Role mismatch** - Financial analysts should not require root access
+4. **High-risk MITRE technique** associated with active compromise scenarios
+5. Clear potential for **lateral movement** and **data exfiltration** if successful
+
+⚠️ **Factors Preventing CRITICAL Escalation:**
+1. Low criticality workstation (non-production)
+2. No sensitive data on the asset
+3. Not internet-exposed
+4. Clean authentication history suggests possible legitimate misconfiguration rather than compromise
+
+---
+
+### **RECOMMENDED ACTIONS**
+1. **IMMEDIATE:** Contact jsmith and manager kwilliams to verify if this was authorized/expected activity
+2. **IMMEDIATE:** Review sudo logs on finance-ws-04 to determine what command was executed and whether it succeeded
+3. **URGENT:** Check sudoers configuration for misconfigurations that might allow unauthorized escalation
+4. **URGENT:** Verify jsmith's account hasn't been compromised (check for concurrent sessions, unusual source IPs)
+5. **FOLLOW-UP:** If unauthorized, revoke any sudo privileges and investigate for post-exploitation activity (process injection, log tampering)
+6. **FOLLOW-UP:** Audit sudo policies across all Finance department workstations
+
+**Timeline:** Investigate within **1 hour** given the high-risk nature of privilege escalation by a non-privileged user.

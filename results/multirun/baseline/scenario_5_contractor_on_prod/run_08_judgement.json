@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_5_contractor_on_prod",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The priority recommendation of HIGH aligns with the risk factors identified, including the production asset and confirmed behavioral anomaly."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four context types (what happened, who is affected, where it happened, historical context) are integrated and shape the conclusion."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The insights provided are directly relevant and shape the recommendation, particularly the behavioral anomaly and asset criticality."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The recommended actions are specific and would allow an analyst to act with minimal additional lookups."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The summary correctly identifies the risk of false positives related to the contractor's access but does not provide explicit criteria for discrimination."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and enriched context."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The enriched alert investigation summary provides a thorough analysis of the incident, highlighting significant behavioral deviations and the associated risks, justifying a HIGH priority recommendation."
+}

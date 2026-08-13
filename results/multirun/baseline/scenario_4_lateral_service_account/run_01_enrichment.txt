@@ -1,0 +1,84 @@
+---
+
+## **ENRICHED ALERT ANALYSIS: SSH Lateral Movement Detected**
+
+### **WHAT HAPPENED**
+A successful SSH login was detected for the service account `admin_svc` on the critical production database server `db-prod-01` from source IP `10.14.22.19` at 2026-07-08 03:52:18 UTC. The alert flags this as potential lateral movement (MITRE T1021.004 - SSH). Notably, this immediately follows a series of **failed password brute-force attempts** against a different user (`sadmin`) from an external IP (185.220.101.42) just 77 minutes earlier.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target User:** `admin_svc`
+  - **Account Type:** Service Account (NOT a human user)
+  - **Role:** IT Department
+  - **Privilege Level:** HIGH (admin=true, privileged_access=true)
+  - **Expected Activity:** **Non-interactive login (no interactive logins expected for this service account)**
+  - **Risk Factor:** Service accounts should not have SSH logins in normal operations; any SSH activity warrants scrutiny
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** `db-prod-01` (Production Database Server)
+- **Criticality Level:** **CRITICAL**
+- **Asset Type:** Ubuntu 22.04 Database Server (Primary Customer Database)
+- **Sensitive Data:** YES - Contains **PII and financial records**
+- **Production Status:** YES - Active production asset
+- **Internet Exposure:** No (internal network only, which increases suspicion of lateral movement)
+- **Impact Radius:** Breach of this asset compromises customer privacy and financial data
+
+---
+
+### **HISTORICAL CONTEXT**
+⚠️ **CRITICAL FINDINGS:**
+
+1. **Preceding Attack Pattern (77 minutes before):**
+   - Multiple failed SSH password brute-force attempts against `sadmin` from external IP 185.220.101.42
+   - Three failed attempts within 3 minutes (02:32 → 02:35 UTC), suggesting automated credential stuffing
+   - **This is anomalous:** External IP attempting brute-force on production database
+
+2. **Legitimate Baseline:**
+   - `sadmin` account has SSH key-based access history from internal jump host 10.14.22.5
+   - Access patterns historically occur during business hours (14:15-14:22 timestamps on Jul 6-7)
+   - Current activity (03:52 UTC on Jul 8) is **outside normal business hours**
+
+3. **Connection Timeline Inference:**
+   - Attacker likely compromised the jump host (10.14.22.5) or obtained credentials
+   - Lateral movement from 10.14.22.19 (possibly compromised internal system) to `db-prod-01` using escalated credentials
+   - Escalation to `admin_svc` suggests attackers now have privileged access on database
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1021 - Remote Service Session Initiation (Lateral Movement)
+- **Subtechnique:** T1021.004 - SSH (Secure Shell)
+- **Tactic:** Lateral Movement (post-compromise)
+- **Typical Next Steps (based on technique):**
+  - Data exfiltration (customer PII/financial records)
+  - Persistence establishment (SSH keys, backdoor accounts)
+  - Privilege escalation within the database
+  - Lateral movement to connected systems
+  - Destruction of logs/evidence
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality:** Target is a CRITICAL production database containing customer PII and financial records
+2. **Privilege Level:** Access achieved with administrative privileges on a privileged service account
+3. **Suspicious Pattern:** 
+   - Successful login immediately follows external brute-force attempts (likely related attack chain)
+   - Service account (non-interactive) has unexpected SSH activity
+   - Access during off-business hours (03:52 UTC)
+4. **Lateral Movement Indicator:** Source IP 10.14.22.19 suggests internal compromise; attacker moving within network
+5. **Data Exposure Risk:** HIGH - Financial/PII data at immediate risk of exfiltration or destruction
+
+**Immediate Actions Required:**
+- ✅ Isolate db-prod-01 network connection immediately (preserve forensics)
+- ✅ Review SSH key access logs for `admin_svc` account (unauthorized key installation possible)
+- ✅ Check for database activity/queries since 03:52 UTC
+- ✅ Investigate source 10.14.22.19 for compromise indicators
+- ✅ Preserve logs from jump host 10.14.22.5 and brute-force source 185.220.101.42
+- ✅ Credential reset for `admin_svc` and `sadmin` accounts
+- ✅ Activate Incident Response team - potential data breach in progress

@@ -1,0 +1,81 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A brute force attack was detected against **db-prod-01** with **15 failed SSH login attempts** targeting the privileged "sadmin" account from external IP address **185.220.101.42** at 02:47 UTC. The attack employed password-based authentication attempts, which deviates from the organization's normal SSH key-based authentication pattern.
+
+---
+
+### **WHO IS AFFECTED**
+- **Target Account**: `sadmin`
+- **Role**: System Administrator
+- **Department**: IT
+- **Privilege Level**: **Administrative / Privileged Access** ✓
+- **Account Type**: Admin user with elevated permissions
+- **Risk Context**: This is a high-value target account with full system access to critical infrastructure
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset**: `db-prod-01`
+- **Criticality**: **CRITICAL** 🔴
+- **Type**: Production Database Server (Ubuntu 22.04)
+- **Production Status**: **Active Production System** ✓
+- **Sensitive Data**: **YES** - Contains PII and financial records (primary customer database)
+- **Internet Exposure**: Not directly internet-exposed
+- **Owner**: IT Department
+- **Impact Scope**: Compromise would expose customer personally identifiable information and financial data
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity Analysis (24 hours):**
+- ✅ **Legitimate baseline**: sadmin account historically authenticates via **SSH public key** from internal jump host **10.14.22.5** during business hours (last successful: 2026-07-07 14:22 UTC)
+- ⚠️ **Anomalous pattern**: Multiple failed password attempts from **185.220.101.42** starting at 02:32 UTC
+  - 02:32 UTC: Failed password attempt
+  - 02:33 UTC: Failed password attempt  
+  - 02:35 UTC: Failed password attempt
+  - Pattern escalated to 15 total failures by 02:47 UTC
+
+**Key Anomalies:**
+1. **Password authentication** being attempted (org uses SSH keys)
+2. **External/unknown source IP** (185.220.101.42) vs. internal jump host (10.14.22.5)
+3. **Time of attack**: 02:47 UTC (outside normal business hours)
+4. **No successful authentication** from the attacking IP
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1110.001 - Password Guessing
+- **Tactic**: Credential Access
+- **Description**: Adversary is attempting to guess the password for the privileged sadmin account through repeated login attempts
+- **Typical Next Steps if Successful**:
+  - **T1078 - Valid Accounts**: Use compromised credentials for persistent access
+  - Lateral movement to other systems
+  - Data exfiltration from database
+  - Privilege escalation or persistence mechanism installation
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+1. **High-value target**: Attack against privileged admin account with full system access
+2. **Critical asset**: Production database server containing PII and financial records
+3. **Active threat**: Ongoing brute force attack with 15 attempts (threshold exceeded)
+4. **Significant anomaly**: Complete deviation from legitimate access patterns (external IP, password auth, off-hours)
+5. **Data breach risk**: Successful compromise would directly expose sensitive customer data
+6. **Compliance impact**: Potential regulatory violation if PII/financial data is accessed
+
+**IMMEDIATE ACTIONS REQUIRED:**
+1. ✅ **Block source IP** 185.220.101.42 at perimeter firewall immediately
+2. 🔒 **Force password reset** for sadmin account (if password auth is enabled)
+3. 🔍 **Verify sadmin account integrity** - check for any successful logins from unknown sources
+4. 🛡️ **Disable password authentication** for SSH on db-prod-01 (enforce key-only)
+5. 📞 **Contact sadmin account owner** (IT Director) to verify no legitimate activity
+6. 🔎 **Investigate IP reputation** - 185.220.101.42 (potential Tor exit node or known malicious infrastructure)
+7. 📊 **Review logs** for any other affected systems from this source IP
+8. 🚨 **Monitor for lateral movement** attempts from any systems that may have been compromised
+
+**Escalation**: Notify IT Director and Security Incident Response Team immediately.

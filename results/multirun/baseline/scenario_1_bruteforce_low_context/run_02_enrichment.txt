@@ -1,0 +1,77 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT Happened**
+A brute force password guessing attack (T1110.001 - Password Guessing) was detected against user **jsmith** on **finance-ws-04**. The attack consisted of **10 failed login attempts** originating from external IP **203.0.113.42** at **2026-07-08 03:14:22 UTC**.
+
+---
+
+### **WHO Is Affected**
+- **Target User:** jsmith
+- **Role:** Financial Analyst, Finance Department
+- **Privilege Level:** Standard (non-privileged) account
+- **Account Type:** Standard user (no admin rights)
+- **Manager:** kwilliams
+- **Risk Profile:** LOW privilege escalation risk if compromised, but analyst role may have access to sensitive financial data through applications
+
+---
+
+### **WHERE It Happened**
+- **Asset:** finance-ws-04 (user workstation)
+- **OS:** Ubuntu 22.04
+- **Asset Criticality:** LOW
+- **Production Status:** Non-production
+- **Contains Sensitive Data:** No (per asset inventory)
+- **Internet Exposed:** No
+- **Ownership:** Finance Department
+- **Attack Source:** External IP 203.0.113.42 (likely internet-based attacker)
+
+---
+
+### **HISTORICAL CONTEXT**
+**Critical observation:** Historical data shows **clean baseline**—no concerning patterns detected:
+- **3 successful logins** in past 72 hours from **consistent internal IP 10.44.1.22** (corporate network)
+- All successful logins during **business hours** (09:00-17:00 range)
+- **No prior failed authentication attempts** recorded before this attack
+- Normal business-hours activity pattern for this user
+- **No evidence of credential compromise** prior to this attack
+
+**Interpretation:** The brute force attack appears to be an **external opportunistic attack**, not credential reuse from a compromised internal system.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Brute Force: Password Guessing
+- **Tactic:** Credential Access
+- **Severity:** High
+- **Attack Pattern:** Adversary attempting common passwords against jsmith's account
+- **Typical Next Steps if Successful:**
+  - T1078 (Valid Accounts) - Establish persistent access using compromised credentials
+  - Lateral movement to other finance systems
+  - Data exfiltration of financial records or sensitive documents
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+- ✓ **Mitigating Factors:**
+  - Attack **failed** (10 failed attempts, 0 successes)
+  - Target is a **non-privileged standard user** (no admin rights)
+  - Asset is **non-production, low criticality**
+  - No evidence of prior compromise or internal credential leak
+  - Asset **not internet-exposed** (suggests targeting via SSH, VPN, or other auth service)
+
+- ⚠ **Concerning Factors:**
+  - Attack is **persistent and focused** (10 attempts on same user)
+  - Finance department role suggests potential access to sensitive data
+  - External attacker actively scanning/probing environment
+  - Indicates security awareness of jsmith's account existence
+  - If credentials compromised, could enable lateral movement to higher-value finance systems
+
+**Recommended Actions:**
+1. **Immediate:** Force password reset for jsmith; review for any successful authentication post-attack
+2. **Short-term:** Enable MFA on jsmith account; check related finance users for similar attacks
+3. **Investigation:** Correlate 203.0.113.42 with other failed authentication attempts across environment
+4. **Defensive:** Implement rate-limiting on SSH/VPN authentication; review perimeter controls

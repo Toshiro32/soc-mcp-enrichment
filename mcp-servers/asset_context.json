@@ -1,0 +1,60 @@
+{
+  "finance-ws-04": {
+    "criticality": "low",
+    "type": "user_workstation",
+    "os": "Ubuntu 22.04",
+    "owner_department": "Finance",
+    "production": false,
+    "contains_sensitive_data": false,
+    "internet_exposed": false
+  },
+  "hr-ws-12": {
+    "criticality": "medium",
+    "type": "user_workstation",
+    "os": "Ubuntu 22.04",
+    "owner_department": "Human Resources",
+    "production": false,
+    "contains_sensitive_data": true,
+    "internet_exposed": false,
+    "notes": "contains employee PII files"
+  },
+  "web-prod-01": {
+    "criticality": "high",
+    "type": "web_server",
+    "os": "Ubuntu 22.04",
+    "owner_department": "IT",
+    "production": true,
+    "contains_sensitive_data": false,
+    "internet_exposed": true,
+    "notes": "public-facing corporate website"
+  },
+  "db-prod-01": {
+    "criticality": "critical",
+    "type": "database_server",
+    "os": "Ubuntu 22.04",
+    "owner_department": "IT",
+    "production": true,
+    "contains_sensitive_data": true,
+    "internet_exposed": false,
+    "notes": "primary customer database with PII and financial records"
+  },
+  "db-dev-01": {
+    "criticality": "low",
+    "type": "database_server",
+    "os": "Ubuntu 22.04",
+    "owner_department": "IT",
+    "production": false,
+    "contains_sensitive_data": false,
+    "internet_exposed": false
+  },
+  "domain-controller-01": {
+    "criticality": "critical",
+    "type": "domain_controller",
+    "os": "Windows Server 2022",
+    "owner_department": "IT",
+    "production": true,
+    "contains_sensitive_data": true,
+    "internet_exposed": false,
+    "notes": "primary AD domain controller"
+  }
+}

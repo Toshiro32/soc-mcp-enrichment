@@ -1,0 +1,84 @@
+---
+
+## ENRICHED ALERT ANALYSIS
+
+### **WHAT HAPPENED**
+A targeted brute force attack against the `sadmin` system administrator account on a critical production database server was detected. The attack consisted of 15 failed password authentication attempts originating from a single external IP address (185.220.101.42) via SSH between 02:32 UTC and 02:35 UTC on 2026-07-08. This represents a classic **password guessing** attack (MITRE T1110.001).
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Details |
+|-----------|---------|
+| **Target User** | `sadmin` (System Administrator) |
+| **Role** | System Administrator in IT Department |
+| **Privilege Level** | Full admin/privileged access |
+| **Account Type** | Administrative user account |
+| **Manager** | IT Director |
+| **Risk Profile** | **CRITICAL** – High-value target for attackers seeking full infrastructure control |
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Details |
+|-----------|---------|
+| **Asset** | `db-prod-01` (Production Database Server) |
+| **Criticality** | **CRITICAL** |
+| **Type** | Ubuntu 22.04 database server |
+| **Data Hosted** | Primary customer database containing **PII and financial records** |
+| **Production Status** | **LIVE PRODUCTION** |
+| **Internet Exposure** | Not internet-exposed (but attack originated from external IP) |
+| **Owner** | IT Department |
+
+---
+
+### **HISTORICAL CONTEXT**
+**5 related events found in 24-hour window:**
+
+| Time (UTC) | Event | Source |
+|-----------|-------|--------|
+| 2026-07-08 02:35 | Failed password for sadmin | 185.220.101.42:51267 ❌ |
+| 2026-07-08 02:33 | Failed password for sadmin | 185.220.101.42:51245 ❌ |
+| 2026-07-08 02:32 | Failed password for sadmin | 185.220.101.42:51234 ❌ |
+| 2026-07-07 14:22 | **Accepted publickey** for sadmin | 10.14.22.5 ✅ |
+| 2026-07-06 14:15 | **Accepted publickey** for sadmin | 10.14.22.5 ✅ |
+
+**Key Observation:** Legitimate `sadmin` access is exclusively via SSH public key authentication from internal jump host (10.14.22.5) during business hours. The failed password attempts from external IP 185.220.101.42 are **completely anomalous** and indicate a dedicated attack campaign, not accidental failed logins.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Aspect | Details |
+|--------|---------|
+| **Technique** | T1110.001 – Brute Force: Password Guessing |
+| **Tactic** | Credential Access |
+| **Description** | Attacker attempting common/dictionary passwords against the sadmin account |
+| **Severity** | High – designed to compromise high-value admin accounts |
+| **Typical Next Steps** | **T1078 (Valid Accounts)** – If brute force succeeds, attacker would establish persistence and lateral movement across infrastructure using admin credentials |
+| **Attack Chain Risk** | If successful, attacker gains direct access to production customer database (PII/financial data compromise scenario) |
+
+---
+
+### **PRIORITY RECOMMENDATION: 🔴 CRITICAL**
+
+**Justification:**
+
+1. **Target Value:** `sadmin` account = system-wide administrative access; compromise would enable full infrastructure control, data exfiltration, and destructive operations.
+
+2. **Asset Criticality:** `db-prod-01` is **CRITICAL**, production-grade server hosting sensitive customer PII and financial records. Any breach directly impacts customer data integrity and regulatory compliance (GDPR, PCI-DSS, etc.).
+
+3. **Attack Pattern:** 15 focused attempts on a single high-privilege account from external source within 3 minutes indicates **active, deliberate attack campaign** (not opportunistic scanning).
+
+4. **Threat Escalation Potential:** If brute force succeeds, attacker immediately gains access to production customer database and can proceed to data exfiltration, lateral movement, or system compromise.
+
+5. **Compliance/Business Impact:** Unauthorized access to customer PII/financial data = immediate breach notification obligations, regulatory penalties, and reputational damage.
+
+---
+
+### **IMMEDIATE RECOMMENDED ACTIONS**
+- ✅ **Block external IP 185.220.101.42** at perimeter firewall immediately
+- ✅ **Enforce account lockout** on `sadmin` after N failed attempts
+- ✅ **Enable MFA** on all privileged accounts (if not already enabled)
+- ✅ **Audit sadmin login logs** for any successful authentications in past 48 hours
+- ✅ **Isolate db-prod-01** from any untrusted networks if compromise suspected
+- ✅ **Alert IT Director** (sadmin manager) of attack attempt targeting their team

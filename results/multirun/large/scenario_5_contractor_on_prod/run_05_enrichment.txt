@@ -1,0 +1,73 @@
+---
+
+## **ENRICHED INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+Successful SSH login by contractor account **contractor_01** to production web server **web-prod-01** from internal IP **10.44.7.98** at **23:41:33 UTC** (late night). This represents a significant **behavioral deviation** from established access patterns.
+
+### **WHO IS AFFECTED**
+- **User**: contractor_01
+- **Role**: External Contractor (Engineering department)
+- **Privilege Level**: Non-administrative, no privileged access
+- **Account Type**: Contractor account
+- **Access Expiration**: 2026-09-30
+- **Manager**: tbrown
+
+**Key Concern**: While the account lacks admin privileges, it's an external contractor account accessing a critical production system outside normal work patterns.
+
+### **WHERE IT HAPPENED**
+- **Asset**: web-prod-01
+- **Criticality**: **HIGH**
+- **Type**: Web Server (Ubuntu 22.04)
+- **Production Status**: **PRODUCTION** (public-facing corporate website)
+- **Internet Exposure**: **YES** (internet-exposed)
+- **Sensitive Data**: No
+- **Owner**: IT Department
+
+**Key Concern**: High-criticality, internet-facing production web server with public visibility.
+
+### **HISTORICAL CONTEXT**
+Analysis of the past 24 hours reveals **clear anomalous behavior**:
+
+**Normal Pattern (last 3 days)**:
+- 2026-07-08 10:12 UTC - Login from 10.44.7.**42** (business hours)
+- 2026-07-07 11:45 UTC - Login from 10.44.7.**42** (business hours)
+- 2026-07-06 10:33 UTC - Login from 10.44.7.**42** (business hours)
+
+**Current Alert (ANOMALOUS)**:
+- 2026-07-08 23:41 UTC - Login from 10.44.7.**98** (late night, ~11:41 PM)
+
+**Deviations Identified**:
+1. **Different source IP**: 10.44.7.**98** vs. established 10.44.7.**42**
+2. **Unusual time**: 23:41 UTC (late night) vs. typical business hours (10:00-17:00 UTC)
+3. **Pattern break**: Consistent daytime access suddenly shifts to midnight activity
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1078 - Valid Accounts
+- **Tactic**: Defense Evasion
+- **Description**: Adversaries leverage legitimate credentials to bypass security controls and blend in with normal network activity
+- **Typical Next Steps**: 
+  - T1021 (Remote Services) - Lateral movement to other systems
+  - T1098 (Account Manipulation) - Privilege escalation or persistence establishment
+
+**Attack Context**: Valid account abuse is difficult to detect because it uses legitimate credentials. The late-night timing and IP change suggest potential account compromise or insider threat activity. Attackers often perform reconnaissance and data exfiltration during off-hours to avoid detection.
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification**:
+1. ✅ **HIGH-criticality production asset** (internet-facing corporate website)
+2. ✅ **Clear behavioral anomaly** (different IP + off-hours access)
+3. ✅ **External contractor account** (higher risk profile than internal FTE)
+4. ✅ **Defense Evasion tactic** with valid credentials (difficult to detect, easy to abuse)
+5. ✅ **Production web server** compromise could lead to website defacement, malware distribution, or data breach
+
+**Immediate Actions Required**:
+1. **Contact contractor_01's manager (tbrown)** to verify legitimacy of after-hours access
+2. **Verify with contractor_01** via secondary channel (phone) - do NOT rely solely on email
+3. **Review authentication logs** for 10.44.7.98 to identify if other accounts accessed from this IP
+4. **Check web-prod-01 command history** for contractor_01 session at 23:41 UTC
+5. **Monitor for lateral movement** attempts from web-prod-01 or source IP 10.44.7.98
+6. **Consider temporary account suspension** pending verification (balance risk vs. business impact)
+7. **Review VPN/network logs** to determine if 10.44.7.98 is a legitimate internal endpoint
+
+**Risk Summary**: Potential account compromise or policy violation on a high-value production asset warrants immediate investigation despite non-privileged account status.

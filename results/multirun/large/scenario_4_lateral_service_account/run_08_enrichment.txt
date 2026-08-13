@@ -1,0 +1,73 @@
+---
+
+## ENRICHED ALERT INVESTIGATION SUMMARY
+
+### 🚨 WHAT HAPPENED
+**SSH Lateral Movement Detected** - A successful SSH login by service account `admin_svc` from internal IP `10.14.22.19` to production database server `db-prod-01` at 03:52:18 UTC. This represents MITRE ATT&CK technique T1021.004 (Remote Services: SSH).
+
+### 👤 WHO IS AFFECTED
+- **User**: `admin_svc`
+- **Account Type**: Service account (IT department)
+- **Privilege Level**: **High-risk profile** - Administrator account with privileged access
+- **Interactive Login Expected**: **NO** - This is a service account not designed for interactive SSH logins
+- **Risk Factor**: Service accounts performing interactive SSH logins is abnormal behavior and may indicate credential compromise or misuse
+
+### 🖥️ WHERE IT HAPPENED
+- **Asset**: `db-prod-01`
+- **Criticality**: **CRITICAL**
+- **Type**: Production database server (Ubuntu 22.04)
+- **Production Status**: **YES** - Active production system
+- **Sensitive Data**: **YES** - Contains primary customer database with PII and financial records
+- **Internet Exposure**: No (internal only)
+- **Owner**: IT Department
+
+### 📊 HISTORICAL CONTEXT
+**Concerning pattern detected in last 24 hours:**
+
+1. **Current Alert (03:52 UTC)**: Successful SSH login by `admin_svc` from 10.14.22.19 (**NEW user, NEW source IP**)
+
+2. **~80 minutes earlier (02:32-02:35 UTC)**: Three consecutive **failed password attempts** for user `sadmin` from external IP `185.220.101.42` (**anomalous external attack attempts**)
+
+3. **Historical baseline**: Legitimate access shows user `sadmin` (different from `admin_svc`) connecting via SSH key authentication from internal jump host `10.14.22.5` during business hours
+
+**⚠️ Critical Observations:**
+- The successful login uses a **different service account** (`admin_svc` vs. historical `sadmin`)
+- Login occurred at **03:52 UTC** (likely off-hours)
+- Source IP `10.14.22.19` is **not the known jump host** (10.14.22.5)
+- Preceded by failed external brute-force attempts ~80 minutes earlier
+- Service account should **not** perform interactive SSH logins
+
+### 🎯 MITRE ATT&CK CONTEXT
+- **Technique ID**: T1021.004
+- **Technique**: Remote Services: SSH
+- **Tactic**: Lateral Movement
+- **Description**: Adversaries may use Valid Accounts with SSH to log into remote machines and pivot to other systems within the network
+- **Typical Attack Chain Next Steps**:
+  - Credential dumping / privilege escalation
+  - Data exfiltration from database
+  - Persistence mechanism installation
+  - Further lateral movement to other systems
+  - Database manipulation or destruction
+
+### 🎯 PRIORITY RECOMMENDATION: **CRITICAL**
+
+**Justification:**
+1. **Asset Criticality**: Target is a CRITICAL production database server containing PII and financial records
+2. **Account Misuse**: Service account `admin_svc` is performing interactive SSH login - behavior explicitly flagged as unexpected
+3. **Privileged Access**: Admin-level service account compromise provides full system control
+4. **Temporal Correlation**: Successful login follows external brute-force attempts by ~80 minutes, suggesting possible credential compromise chain
+5. **Anomalous Source**: Connection from 10.14.22.19, not the legitimate jump host (10.14.22.5)
+6. **Off-Hours Activity**: 03:52 UTC is outside normal business hours
+7. **Data at Risk**: Direct access to customer PII and financial records
+
+**Immediate Actions Required:**
+- **ISOLATE** db-prod-01 from network immediately (preserve forensics)
+- **DISABLE** admin_svc account across all systems
+- **INVESTIGATE** source host 10.14.22.19 for compromise
+- **REVIEW** all admin_svc account activity in last 24-48 hours
+- **CHECK** database access logs for data exfiltration or unauthorized queries
+- **VERIFY** external IP 185.220.101.42 is blocked at perimeter
+- **ENGAGE** incident response team and database owners immediately
+- **PRESERVE** all logs and forensic artifacts
+
+This alert represents a high-confidence security incident with potential for significant data breach.

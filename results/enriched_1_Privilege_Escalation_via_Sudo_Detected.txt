@@ -1,0 +1,127 @@
+=== RAW ALERT ===
+{
+  "alert_id": "268a2877ffd1c2a274b1e991dc8b21416d8b83f6f2e0a2f31c280a370ec44d4c",
+  "rule_name": "Privilege Escalation via Sudo Detected",
+  "severity": "high",
+  "risk_score": 73,
+  "host_name": "youssef-VirtualBox",
+  "reason": "event on youssef-VirtualBox created high alert Privilege Escalation via Sudo Detected.",
+  "mitre_technique": "T1548",
+  "mitre_subtechnique": "T1548.003",
+  "threshold_count": 1,
+  "timestamp": "2026-06-25T10:46:01.048Z"
+}
+
+=== ENRICHED SUMMARY ===
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+---
+
+### **WHAT HAPPENED**
+A privilege escalation attempt was detected on host **youssef-VirtualBox** using sudo/pkexec functionality. The alert was triggered at **2026-06-25T10:46:01.048Z** when the system detected a sudoers-based privilege escalation event.
+
+**Technical Details:**
+- **MITRE Technique:** T1548.003 - "Sudo and Sudo Caching" (Privilege Escalation tactic)
+- **Alert Rule:** Privilege Escalation via Sudo Detected
+- **Risk Score:** 73/100 (High)
+- **Threshold Breach:** 1 event triggered the alert
+
+---
+
+### **WHO IS AFFECTED**
+**User: youssef**
+- **Role:** Standard User (IT Department)
+- **Privilege Level:** Non-Privileged (Admin: No, Privileged Access: No)
+- **Manager:** admin
+- **Assessment:** User should NOT have legitimate privilege escalation capabilities
+
+⚠️ **Red Flag:** A standard user without delegated admin privileges attempting privilege escalation is suspicious and warrants investigation.
+
+---
+
+### **WHERE IT HAPPENED**
+**Asset: youssef-VirtualBox**
+- **Type:** Development Workstation
+- **OS:** Ubuntu 22.04
+- **Owner:** youssef
+- **Criticality:** Low
+- **Production Environment:** No
+- **Contains Sensitive Data:** No
+
+**Positive Context:** While the alert is concerning, the low criticality and development environment status means business impact would be limited. However, this could represent a test environment for attack development.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent events on the same host (past 24 hours) show a pattern of privilege escalation activities:
+
+1. **10:30:22 (15 min before alert)** - `pkexec` execution:
+   - User youssef executed `/usr/lib/update-notifier/package-system-locked` as root
+   - Session opened for root (uid=0) via pkexec
+
+2. **10:30:01** - `sudo` session closed for root
+
+3. **10:30:02** - CRON sessions with root privileges
+
+4. **Total Event Count:** 5 related events in 24-hour window
+
+**Analysis:** The escalation activity appears clustered around 10:30 UTC. While some activities (package updates) could be legitimate system maintenance, the pattern combined with the alert threshold suggests this warrants manual review to distinguish between:
+- ✓ Legitimate system updates
+- ✗ Unauthorized privilege escalation attempts
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+
+| Aspect | Details |
+|--------|---------|
+| **Technique Name** | Sudo and Sudo Caching |
+| **Technique ID** | T1548.003 |
+| **Tactic** | Privilege Escalation |
+| **Severity Indicator** | High |
+| **Attack Description** | Adversaries exploit sudo commands to execute commands as root without requiring a password (if sudo caching is enabled) |
+| **Typical Next Steps** | • T1055 - Process Injection<br>• T1070 - Indicator Removal |
+| **Attacker Objective** | Gain elevated privileges to compromise system integrity or move laterally |
+
+**Implications:** If this is genuine exploitation, the attacker would likely follow up with process injection or log tampering to cover tracks.
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+### 🟡 **MEDIUM PRIORITY**
+
+**Justification:**
+
+✅ **Mitigating Factors:**
+- Asset criticality is **LOW** (development workstation, not production)
+- No sensitive data stored on the asset
+- Non-production environment reduces organizational risk
+- User is in IT department (may have legitimate need for testing)
+
+⚠️ **Escalating Factors:**
+- User has NO delegated admin privileges yet attempted escalation
+- Multiple privilege escalation events within 15-minute window
+- MITRE T1548.003 is classified as HIGH severity
+- Potential precursor to process injection or lateral movement
+- Could indicate compromised account or malicious testing
+
+**Recommended Actions:**
+1. **Immediate (0-2 hours):**
+   - Interview user youssef regarding the sudo/pkexec activity
+   - Verify if activity aligns with legitimate development/testing needs
+   - Check sudo logs for command details and exact commands executed
+
+2. **Short-term (2-24 hours):**
+   - Review sudoers configuration for user youssef
+   - Audit account for signs of compromise (failed logins, unusual activity)
+   - Check if sudo caching is improperly configured
+
+3. **Follow-up:**
+   - If unauthorized, initiate incident response protocol
+   - Monitor host for T1055 (Process Injection) and T1070 (Indicator Removal) techniques
+   - Reset user credentials and review access controls
+
+---
+
+**Alert Status:** ✅ Requires investigation but likely benign given context. Escalate to MEDIUM only if unauthorized use is confirmed.

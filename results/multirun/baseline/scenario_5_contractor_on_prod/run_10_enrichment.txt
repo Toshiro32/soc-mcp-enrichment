@@ -1,0 +1,91 @@
+---
+
+## 📋 ENRICHED ALERT INVESTIGATION SUMMARY
+
+**Alert ID:** synthetic_005 | **Timestamp:** 2026-07-08T23:41:33Z
+
+---
+
+### **WHAT Happened**
+A successful SSH login was detected on production web server using valid contractor credentials. The alert flags this as suspicious due to **behavioural anomaly**: contractor_01's historical access pattern shows consistent logins from 10.44.7.42 during business hours (10-17 UTC), but this event occurred at **23:41 UTC (late night) from a different IP address (10.44.7.98)**.
+
+---
+
+### **WHO Is Affected**
+| Attribute | Details |
+|-----------|---------|
+| **Username** | contractor_01 |
+| **Account Type** | External Contractor |
+| **Department** | Engineering |
+| **Privilege Level** | Non-admin, non-privileged access |
+| **Manager** | tbrown |
+| **Access Expiration** | 2026-09-30 (valid for 83 days) |
+
+**Risk Assessment:** Low account privilege, but contractor status warrants additional scrutiny on access legitimacy.
+
+---
+
+### **WHERE It Happened**
+| Attribute | Details |
+|-----------|---------|
+| **Host** | web-prod-01 |
+| **Criticality** | **HIGH** |
+| **Type** | Public-facing web server (corporate website) |
+| **Production Status** | **YES** - production environment |
+| **Internet Exposure** | **YES** |
+| **Sensitive Data** | No sensitive data contained on this host |
+| **OS** | Ubuntu 22.04 |
+| **Owner** | IT Department |
+
+**Risk Assessment:** High criticality + internet-exposed + production = significant impact potential if compromised.
+
+---
+
+### **HISTORICAL CONTEXT**
+| Date | Time (UTC) | Source IP | Event |
+|------|-----------|-----------|-------|
+| 2026-07-08 | 23:41:33 | **10.44.7.98** | ⚠️ **CURRENT ALERT** – SSH login (late night, anomalous IP) |
+| 2026-07-08 | 10:12:00 | 10.44.7.42 | Accepted publickey – normal business hours |
+| 2026-07-07 | 11:45:00 | 10.44.7.42 | Accepted publickey – normal business hours |
+| 2026-07-06 | 10:33:00 | 10.44.7.42 | Accepted publickey – normal business hours |
+
+**Key Finding:** Three legitimate logins in prior 2 days from **same IP (10.44.7.42)** during consistent business window. Current login deviates significantly in **both timing and source IP**.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Aspect | Details |
+|--------|---------|
+| **Technique** | T1078: Valid Accounts |
+| **Tactic** | Defense Evasion |
+| **Description** | Adversaries leverage legitimate credentials to evade detection and gain/maintain access |
+| **Typical Next Steps** | • T1021 (Remote Services) – establish persistent access via legitimate session<br>• T1098 (Account Manipulation) – modify account settings or permissions |
+| **Severity Indicator** | Medium |
+
+**Analysis:** Valid account compromise or credential misuse is a common post-breach persistence technique. If credentials are stolen, attacker could use them to access production systems.
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Factors Supporting Escalation:**
+- High criticality, production, internet-exposed asset
+- Clear behavioural anomaly (different IP + late-night access vs. routine pattern)
+- Valid account technique often used for persistence/lateral movement
+- Contractor access to prod web server warrants verification
+
+⚠️ **Mitigating Factors:**
+- Contractor account has **non-privileged access** (no admin rights)
+- Host contains **no sensitive data** (public-facing website only)
+- Valid credentials + legitimate key-based auth (not brute force)
+- Incident is **single event** (threshold = 1), no escalation pattern yet
+
+**Recommended Actions:**
+1. **Immediate:** Contact contractor_01 or manager tbrown to confirm the 23:41 UTC login was authorized
+2. **Verification:** Confirm source IP 10.44.7.98 is legitimate (VPN, office location, or known contractor network)
+3. **Monitoring:** Flag any subsequent logins from 10.44.7.98 or late-night activity for this account
+4. **If Unauthorized:** Revoke contractor_01's SSH key, force password reset, audit logs for lateral movement (T1021, T1098)
+
+---

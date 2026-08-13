@@ -1,0 +1,82 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+**Alert ID:** synthetic_004 | **Rule:** SSH Lateral Movement Detected | **Risk Score:** 73/100
+
+---
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on a critical production database server (db-prod-01) at 2026-07-08T03:52:18Z. The login originated from an internal IP address (10.14.22.19) using the admin_svc service account. The rule is flagging this as potential lateral movement activity.
+
+---
+
+### **WHO IS AFFECTED**
+- **Account:** `admin_svc` (service account, NOT interactive user)
+- **Role:** IT Service Account
+- **Privileges:** ADMIN with privileged access enabled
+- **Account Type:** Non-interactive service account
+- **Concern:** Service account login activity is unexpected outside normal automation/scheduled processes
+
+---
+
+### **WHERE IT HAPPENED**
+- **Host:** db-prod-01 (CRITICAL criticality)
+- **Type:** Primary database server running Ubuntu 22.04
+- **Production Status:** PRODUCTION environment
+- **Sensitive Data:** Contains PII and financial records
+- **Network Exposure:** Not internet-exposed (internal only)
+- **Owner:** IT Department
+
+---
+
+### **HISTORICAL CONTEXT**
+**Significant Red Flags Identified:**
+
+1. **Recent brute-force activity** (2026-07-08, 02:32–02:35Z):
+   - 3 failed password attempts for user `sadmin` from external IP **185.220.101.42** (NOT internal)
+   - This is **highly anomalous** — external attacker attempting credential spray ~90 minutes BEFORE this alert
+
+2. **Legitimate historical baseline:**
+   - `sadmin` user normally accesses via SSH key from **internal jump host 10.14.22.5** during business hours
+   - Last legitimate access: 2026-07-07T14:22Z
+
+3. **Current login anomaly:**
+   - admin_svc login is from different source (10.14.22.19) than normal jump host (10.14.22.5)
+   - Service account login at 03:52Z (early morning, outside normal hours)
+   - No prior successful login events from admin_svc to db-prod-01 in historical window
+
+**Verdict:** This login follows a failed brute-force attack from an external IP, suggesting possible compromise or lateral movement by an attacker who succeeded after failed attempts.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique ID:** T1021.004 (SSH remote login via lateral movement)
+- **Parent Tactic:** Command & Control / Lateral Movement
+- **Technique Description:** Remote services (SSH) used for lateral movement post-compromise
+- **Typical Next Steps:**
+  - Data exfiltration from database
+  - Persistence mechanism installation
+  - Privilege escalation
+  - Lateral movement to other systems
+  - Database reconnaissance/queries
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL** ⚠️
+
+**Justification:**
+
+1. **Converging Attack Pattern:** External brute-force attempt (185.220.101.42) immediately preceded by successful admin_svc login from different internal IP (10.14.22.19) — suggests credential compromise or attacker foothold
+2. **Critical Asset at Risk:** Target is primary production database holding PII and financial records (highest sensitivity)
+3. **Privileged Account Abuse:** admin_svc has administrative privileges; if compromised, grants full database access
+4. **Behavioral Anomaly:** Service account login at 03:52Z outside normal business hours with unusual source IP
+5. **Lateral Movement Indicator:** Pattern consistent with post-compromise lateral movement to data repositories
+
+**Immediate Actions Required:**
+- ✓ Isolate or monitor db-prod-01 network access immediately
+- ✓ Verify admin_svc credentials have not been compromised
+- ✓ Correlate source IP 10.14.22.19 with compromised systems
+- ✓ Review database query logs for data access/exfiltration attempts
+- ✓ Investigate relationship between 185.220.101.42 (attacker) and 10.14.22.19 (login source)
+- ✓ Check for persistence mechanisms or reverse shells on jump host/adjacent systems

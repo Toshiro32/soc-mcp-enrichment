@@ -1,0 +1,99 @@
+---
+
+## ENRICHED INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+A new local user account named **backup_svc** was created on the primary domain controller (domain-controller-01) by the system administrator **sadmin** at 2026-07-08 04:17:52 UTC. This action triggered a "Local Account Creation Detected" alert with a high severity rating (risk score: 73).
+
+**Note:** The MITRE database lookup indicates T1136/T1136.001 (Create Account) is not fully populated in the local knowledge base, but this technique typically represents account creation activity used for persistence, credential access, or lateral movement.
+
+---
+
+### **WHO IS AFFECTED**
+- **Initiating Actor:** sadmin
+  - **Role:** System Administrator (IT Department)
+  - **Privilege Level:** Highly privileged (admin_user)
+  - **Access Type:** Legitimate administrative access confirmed
+  - **Reports to:** IT Director
+  
+- **New Account Created:** backup_svc (service account)
+  - **Type:** Local user account (non-human)
+  - **Purpose:** Likely intended as a backup service account
+
+---
+
+### **WHERE IT HAPPENED**
+- **Asset:** domain-controller-01 (Primary AD Domain Controller)
+- **Criticality:** **CRITICAL** – this is the primary domain controller
+- **OS:** Windows Server 2022
+- **Production Status:** Yes, active production environment
+- **Sensitive Data:** Yes, contains sensitive Active Directory data
+- **Internet Exposure:** No (not internet-exposed)
+- **Owner Department:** IT
+
+**Impact Scope:** Any compromise or persistence mechanism on the primary DC directly threatens domain security, user authentication, and all dependent systems.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity on domain-controller-01 (past 24 hours):**
+- 2026-07-07 16:00 UTC – Scheduled AD replication completed successfully
+- 2026-07-07 09:45 UTC – sadmin SSH login from 10.14.22.5
+- 2026-07-06 16:00 UTC – Scheduled AD replication completed successfully
+- 2026-07-06 10:12 UTC – sadmin SSH login from 10.14.22.5
+
+**Key Observation:** 
+- Activity is **baseline-typical**: periodic administrative sessions and scheduled AD replication
+- **No prior account creation events detected**
+- sadmin's SSH sessions originate from consistent IP (10.14.22.5) during business hours
+- The account creation is **anomalous** relative to historical patterns – this is the first such event recorded
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+**Technique:** Create Account (T1136 / T1136.001 - Create Local Account)
+- **Tactic:** Persistence, Privilege Escalation
+- **Common Attack Pattern:** Attackers create local accounts for:
+  - Persistent backdoor access (especially service accounts that avoid expiration policies)
+  - Lateral movement enablement
+  - Credential theft and reuse
+  - Privilege escalation (adding to admin groups)
+
+**Typical Next Steps in Attack Chain:**
+1. Grant elevated group memberships to the service account (Domain Admins, Administrators)
+2. Set credentials to never expire; disable account lockout
+3. Use account for lateral movement or persistence across the domain
+4. Exfiltrate sensitive AD data using legitimate service account credentials
+
+---
+
+### **PRIORITY RECOMMENDATION: CRITICAL**
+
+**Justification:**
+
+1. **Asset Criticality (Highest Weight):** The compromised asset is the **primary domain controller** – the single most critical asset in any Windows enterprise environment. Persistence or unauthorized access here threatens the entire Active Directory forest.
+
+2. **Anomalous Activity:** This is the **first account creation event** in the historical record on this critical asset. While sadmin is a legitimate administrator, the account creation of a service account during off-hours (04:17 UTC) warrants verification.
+
+3. **Privilege Level:** The account was created by a highly privileged administrator, but the *reason and legitimacy* must be verified urgently. Service accounts are common attack vectors for persistence.
+
+4. **Attack Pattern Match:** Creating a local service account on a domain controller aligns with T1136 persistence tactics. If the next actions include:
+   - Adding backup_svc to privileged groups
+   - Setting credentials to never expire
+   - Any data exfiltration attempts
+   ...this becomes a confirmed persistence/lateral movement campaign.
+
+5. **Immediate Risk:** A compromised service account on the primary DC can be leveraged for:
+   - Durable persistence (service accounts bypass password expiration)
+   - Lateral movement to all domain-joined systems
+   - Credential theft affecting the entire forest
+
+**Recommended Immediate Actions:**
+- ✅ Verify with sadmin: Was backup_svc creation approved and intentional?
+- ✅ Check group memberships: Has backup_svc been added to privileged groups?
+- ✅ Review password policy: Is the account set to never expire?
+- ✅ Monitor subsequent activity: Log all actions performed by backup_svc
+- ✅ Forensics: Pull event logs from DC for any related persistence indicators (scheduled tasks, WMI events, registry modifications)
+- ✅ Consider: If unauthorized, isolate the account and audit for lateral movement
+
+**Do not deprioritize this alert.** On a critical asset like a domain controller, unverified account creation is a red flag requiring immediate validation.

@@ -1,0 +1,84 @@
+---
+
+## 🔍 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### ⚠️ WHAT HAPPENED
+Successful SSH login to production web server **web-prod-01** by **contractor_01** from source IP **10.44.7.98** at **23:41 UTC** (late night). This triggered a suspicious account behavior alert for MITRE ATT&CK technique **T1078 (Valid Accounts)**.
+
+---
+
+### 👤 WHO IS AFFECTED
+- **User**: contractor_01
+- **Role**: External Contractor (Engineering department)
+- **Account Type**: Contractor account
+- **Privilege Level**: Non-administrative, no privileged access
+- **Manager**: tbrown
+- **Access Expiration**: 2026-09-30
+- **Risk Factor**: ⚠️ External contractor with valid but time-limited access
+
+---
+
+### 🖥️ WHERE IT HAPPENED
+- **Asset**: web-prod-01
+- **Criticality**: **HIGH** 
+- **Type**: Web Server (Ubuntu 22.04)
+- **Production Status**: ✅ **PRODUCTION** system
+- **Internet Exposed**: ✅ Yes (public-facing corporate website)
+- **Sensitive Data**: No
+- **Owner**: IT Department
+- **Risk Factor**: ⚠️ High-criticality, internet-exposed production web server
+
+---
+
+### 📊 HISTORICAL CONTEXT
+**Significant Behavioral Anomaly Detected:**
+
+Recent login history for contractor_01 on web-prod-01 shows:
+- **2026-07-08 10:12 UTC** - Login from 10.44.7.42 (normal business hours)
+- **2026-07-07 11:45 UTC** - Login from 10.44.7.42 (normal business hours)
+- **2026-07-06 10:33 UTC** - Login from 10.44.7.42 (normal business hours)
+
+**🚨 Deviations in Current Alert:**
+1. **Time Anomaly**: Access at 23:41 UTC (late night) vs. typical business hours (10-17 UTC)
+2. **Source IP Anomaly**: New IP address 10.44.7.98 vs. consistent historical IP 10.44.7.42
+3. **Pattern Break**: Established 3-day pattern of daytime access from single IP suddenly broken
+
+---
+
+### 🎯 MITRE ATT&CK CONTEXT
+- **Technique**: T1078 - Valid Accounts
+- **Tactic**: Defense Evasion
+- **Description**: Adversaries use legitimate credentials to gain initial access or maintain persistence, blending in with normal activity to evade detection.
+- **Typical Next Steps**: 
+  - **T1021** - Remote Services (lateral movement)
+  - **T1098** - Account Manipulation (persistence)
+- **Threat Scenario**: Compromised contractor credentials could be used to establish foothold on internet-exposed production infrastructure, perform reconnaissance, or pivot to internal systems.
+
+---
+
+### 🎯 PRIORITY RECOMMENDATION: **HIGH**
+
+**Justification:**
+1. ✅ **HIGH-criticality production asset** (internet-exposed web server)
+2. ✅ **Clear behavioral anomaly**: Late-night access outside normal working hours (13+ hours after typical pattern)
+3. ✅ **Source IP deviation**: First observed login from 10.44.7.98 vs. established pattern from 10.44.7.42
+4. ✅ **External contractor account**: Higher compromise risk than employee accounts
+5. ✅ **Defense Evasion tactic**: Using valid credentials to blend in and avoid detection
+6. ⚠️ **Internet-exposed asset**: Elevated risk of credential theft or remote compromise
+
+**Mitigating Factors** (preventing CRITICAL):
+- Non-privileged account (no admin rights)
+- Asset does not contain sensitive data
+- Single occurrence (not part of rapid-fire login attempts)
+
+---
+
+### 📋 RECOMMENDED IMMEDIATE ACTIONS
+1. **Contact contractor_01's manager (tbrown)** to verify legitimacy of late-night access
+2. **Validate source IP 10.44.7.98**: Determine if it's a legitimate contractor network or VPN endpoint
+3. **Review authentication logs** for credential type (publickey vs. password) and any failed attempts
+4. **Check web-prod-01 for post-login activity**: Command history, file modifications, outbound connections
+5. **Monitor for lateral movement attempts** from web-prod-01 to other internal systems
+6. **Consider temporary suspension** of contractor_01 account pending verification if contact attempts fail
+
+**Escalation Path**: If manager cannot verify or if suspicious post-login activity is found, escalate to **CRITICAL** and initiate incident response procedures.

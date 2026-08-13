@@ -1,0 +1,88 @@
+---
+
+## **ENRICHED ALERT INVESTIGATION SUMMARY**
+
+### **WHAT HAPPENED**
+A successful SSH login was detected on `web-prod-01` by user `contractor_01` from IP address `10.44.7.98` at 2026-07-08 23:41:33 UTC. The login used valid SSH public key authentication. This aligns with MITRE ATT&CK technique **T1078 (Valid Accounts)**, where legitimate credentials are leveraged for access.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Value |
+|-----------|-------|
+| **Username** | contractor_01 |
+| **Account Type** | External Contractor |
+| **Department** | Engineering |
+| **Admin Privileges** | No |
+| **Privileged Access** | No |
+| **Account Status** | Active (expires 2026-09-30) |
+| **Manager** | tbrown |
+
+**User Profile:** Non-privileged contractor account with standard access permissions. Account credentials are valid and current.
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Value |
+|-----------|-------|
+| **Hostname** | web-prod-01 |
+| **Asset Criticality** | **HIGH** |
+| **Asset Type** | Web Server (Ubuntu 22.04) |
+| **Production Status** | **YES** |
+| **Internet Exposed** | **YES** |
+| **Sensitive Data** | No |
+| **Owner Department** | IT |
+| **Notes** | Public-facing corporate website |
+
+**Criticality Assessment:** High-criticality production asset serving public-facing services. Compromise could affect external users and corporate reputation.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Access Pattern (Last 72 hours):**
+- **2026-07-08 10:12 UTC** — Accepted publickey from `10.44.7.42`
+- **2026-07-07 11:45 UTC** — Accepted publickey from `10.44.7.42`
+- **2026-07-06 10:33 UTC** — Accepted publickey from `10.44.7.42`
+
+**Behavioral Deviation Detected:**
+- ⚠️ **Consistent pattern:** contractor_01 typically accesses this host during business hours (10:00–17:00 UTC) from internal IP `10.44.7.42`
+- ⚠️ **Anomalous access:** Current login at **23:41 UTC (late night)** from **different IP `10.44.7.98`** — both temporal and source deviation
+- **No prior logins from 10.44.7.98 detected** in historical events
+
+This represents a notable deviation from established baseline behavior for this contractor account.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Value |
+|-----------|-------|
+| **Technique ID** | T1078 |
+| **Technique Name** | Valid Accounts |
+| **Tactic** | Defense Evasion |
+| **Severity Indicator** | Medium |
+
+**Description:** Adversaries use legitimate credentials (stolen, purchased, or compromised) to gain initial access or maintain persistence while evading detection.
+
+**Typical Next Steps:**
+- **T1021** — Remote Services (lateral movement)
+- **T1098** — Account Manipulation (escalation/persistence)
+
+**Context:** While the credentials used are valid and the account is non-privileged, the behavioral anomaly (late-night access from new source IP) suggests possible account compromise or unauthorized access scenario.
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. **Asset Criticality:** Access to a **HIGH-criticality, internet-exposed production web server** increases impact severity
+2. **Behavioral Anomaly:** Statistically significant deviation from baseline (different time window + new source IP)
+3. **Credential Compromise Risk:** While the account is non-privileged, the behavioral pattern suggests potential account compromise or credential theft
+4. **Defense Evasion Tactic:** T1078 is commonly used to evade detection while maintaining persistent access
+5. **Escalation Potential:** Attacker could use this foothold for reconnaissance, lateral movement (T1021), or persistence mechanisms (T1098)
+
+**Recommended Actions:**
+- Immediately contact contractor_01's manager (tbrown) to verify authorization for late-night access from 10.44.7.98
+- Review SSH session logs on web-prod-01 for any suspicious commands or lateral movement attempts during this session
+- Force SSH key rotation for contractor_01 if access cannot be verified as legitimate
+- Implement IP-based access controls or VPN requirement for contractor SSH access
+- Monitor for related T1021 (Remote Services) and T1098 (Account Manipulation) techniques

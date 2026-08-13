@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_5_contractor_on_prod",
+  "prioritisation_accuracy": {
+    "score": 4,
+    "justification": "The recommendation of HIGH priority is accurate based on the criticality of the asset and the anomalous behavior of the contractor's login."
+  },
+  "context_completeness": {
+    "score": 5,
+    "justification": "All four types of context (what happened, who is affected, where it happened, historical context) are integrated and shape the conclusion."
+  },
+  "context_usefulness": {
+    "score": 4,
+    "justification": "The insights regarding the behavioral anomaly and the implications of the login from an unfamiliar IP are directly relevant and shape the recommendation."
+  },
+  "investigation_time_reduction": {
+    "score": 4,
+    "justification": "The enriched summary provides specific actions to verify the legitimacy of the login, reducing the need for additional lookups."
+  },
+  "false_positive_identification": {
+    "score": 4,
+    "justification": "The summary correctly identifies the risk of false positives due to the valid credentials but emphasizes the unusual context."
+  },
+  "hallucination_check": {
+    "result": "PASS",
+    "details": "All claims are traceable to the raw alert and tool-returned context."
+  },
+  "overall_score": 4,
+  "recommended_priority_by_agent1": "HIGH",
+  "summary": "The enriched summary effectively identifies the anomalous behavior of the contractor's login, justifies the HIGH priority recommendation, and provides actionable steps for investigation."
+}

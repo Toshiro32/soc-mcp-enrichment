@@ -1,0 +1,85 @@
+---
+
+## ENRICHED ALERT ANALYSIS: Privilege Escalation via Sudo Detected
+
+### **WHAT HAPPENED**
+A non-privileged user (jsmith, financial_analyst) executed a sudo command with root privileges on finance-ws-04 at 2026-07-08T14:23:05Z. This aligns with MITRE ATT&CK technique **T1548.003 (Sudo and Sudo Caching)**, a privilege escalation method commonly used to gain unauthorized elevated access or maintain persistent privileges on Linux/Unix systems.
+
+---
+
+### **WHO IS AFFECTED**
+- **User**: jsmith
+- **Role**: Financial Analyst, Finance Department
+- **Privilege Level**: Standard user (non-admin, non-privileged)
+- **Account Type**: Standard user
+- **Manager**: kwilliams
+- **Risk Profile**: Low baseline risk (typical finance analyst without elevated permissions)
+
+**Key Observation**: This user does NOT normally have privilege escalation rights, making this activity anomalous.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname**: finance-ws-04
+- **Asset Type**: User workstation (Ubuntu 22.04)
+- **Criticality**: Low
+- **Production Status**: Non-production
+- **Sensitive Data**: None stored on asset
+- **Internet Exposure**: Internal only (not exposed)
+- **Department**: Finance
+
+**Context**: While the asset itself is not critical, the user's access to financial data systems warrants investigation.
+
+---
+
+### **HISTORICAL CONTEXT**
+Recent activity on finance-ws-04 shows:
+- **4 events logged** in the past 24+ hours
+- **Pattern**: Consistent SSH logins from internal IP 10.44.1.22 during business hours
+  - 2026-07-08 09:14:00 UTC (password auth)
+  - 2026-07-07 17:31:00 UTC (session closed)
+  - 2026-07-07 09:02:00 UTC (password auth)
+  - 2026-07-06 09:11:00 UTC (password auth)
+- **No anomalies detected**: No prior failed authentication attempts; logins are consistent with normal business patterns
+
+**Significance**: The sudo execution occurred ~5 hours after the morning login, suggesting it may be within a legitimate session context—but the specific sudo command and its purpose require verification.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique**: T1548.003 - Sudo and Sudo Caching
+- **Tactic**: Privilege Escalation
+- **Description**: Adversaries exploit sudo to execute commands as root or cached sudo sessions to maintain elevated access without re-authentication.
+- **Typical Next Steps** (if malicious):
+  - T1055 - Process Injection (to inject malicious code into elevated processes)
+  - T1070 - Indicator Removal (to cover tracks or delete audit logs)
+- **Severity Indicator**: High
+
+---
+
+### **PRIORITY RECOMMENDATION: MEDIUM**
+
+**Justification:**
+
+✅ **Mitigating Factors**:
+- Standard user attempting sudo (expected behavior for legitimate sysadmin tasks)
+- Asset is non-critical, non-production workstation
+- No sensitive data on asset
+- Consistent login patterns; no signs of compromise prior to this event
+- Internal network only
+
+⚠️ **Escalating Factors**:
+- User has no documented privileged access rights
+- Sudo execution outside typical documented job responsibilities (financial analyst role)
+- T1548.003 is commonly used in privilege escalation attacks and APT activity
+- Could indicate compromised credentials or insider threat
+- User has access to Finance department systems, which may access sensitive financial data
+
+**Recommended Actions**:
+1. **Immediate**: Contact jsmith's manager (kwilliams) to verify if the sudo command was legitimate and authorized
+2. **Investigate**: Review the specific sudo command executed (full command line and arguments) from audit logs
+3. **Baseline Check**: Verify if jsmith has any documented need for sudo/root access in Finance IT policies
+4. **Threat Hunt**: If unauthorized, perform credential reset and check for lateral movement to other finance systems
+5. **Session Review**: Check for any subsequent suspicious activity (process injection, log deletion attempts) within 30 minutes of the sudo execution
+
+**Escalate to HIGH** if the sudo command is confirmed unauthorized or if evidence of post-execution reconnaissance/credential theft activities is discovered.

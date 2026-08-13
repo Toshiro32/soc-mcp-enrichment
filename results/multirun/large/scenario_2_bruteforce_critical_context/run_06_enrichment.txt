@@ -1,0 +1,100 @@
+---
+
+# 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+## WHAT HAPPENED
+**Brute Force Login Attempt Detected** (Alert ID: synthetic_002)
+- **15 failed SSH login attempts** targeting the privileged account "sadmin" on database server db-prod-01
+- Attack originated from external IP: **185.220.101.42**
+- All attempts used **password authentication** (not key-based)
+- Attack occurred at **02:47 UTC on 2026-07-08** (off-hours)
+- Risk Score: **73/100** | Severity: **HIGH**
+
+---
+
+## WHO IS AFFECTED
+**Target Account: sadmin**
+- **Role:** System Administrator
+- **Department:** IT
+- **Privilege Level:** HIGH - Full administrative access
+- **Account Type:** Admin user with privileged_access enabled
+- **Manager:** IT Director
+- **Risk Impact:** Compromise of this account would grant complete system control
+
+---
+
+## WHERE IT HAPPENED
+**Asset: db-prod-01**
+- **Criticality:** ⚠️ **CRITICAL**
+- **Type:** Database Server (Ubuntu 22.04)
+- **Production Status:** ✅ **PRODUCTION SYSTEM**
+- **Sensitive Data:** ✅ **Contains PII and financial records** (primary customer database)
+- **Internet Exposure:** Not directly exposed
+- **Owner:** IT Department
+
+---
+
+## HISTORICAL CONTEXT
+**Baseline Behavior (Normal):**
+- Legitimate sadmin access occurs via **SSH key authentication** from internal jump host **10.14.22.5**
+- Access typically during **business hours**
+- Last successful logins: 2026-07-07 14:22 UTC and 2026-07-06 14:15 UTC
+
+**Recent Anomalous Activity:**
+- **2026-07-08 02:32-02:47 UTC:** Multiple failed password attempts from **185.220.101.42**
+  - 02:32:00 - Failed password attempt
+  - 02:33:00 - Failed password attempt
+  - 02:35:00 - Failed password attempt
+  - Pattern continues through alert threshold
+
+**⚠️ ANOMALIES IDENTIFIED:**
+1. **External IP** (185.220.101.42) vs. normal internal jump host (10.14.22.5)
+2. **Password authentication** vs. normal key-based authentication
+3. **Off-hours activity** (02:47 UTC) vs. business hours baseline
+4. **Brute force pattern** vs. single successful authentications
+
+---
+
+## MITRE ATT&CK CONTEXT
+**Technique:** T1110.001 - Password Guessing  
+**Tactic:** Credential Access  
+**Description:** Adversaries are attempting common passwords against the sadmin account to gain unauthorized access.
+
+**Typical Attack Chain Progression:**
+- **Current Stage:** T1110.001 (Password Guessing) ← **WE ARE HERE**
+- **Next Expected Step:** T1078 (Valid Accounts) - If successful, attacker will use compromised credentials for persistence and lateral movement
+
+**Adversary Objective:** Gain valid credentials for privileged access to critical database infrastructure
+
+---
+
+## PRIORITY RECOMMENDATION: **CRITICAL** 🔴
+
+### Justification:
+1. **Target Asset Criticality:** CRITICAL production database server containing PII and financial records
+2. **Target Account Privilege:** Full system administrator with privileged access
+3. **Clear Anomalous Pattern:** External IP using password auth during off-hours (deviates completely from established baseline)
+4. **Active Credential Access Attack:** 15 failed attempts indicate ongoing brute force campaign
+5. **Data Breach Risk:** Successful compromise could lead to direct access to sensitive customer data and regulatory violations (GDPR, PCI-DSS, etc.)
+6. **High Risk Score:** 73/100 with high severity classification
+
+### Immediate Actions Required:
+1. **BLOCK source IP 185.220.101.42** at firewall immediately
+2. **Force password reset** for sadmin account and verify account integrity
+3. **Verify MFA/2FA** is enforced for all administrative accounts
+4. **Audit all authentication logs** for db-prod-01 for any successful logins from suspicious sources
+5. **Contact sadmin account owner** (IT Director's team) to verify legitimate access attempts
+6. **Review firewall rules** - investigate how external IP reached internal database server
+7. **Check for lateral movement** indicators if any attempts were successful
+8. **Consider implementing:**
+   - SSH key-only authentication (disable password auth)
+   - Geographic IP restrictions
+   - Enhanced monitoring for this critical asset
+
+### Escalation:
+- **Notify:** IT Director, Security Operations Manager, Database Administrator on-call
+- **Timeframe:** Immediate response required (within 15 minutes)
+
+---
+
+**Alert Enrichment Complete** | Confidence: High | Recommended Action: Immediate Containment

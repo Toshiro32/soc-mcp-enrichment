@@ -1,0 +1,90 @@
+---
+
+## 🚨 ENRICHED ALERT INVESTIGATION SUMMARY
+
+### **WHAT HAPPENED**
+- **Alert:** Brute Force Login Attempt Detected
+- **Event:** 10 failed login attempts detected against user account `jsmith` on workstation `finance-ws-04`
+- **Source IP:** 203.0.113.42 (external/public IP address)
+- **Timestamp:** 2026-07-08 at 03:14:22 UTC (off-hours activity)
+- **Risk Score:** 73/100 (High)
+
+---
+
+### **WHO IS AFFECTED**
+- **User:** jsmith
+- **Role:** Financial Analyst
+- **Department:** Finance
+- **Account Type:** Standard user (non-privileged)
+- **Admin Rights:** No
+- **Privileged Access:** No
+- **Reports to:** kwilliams
+
+**User Assessment:** Standard business user with no elevated privileges, but works in Finance department with potential access to financial data and systems.
+
+---
+
+### **WHERE IT HAPPENED**
+- **Hostname:** finance-ws-04
+- **Asset Type:** User workstation
+- **Operating System:** Ubuntu 22.04
+- **Criticality:** Low
+- **Department:** Finance
+- **Production Status:** Non-production
+- **Sensitive Data:** No (according to asset classification)
+- **Internet Exposed:** No
+
+**Asset Assessment:** Low-criticality workstation, but owned by Finance department. While classified as non-production and not containing sensitive data, Finance workstations often serve as pivot points to financial systems.
+
+---
+
+### **HISTORICAL CONTEXT**
+**Recent Activity (Last 24 Hours):**
+- **Pattern:** Regular, legitimate authentication activity detected
+- **Typical Login IP:** 10.44.1.22 (internal network)
+- **Login Times:** Business hours (09:02-17:31 local time)
+- **Last Successful Login:** 2026-07-08 at 09:14:00 from internal IP 10.44.1.22
+- **Failed Attempts:** **NONE** in the past 24 hours prior to this alert
+
+**⚠️ ANOMALY DETECTED:**
+1. **Source IP mismatch:** Alert shows 203.0.113.42 (external) vs. normal 10.44.1.22 (internal)
+2. **Time anomaly:** Attack at 03:14 UTC (off-hours) vs. normal business hours activity
+3. **Behavior change:** 10 consecutive failures vs. clean authentication history
+4. **Attack occurred ~6 hours BEFORE the legitimate login** from internal IP at 09:14
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+- **Technique:** T1110.001 - Password Guessing
+- **Tactic:** Credential Access
+- **Description:** Adversaries attempt to gain access by systematically trying common passwords, variations, or dictionary-based attacks against user accounts
+- **Typical Next Steps (if successful):**
+  - T1078 - Valid Accounts: Use compromised credentials for initial access or lateral movement
+  - Potential pivoting to financial systems and applications
+  - Privilege escalation attempts
+  - Data exfiltration from Finance systems
+
+---
+
+### **PRIORITY RECOMMENDATION: HIGH**
+
+**Justification:**
+1. ✅ **Confirmed attack pattern:** 10 failed attempts indicates deliberate brute force activity
+2. ✅ **External threat actor:** Source IP 203.0.113.42 is external, suggesting internet-based attack
+3. ✅ **Targeting Finance:** Department handles sensitive financial data and transactions
+4. ✅ **Off-hours timing:** 03:14 UTC suggests automated/scripted attack or adversary in different timezone
+5. ✅ **Clean history compromised:** User has no prior failed authentications, indicating new threat
+6. ✅ **Legitimate access continued:** User successfully logged in from internal IP hours later, suggesting they may be unaware of the attack
+7. ⚠️ **Attack appears unsuccessful** (user logged in normally afterward), but credentials may have been exposed
+
+**Immediate Actions Required:**
+1. **Contact jsmith immediately** - verify if they recognize the source IP or any suspicious activity
+2. **Force password reset** for jsmith account
+3. **Block source IP** 203.0.113.42 at perimeter firewall
+4. **Review authentication logs** for this source IP against other Finance accounts
+5. **Enable MFA** if not already active for jsmith
+6. **Monitor for lateral movement** from 10.44.1.22 or finance-ws-04
+7. **Check if attack was successful** - review any brief successful authentications around 03:14 UTC that may have been missed
+8. **Threat intelligence lookup** on 203.0.113.42 for known malicious activity
+
+**Note:** While the asset is low-criticality, the Finance department context and clean compromise attempt against an active user account warrants HIGH priority response.

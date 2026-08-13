@@ -1,0 +1,87 @@
+---
+
+## ENRICHED ALERT ANALYSIS
+
+### **WHAT HAPPENED**
+A brute-force password-guessing attack targeting the `sadmin` system administrator account was detected on the production database server. **15 failed SSH login attempts** were observed from an external IP address (185.220.101.42) within a 15-minute window (02:32–02:47 UTC on 2026-07-08). The adversary is systematically attempting to guess the password for a privileged administrative account.
+
+---
+
+### **WHO IS AFFECTED**
+| Attribute | Details |
+|-----------|---------|
+| **Target User** | `sadmin` (System Administrator) |
+| **Role** | System Administrator in IT Department |
+| **Privilege Level** | **ADMIN** – Full system access |
+| **Account Type** | `admin_user` (privileged service account) |
+| **Reporting Manager** | IT Director |
+| **Risk Exposure** | **CRITICAL** – Compromise of this account grants complete database access |
+
+---
+
+### **WHERE IT HAPPENED**
+| Attribute | Details |
+|-----------|---------|
+| **Asset** | `db-prod-01` (Primary customer database) |
+| **Criticality** | **CRITICAL** |
+| **Type** | Database Server (Ubuntu 22.04) |
+| **Production Status** | **PRODUCTION** |
+| **Sensitive Data** | **YES** – Contains PII and financial records |
+| **Internet Exposure** | Not internet-exposed (suggests lateral movement or compromised internal relay) |
+| **Owner Department** | IT |
+
+---
+
+### **HISTORICAL CONTEXT**
+**Baseline established:** Legitimate `sadmin` access patterns show:
+- **Typical access method:** SSH public-key authentication (not password)
+- **Typical source:** Internal jump host `10.14.22.5`
+- **Typical timing:** Business hours (last legitimate access 2026-07-07 14:22 UTC)
+
+**Anomaly detected:**
+- All 3 failed login attempts in the alert window (02:32, 02:33, 02:35 UTC) came from **external IP 185.220.101.42**
+- Password-based login attempts (not the account's normal SSH-key method)
+- Occurred **outside business hours** (02:47 UTC)
+- **No successful login from this source** (all 15 attempts failed)
+- No other suspicious activity detected on this host in the past 24 hours
+
+**Assessment:** The attack is **completely anomalous** relative to legitimate user behavior and appears to be a targeted external brute-force campaign.
+
+---
+
+### **MITRE ATT&CK CONTEXT**
+| Attribute | Details |
+|-----------|-----------|
+| **Technique** | T1110.001 – Password Guessing (sub-technique of Brute Force) |
+| **Tactic** | Credential Access |
+| **Description** | Adversary attempts common/predictable passwords against known high-value accounts |
+| **Severity Indicator** | HIGH |
+| **Typical Next Step** | **T1078 – Valid Accounts** (if credentials are compromised, attacker would attempt to use the account for persistence, lateral movement, or data exfiltration) |
+| **Attack Chain Risk** | If successful, attacker gains: direct DB access, ability to read/modify PII & financial data, potential for persistence and lateral movement to other systems |
+
+---
+
+### **PRIORITY RECOMMENDATION**
+
+## 🔴 **CRITICAL**
+
+### Justification:
+
+1. **High-Value Target:** The `sadmin` account is a **privileged system administrator** account with full database access
+2. **Critical Asset:** `db-prod-01` is a **production-critical database** containing **PII and financial records**
+3. **Sustained Attack:** 15 failed attempts in 15 minutes indicates an **automated, persistent brute-force campaign** (not accidental)
+4. **External Source:** Attack originates from an **external IP** (185.220.101.42) despite the asset not being internet-exposed (suggests compromise of intermediate access point or VPN)
+5. **Off-Hours Timing:** Attack occurred at 02:47 UTC, outside normal business hours (suggests deliberate, targeted campaign)
+6. **No Defense Activation:** While login attempts failed, the pattern suggests the adversary has either:
+   - A list of common passwords they're testing
+   - Knowledge of the account and asset naming conventions
+   - Access to a compromised internal system
+
+### **Immediate Actions Required:**
+- ✅ **Verify password complexity** for the `sadmin` account meets corporate policy (14+ chars, special chars)
+- ✅ **Check account lockout logs** – Did the account lock after failed attempts?
+- ✅ **Investigate source IP** (185.220.101.42) – Determine if it's associated with known threat actors or compromised infrastructure
+- ✅ **Review VPN/bastion host logs** – Determine how external IP gained access to non-internet-exposed database
+- ✅ **Enable MFA** on the `sadmin` account if not already active
+- ✅ **Monitor for account lockout attacks** – Attacker may pivot to DoS via account lockout
+- ✅ **Escalate to IT Security & Database Team** immediately
