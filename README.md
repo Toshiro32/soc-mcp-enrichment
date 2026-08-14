@@ -108,11 +108,5 @@ Full statistics: `results/multirun/{baseline,large}/aggregate_stats.json`
 
 ---
 
-## Notes
 
-- API keys are read from environment variables. Never commit real keys to the
-  repository.
-- The `venv/` folder is excluded via `.gitignore` dependencies are installed
-  via `pip install -r requirements.txt` (to be regenerated in the target
-  environment).
 
