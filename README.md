@@ -1,6 +1,6 @@
 # SOC MCP Enrichment Framework
 
-MSc Cybersecurity dissertation project Coventry University, Module 7005SCN.
+MSc Cybersecurity dissertation project, Coventry University, Module 7005SCN.
 
 **Title:** *Design and Evaluation of an MCP-Based Contextual Enrichment Framework for SOC Alert Investigation*
 
@@ -24,13 +24,13 @@ judge agent (Agent 2, OpenAI-based).
   multi-run driver, plus the JSON reference datasets used in scenarios mode.
 - `results/` Evaluation outputs from single-run and multi-run experiments
   under two model configurations (baseline and large).
-- `docker-compose.yml` Elastic Stack lab environment (Elasticsearch, Kibana,
-  Filebeat).
+- `docker-compose.yml` Elastic Stack lab environment (Elasticsearch, Kibana).
 - `start-siem.sh` Startup script for the lab environment.
-- `.env.example` Template for lab credentials (copy to `.env`, which is gitignored).
+- `requirements.txt` Pinned Python dependencies.
+- `.env` (not committed) Lab credentials that you create yourself. See "How to Run".
 
 Elasticsearch and Kibana are bound to `127.0.0.1` only. Credentials are never
-committed; API keys are read from environment variables.
+committed; they are read from a local `.env` file and from environment variables.
 
 ---
 
@@ -64,22 +64,32 @@ committed; API keys are read from environment variables.
 
 ## How to Run
 
-1. Create your config and start the ELK stack:
+1. Create a `.env` file in the repository root. It is gitignored and must never
+   be committed. Choose your own values (for example, generate each with
+   `openssl rand -hex 16`):
 ```bash
-   cp .env.example .env      # then edit the passwords (openssl rand -hex 16)
+   ELASTIC_PASSWORD=<choose-a-password>
+   KIBANA_PASSWORD=<choose-a-password>
+   KIBANA_ENC_KEY=<at-least-32-characters>
+   ES_PASS=<same-as-ELASTIC_PASSWORD>
+```
+   Then start the ELK stack:
+```bash
    ./start-siem.sh
 ```
 
-2. Activate the Python virtual environment:
+2. Create and activate the Python virtual environment:
 ```bash
+   python3.12 -m venv venv
    source venv/bin/activate
+   pip install -r requirements.txt
 ```
 
-3. Set API keys:
+3. Set API keys and load the lab settings:
 ```bash
    export ANTHROPIC_API_KEY="Key here"
    export OPENAI_API_KEY="Key here"
-   export ES_PASS="<same as ELASTIC_PASSWORD in .env>"
+   set -a; source .env; set +a
 ```
 
 4. Run Agent 1 in scenarios mode:
@@ -111,8 +121,3 @@ committed; API keys are read from environment variables.
 - **Mean priority stability** improved from 78.3% (baseline) to 90% (large)
 
 Full statistics: `results/multirun/{baseline,large}/aggregate_stats.json`
-
----
-
-
-
