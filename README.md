@@ -27,6 +27,10 @@ judge agent (Agent 2, OpenAI-based).
 - `docker-compose.yml` Elastic Stack lab environment (Elasticsearch, Kibana,
   Filebeat).
 - `start-siem.sh` Startup script for the lab environment.
+- `.env.example` Template for lab credentials (copy to `.env`, which is gitignored).
+
+Elasticsearch and Kibana are bound to `127.0.0.1` only. Credentials are never
+committed; API keys are read from environment variables.
 
 ---
 
@@ -60,8 +64,9 @@ judge agent (Agent 2, OpenAI-based).
 
 ## How to Run
 
-1. Start the ELK stack:
+1. Create your config and start the ELK stack:
 ```bash
+   cp .env.example .env      # then edit the passwords (openssl rand -hex 16)
    ./start-siem.sh
 ```
 
@@ -74,6 +79,7 @@ judge agent (Agent 2, OpenAI-based).
 ```bash
    export ANTHROPIC_API_KEY="Key here"
    export OPENAI_API_KEY="Key here"
+   export ES_PASS="<same as ELASTIC_PASSWORD in .env>"
 ```
 
 4. Run Agent 1 in scenarios mode:

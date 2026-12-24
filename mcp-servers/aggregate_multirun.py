@@ -10,7 +10,7 @@ import glob
 import statistics
 from collections import Counter
 
-RESULTS_DIR = "/home/youssef/siem-project/results"
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 MULTIRUN_DIR = f"{RESULTS_DIR}/multirun"
 
 DIMENSIONS = [

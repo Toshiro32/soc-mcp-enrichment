@@ -10,14 +10,14 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
-ES_URL = "http://localhost:9200"
-ES_USER = "elastic"
-ES_PASS = "elastic123"
+ES_URL = os.environ.get("ES_URL", "http://localhost:9200")
+ES_USER = os.environ.get("ES_USER", "elastic")
+ES_PASS = os.environ.get("ES_PASS", "")  # set in .env (see .env.example)
 
-BASE_DIR = "/home/youssef/siem-project/mcp-servers"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONTEXT_SERVER = f"{BASE_DIR}/context_server.py"
 SCENARIOS_FILE = f"{BASE_DIR}/scenarios.json"
-RESULTS_DIR = "/home/youssef/siem-project/results"
+RESULTS_DIR = os.path.join(os.path.dirname(BASE_DIR), "results")
 
 
 # ────────────────────────────────────────────────
@@ -133,7 +133,8 @@ async def run_enrichment(mode: str):
     # Start MCP server and open a single long-lived session
     server_params = StdioServerParameters(
         command="python",
-        args=[CONTEXT_SERVER]
+        args=[CONTEXT_SERVER],
+        env=dict(os.environ)  # pass ES_PASS etc. to the context server subprocess
     )
 
     async with stdio_client(server_params) as (read, write):

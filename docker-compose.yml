@@ -1,16 +1,5 @@
-
-# ---------------------------------------------------------------------------
-# LAB-ONLY CREDENTIALS
-# The passwords and encryption key in this file are hardcoded deliberately.
-# This stack runs on an isolated VirtualBox VM behind NAT. No Elastic or Kibana
-# port is forwarded outside the host (only SSH is), and the values protect no
-# real data. Kibana 8 cannot authenticate as the 'elastic' superuser, so it
-# connects as 'kibana_system'; its password is set to match by start-siem.sh.
-# Hardcoding the values lets both containers start and connect unattended.
-# In production these would come from Docker secrets or a secrets manager
-# and would never be committed to version control.
-# ---------------------------------------------------------------------------
-
+# Elastic Stack lab (Elasticsearch + Kibana). Credentials come from .env
+# (copy .env.example to .env first). Ports are bound to localhost only.
 version: '3'
 services:
   elasticsearch:
@@ -21,12 +10,11 @@ services:
       - ES_JAVA_OPTS=-Xms4g -Xmx4g
       - xpack.security.enabled=true
       - xpack.security.authc.api_key.enabled=true
-      - ELASTIC_PASSWORD=elastic123       # lab-only: superuser password
-      - KIBANA_SYSTEM_PASSWORD=kibana123  # lab-only: must match Kibana below (applied by start-siem.sh)
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:?set in .env}
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
-      - esdata:/var/lib/elasticsearch/data
+      - esdata:/usr/share/elasticsearch/data
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.13.0
@@ -34,11 +22,11 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - ELASTICSEARCH_USERNAME=kibana_system
-      - ELASTICSEARCH_PASSWORD=kibana123   # lab-only: lets Kibana log in without manual setup
-      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=a7f3d9c2b8e1f4a6d0c5b2e8f1a3d6c9  # lab-only: fixed key so saved rules survive restarts
-
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD:?set in .env}
+      # Fixed key so saved rules survive restarts (min 32 chars)
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENC_KEY:?set in .env}
     ports:
-      - "5601:5601"
+      - "127.0.0.1:5601:5601"
     depends_on:
       - elasticsearch
 

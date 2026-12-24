@@ -17,13 +17,13 @@ from mcp.client.stdio import stdio_client
 
 # Import the shared enrichment logic and Agent 2 rubric
 import sys
-sys.path.insert(0, '/home/youssef/siem-project/mcp-servers')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 
-BASE_DIR = "/home/youssef/siem-project/mcp-servers"
-RESULTS_DIR = "/home/youssef/siem-project/results"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.path.join(os.path.dirname(BASE_DIR), "results")
 MULTIRUN_DIR = f"{RESULTS_DIR}/multirun"
 
 CONTEXT_SERVER = f"{BASE_DIR}/context_server.py"

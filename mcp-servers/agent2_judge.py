@@ -11,8 +11,8 @@ from datetime import datetime
 from openai import OpenAI
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
-BASE_DIR = "/home/youssef/siem-project/mcp-servers"
-RESULTS_DIR = "/home/youssef/siem-project/results"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.path.join(os.path.dirname(BASE_DIR), "results")
 SCENARIOS_INPUT = f"{RESULTS_DIR}/scenarios"
 JUDGE_OUTPUT = f"{RESULTS_DIR}/judged"
 SCENARIOS_FILE = f"{BASE_DIR}/scenarios.json"

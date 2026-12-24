@@ -1,15 +1,16 @@
 from mcp.server.fastmcp import FastMCP
 import json
+import os
 import base64
 import urllib.request
 
 mcp = FastMCP("context-enrichment-server")
 
-ES_URL = "http://localhost:9200"
-ES_USER = "elastic"
-ES_PASS = "elastic123"
+ES_URL = os.environ.get("ES_URL", "http://localhost:9200")
+ES_USER = os.environ.get("ES_USER", "elastic")
+ES_PASS = os.environ.get("ES_PASS", "")  # set in .env (see .env.example)
 
-BASE_DIR = "/home/youssef/siem-project/mcp-servers"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 @mcp.tool()
